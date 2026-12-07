@@ -1,16 +1,23 @@
 /** TanStack Query hooks for the catalog (SPEC §7: this is all server state). */
-import { CategoriesResponse, RestaurantsResponse, SearchResponse } from '@food/shared';
+import {
+  CategoriesResponse,
+  RestaurantsResponse,
+  SearchResponse,
+  writeFilters,
+  type RestaurantFilters,
+} from '@food/shared';
 import { earliestOpening } from '../lib/opening';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiGet } from './client';
 
 export interface SearchParams {
   category: string | null;
+  filters: RestaurantFilters;
   limit?: number;
 }
 
-function searchQueryString({ category, limit }: SearchParams): string {
-  const params = new URLSearchParams();
+function searchQueryString({ category, filters, limit }: SearchParams): string {
+  const params = writeFilters(new URLSearchParams(), filters);
   if (category) params.set('category', category);
   if (limit) params.set('limit', String(limit));
   params.sort();

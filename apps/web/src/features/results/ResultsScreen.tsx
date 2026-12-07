@@ -1,12 +1,18 @@
-import type { Category } from '@food/shared';
+import {
+  countActiveFilters,
+  EMPTY_FILTERS,
+  type Category,
+  type RestaurantFilters,
+} from '@food/shared';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { useCategories, useSearch } from '../../api/catalog';
 import { useDocumentTitle } from '../../lib/hooks';
 import { plural } from '../../lib/text';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { Dialog } from '../../ui/Dialog';
-import { CaretDownIcon, SearchIcon } from '../../ui/icons';
+import { Button } from '../../ui/Button';
+import { CaretDownIcon, CloseIcon, FilterIcon, SearchIcon } from '../../ui/icons';
+import { IconButton } from '../../ui/IconButton';
 import { Section } from '../../ui/Section';
 import { LoadingRegion, Skeleton } from '../../ui/Skeleton';
 import { ErrorState, StatusPanel } from '../../ui/StatusPanel';
@@ -14,16 +20,20 @@ import { CategoryChips } from '../catalog/CategoryChips';
 import { DishGrid } from '../catalog/DishCard';
 import { RestaurantList } from '../catalog/RestaurantCard';
 import { ScreenHeader } from '../catalog/ScreenHeader';
+import { activeFilterLabels } from './filterLabels';
+import { FiltersDialog } from './FiltersDialog';
+import { useResultsParams } from './useResultsParams';
 import styles from './ResultsScreen.module.css';
 
 /** Dishes and restaurants for one category, or everything (Step 3, SPEC §4). */
 export function ResultsScreen() {
-  const [params] = useSearchParams();
-  const category = params.get('category');
+  const { category, filters, filtersOpen, setFilters, openFilters, closeFilters } =
+    useResultsParams();
   const { data: categories = [], isSuccess: categoriesLoaded } = useCategories();
   const categoryInfo = categories.find((c) => c.id === category);
   const unknownCategory = category !== null && categoriesLoaded && !categoryInfo;
-  const results = useSearch({ category, limit: 50 });
+  const results = useSearch({ category, filters, limit: 50 });
+  const activeCount = countActiveFilters(filters);
 
   const heading = categoryInfo?.name ?? (category ? 'Category' : 'All restaurants');
   useDocumentTitle(heading);
@@ -41,9 +51,20 @@ export function ResultsScreen() {
             />
           </>
         }
+        actions={
+          <IconButton
+            label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
+            badge={activeCount}
+            onClick={openFilters}
+          >
+            <FilterIcon />
+          </IconButton>
+        }
       />
 
       <div className={styles.body}>
+        {activeCount > 0 ? <ActiveFilters filters={filters} onChange={setFilters} /> : null}
+
         {unknownCategory ? (
           <StatusPanel
             icon={<SearchIcon size={28} />}
@@ -57,9 +78,14 @@ export function ResultsScreen() {
         ) : results.isError && !results.data ? (
           <ErrorState error={results.error} what="results" onRetry={() => results.refetch()} />
         ) : results.data.dishes.length === 0 && results.data.restaurants.length === 0 ? (
-          <NoResults categories={categories} />
+          <NoResults
+            hasFilters={activeCount > 0}
+            totalWithoutFilters={results.data.totalWithoutFilters}
+            onClearFilters={() => setFilters(EMPTY_FILTERS)}
+            categories={categories}
+          />
         ) : (
-          // Previous results stay visible (dimmed) while the next category loads.
+          // Previous results stay visible (dimmed) while new filters or a new category load.
           <div
             className={results.isPlaceholderData ? styles.stale : undefined}
             aria-busy={results.isFetching}
@@ -87,6 +113,13 @@ export function ResultsScreen() {
           </div>
         )}
       </div>
+
+      <FiltersDialog
+        open={filtersOpen}
+        initial={filters}
+        onApply={setFilters}
+        onClose={closeFilters}
+      />
     </div>
   );
 }
@@ -120,13 +153,65 @@ function CategoryPicker({
   );
 }
 
-function NoResults({ categories }: { categories: Category[] }) {
+function ActiveFilters({
+  filters,
+  onChange,
+}: {
+  filters: RestaurantFilters;
+  onChange: (next: RestaurantFilters) => void;
+}) {
+  return (
+    <ul className={styles.activeFilters} aria-label="Active filters">
+      {activeFilterLabels(filters).map(({ key, label, remove }) => (
+        <li key={key}>
+          <button
+            type="button"
+            className={styles.activeFilter}
+            aria-label={`Remove filter: ${label}`}
+            onClick={() => onChange(remove(filters))}
+          >
+            {label}
+            <CloseIcon size={14} />
+          </button>
+        </li>
+      ))}
+      <li>
+        <Button variant="text" onClick={() => onChange(EMPTY_FILTERS)}>
+          Clear all
+        </Button>
+      </li>
+    </ul>
+  );
+}
+
+function NoResults({
+  hasFilters,
+  totalWithoutFilters,
+  onClearFilters,
+  categories,
+}: {
+  hasFilters: boolean;
+  totalWithoutFilters: number;
+  onClearFilters: () => void;
+  categories: Category[];
+}) {
   return (
     <div className={styles.noResults}>
-      <StatusPanel icon={<SearchIcon size={28} />} title="Nothing here yet">
-        Try one of these categories.
+      <StatusPanel
+        icon={<SearchIcon size={28} />}
+        title={hasFilters ? 'Nothing matches these filters' : 'Nothing here yet'}
+        actions={
+          hasFilters && totalWithoutFilters > 0 ? (
+            <Button variant="secondary" onClick={onClearFilters}>
+              Clear filters to see {totalWithoutFilters}{' '}
+              {totalWithoutFilters === 1 ? 'result' : 'results'}
+            </Button>
+          ) : null
+        }
+      >
+        {hasFilters ? 'Try removing a filter or two.' : 'Try one of these categories.'}
       </StatusPanel>
-      <CategoryChips categories={categories} includeAll={false} />
+      {hasFilters ? null : <CategoryChips categories={categories} includeAll={false} />}
     </div>
   );
 }
