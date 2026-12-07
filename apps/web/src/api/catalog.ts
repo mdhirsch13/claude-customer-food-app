@@ -1,6 +1,7 @@
 /** TanStack Query hooks for the catalog (SPEC §7: this is all server state). */
 import {
   CategoriesResponse,
+  DishResponse,
   DishesResponse,
   RestaurantResponse,
   RestaurantsResponse,
@@ -33,6 +34,7 @@ export const catalogKeys = {
   openRestaurants: ['restaurants', 'open'] as const,
   allRestaurants: ['restaurants', 'all'] as const,
   restaurant: (id: string) => ['restaurant', id] as const,
+  dish: (id: string) => ['dish', id] as const,
   popularDishes: (limit: number) => ['popular-dishes', limit] as const,
   search: (params: SearchParams) => ['search', searchQueryString(params)] as const,
 };
@@ -67,6 +69,14 @@ export function useRestaurant(id: string) {
     queryKey: catalogKeys.restaurant(id),
     queryFn: ({ signal }) =>
       apiGet(`/restaurants/${encodeURIComponent(id)}`, RestaurantResponse, signal),
+  });
+}
+
+export function useDish(id: string) {
+  return useQuery({
+    queryKey: catalogKeys.dish(id),
+    queryFn: ({ signal }) => apiGet(`/dishes/${encodeURIComponent(id)}`, DishResponse, signal),
+    select: (data) => data.dish,
   });
 }
 
