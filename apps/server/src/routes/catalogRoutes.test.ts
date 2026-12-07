@@ -143,6 +143,12 @@ describe('GET /api/search', () => {
     expect(body.dishes).toEqual([]);
     expect(body.totalWithoutFilters).toBeGreaterThan(0);
   });
+  it('counts every result without filters, not just one page of them', async () => {
+    const all = await get('/search?q=a&limit=50', SearchResponse);
+    const page = await get('/search?q=a&limit=5&minRating=5', SearchResponse);
+    expect(page.totalWithoutFilters).toBe(all.totalWithoutFilters);
+    expect(page.totalWithoutFilters).toBeGreaterThan(10);
+  });
 });
 
 describe('unknown endpoints', () => {
