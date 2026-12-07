@@ -15,7 +15,6 @@ export function CategoryChips({ categories }: { categories: Category[] }) {
             <Link
               to={c.id ? `/results?category=${c.id}` : '/results'}
               className={[styles.chip, selected && styles.selected].filter(Boolean).join(' ')}
-              aria-current={selected ? 'true' : undefined}
             >
               <FoodImage src={c.imageUrl} alt="" hint={c.name} className={styles.avatar} />
               <span>{c.name}</span>
