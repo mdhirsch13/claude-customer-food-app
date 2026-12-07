@@ -1,0 +1,42 @@
+/** Static files: bundled photos (D10) and, in production, the built web app. */
+import { serveStatic } from '@hono/node-server/serve-static';
+import type { Hono } from 'hono';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { PhotoUrl } from '../services/catalogService';
+
+/**
+ * Photos are added by hand (D10). Missing ones are reported as null so the web
+ * app draws its placeholder straight away instead of requesting a file that 404s.
+ */
+export function installedPhotoUrl(imagesDir: string): PhotoUrl {
+  return (path) => (existsSync(join(imagesDir, path.replace(/^\/images\//, ''))) ? path : null);
+}
+
+export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: string }): void {
+  // Photos are named after the dish or restaurant, so a replaced photo keeps its
+  // URL (D10). Cache for an hour, not forever, so a new photo shows up the same day.
+  // (serveStatic's onFound runs after the response is built, too late to add a header.)
+  app.use('/images/*', async (c, next) => {
+    await next();
+    if (c.res.ok) c.header('Cache-Control', 'public, max-age=3600');
+  });
+  app.use(
+    '/images/*',
+    serveStatic({
+      root: dirs.imagesDir,
+      rewriteRequestPath: (path) => path.replace(/^\/images/, ''),
+    }),
+  );
+
+  // In production the API also serves the built web app, with an SPA fallback.
+  if (!existsSync(dirs.webDistDir)) return;
+  const indexHtml = readFileSync(join(dirs.webDistDir, 'index.html'), 'utf8');
+  app.use('/*', serveStatic({ root: dirs.webDistDir }));
+  // Only page navigations get index.html; a missing image or asset is a real 404.
+  app.get('*', (c) =>
+    c.req.path.startsWith('/images/') || /\.\w+$/.test(c.req.path)
+      ? c.notFound()
+      : c.html(indexHtml),
+  );
+}
