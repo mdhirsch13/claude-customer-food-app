@@ -17,6 +17,12 @@
   scrollbar-width: none;
 }
 
+.track:focus-visible {
+  /* Inset: the rounded carousel clips anything drawn outside it. */
+  outline-offset: -6px;
+  border-radius: inherit;
+}
+
 .track::-webkit-scrollbar {
   display: none;
 }
