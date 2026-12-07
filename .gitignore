@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local SQLite database (rebuilt from seed with `npm run db:reset`)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Test output
+playwright-report/
+test-results/
