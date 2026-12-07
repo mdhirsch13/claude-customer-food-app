@@ -1,0 +1,50 @@
+.list {
+  display: grid;
+  gap: var(--space-6) var(--space-5);
+}
+
+@media (min-width: 641px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.media {
+  position: relative;
+  margin-bottom: var(--space-2);
+}
+
+.image {
+  aspect-ratio: 2.4 / 1;
+  border-radius: var(--radius-md);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover .image {
+    transform: scale(1.02);
+  }
+}
+
+.name {
+  font-size: var(--text-lg);
+}
+
+.cuisines {
+  margin-bottom: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
