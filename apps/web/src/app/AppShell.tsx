@@ -17,6 +17,15 @@ export function AppShell() {
       isFirstRender.current = false;
       return;
     }
+    // A screen that already chose where focus goes (e.g. Search autofocuses its input) wins.
+    const focused = document.activeElement;
+    if (
+      focused &&
+      focused !== document.body &&
+      document.getElementById('main')?.contains(focused)
+    ) {
+      return;
+    }
     const heading = document.querySelector<HTMLElement>('main h1');
     if (heading) {
       heading.tabIndex = -1;
