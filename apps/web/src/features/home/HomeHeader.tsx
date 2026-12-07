@@ -13,13 +13,19 @@ export function HomeHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [addressOpen, setAddressOpen] = useState(false);
   const checkedAddressRef = useRef<HTMLButtonElement>(null);
+  const addressButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <header className={styles.header}>
       <IconButton label="Open menu" onClick={() => setMenuOpen(true)}>
         <MenuIcon />
       </IconButton>
-      <button type="button" className={styles.address} onClick={() => setAddressOpen(true)}>
+      <button
+        ref={addressButtonRef}
+        type="button"
+        className={styles.address}
+        onClick={() => setAddressOpen(true)}
+      >
         <span className={styles.deliverTo}>Deliver to</span>
         <span className={styles.addressLabel}>
           {address.label} <CaretDownIcon size={16} />
@@ -28,7 +34,15 @@ export function HomeHeader() {
       </button>
       <CartButton />
 
-      <SideMenu open={menuOpen} onOpenChange={setMenuOpen} />
+      <SideMenu
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        addressLabel={address.label}
+        onChangeAddress={() => {
+          setMenuOpen(false);
+          setAddressOpen(true);
+        }}
+      />
 
       <Dialog
         open={addressOpen}
@@ -39,6 +53,11 @@ export function HomeHeader() {
           // Start on the current address, so the arrow keys work right away.
           event.preventDefault();
           checkedAddressRef.current?.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          // Return to "Deliver to", also when the sheet was opened from the side menu.
+          event.preventDefault();
+          addressButtonRef.current?.focus();
         }}
       >
         <RadioGroup

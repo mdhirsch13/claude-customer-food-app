@@ -37,3 +37,16 @@ describe('HomeHeader address sheet', () => {
     expect(trigger).toHaveTextContent('Gym');
   });
 });
+
+describe('HomeHeader side menu', () => {
+  it('opens the address sheet from "Delivery address"', async () => {
+    const trigger = renderHeader();
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    await userEvent.click(screen.getByRole('button', { name: /Delivery address/ }));
+    expect(screen.getByRole('dialog', { name: 'Deliver to' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Viome Lab office/ })).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+  });
+});
