@@ -3,6 +3,7 @@
  * in @food/shared and implements search semantics (SPEC §1, §6).
  */
 import {
+  countActiveFilters,
   type Category,
   type DishDetail,
   type DishOptionGroup,
@@ -11,6 +12,8 @@ import {
   type RestaurantFilters,
   type RestaurantResponse,
   type RestaurantSummary,
+  type SearchQuery,
+  type SearchResponse,
 } from '@food/shared';
 import type {
   CatalogRepository,
@@ -203,6 +206,49 @@ export function createCatalogService(repo: CatalogRepository, photoUrl: PhotoUrl
           isAllergen: bool(i.is_allergen),
         })),
         restaurant: summarizeRestaurant(restaurantRow),
+      };
+    },
+
+    listPopularDishes(query: { categoryId: string | null; limit: number }): DishSummary[] {
+      return summarizeDishes(
+        repo.findDishes({ categoryId: query.categoryId, popularOnly: true, limit: query.limit }),
+      );
+    },
+
+    /**
+     * Search by text and/or category. Filters narrow restaurants; dishes are
+     * then limited to restaurants that pass the filters (SPEC §1).
+     */
+    search(query: SearchQuery): SearchResponse {
+      const { q: text, category: categoryId, limit } = query;
+      const filters: RestaurantFilters = {
+        offers: query.offers,
+        maxDeliveryMinutes: query.maxDeliveryMinutes,
+        price: query.price,
+        minRating: query.minRating,
+      };
+      const hasFilters = countActiveFilters(filters) > 0;
+
+      const restaurants = repo.findRestaurants({ text, categoryId, filters }).slice(0, limit);
+      const allowedRestaurantIds = hasFilters
+        ? repo.findRestaurants({ filters }).map((r) => r.id)
+        : undefined;
+      const dishes = repo.findDishes({
+        text,
+        categoryId,
+        restaurantIds: allowedRestaurantIds,
+        limit,
+      });
+
+      const totalWithoutFilters = hasFilters
+        ? repo.findRestaurants({ text, categoryId }).slice(0, limit).length +
+          repo.findDishes({ text, categoryId, limit }).length
+        : restaurants.length + dishes.length;
+
+      return {
+        restaurants: restaurants.map(summarizeRestaurant),
+        dishes: summarizeDishes(dishes),
+        totalWithoutFilters,
       };
     },
   };

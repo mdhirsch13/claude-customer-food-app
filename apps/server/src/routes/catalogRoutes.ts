@@ -4,10 +4,13 @@
  */
 import {
   FilterQuery,
+  SearchQuery,
   type CategoriesResponse,
   type DishResponse,
+  type DishesResponse,
   type RestaurantResponse,
   type RestaurantsResponse,
+  type SearchResponse,
 } from '@food/shared';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -20,6 +23,11 @@ const RestaurantsQuery = FilterQuery.extend({
     .enum(['true', 'false'])
     .optional()
     .transform((v) => v === 'true'),
+});
+
+const PopularQuery = z.object({
+  category: z.string().max(40).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
 export function catalogRoutes(catalog: CatalogService) {
@@ -51,6 +59,19 @@ export function catalogRoutes(catalog: CatalogService) {
       const dish = catalog.getDish(c.req.param('id'));
       if (!dish) throw notFound('Dish');
       const body: DishResponse = { dish };
+      return c.json(body);
+    })
+
+    .get('/popular-dishes', (c) => {
+      const { category, limit } = parseOrThrow(PopularQuery, c.req.query());
+      const body: DishesResponse = {
+        dishes: catalog.listPopularDishes({ categoryId: category ?? null, limit }),
+      };
+      return c.json(body);
+    })
+
+    .get('/search', (c) => {
+      const body: SearchResponse = catalog.search(parseOrThrow(SearchQuery, c.req.query()));
       return c.json(body);
     });
 }
