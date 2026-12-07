@@ -34,10 +34,11 @@ Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run
 ## Test and check
 
 ```bash
-npm test            # all unit and API tests (Vitest), across every workspace
-npm run typecheck   # TypeScript, strict mode, every workspace
-npm run lint        # ESLint
-npm run check       # all three, in that order
+npm test              # unit tests (Vitest) in every workspace: the shared package's tests for now
+npm run typecheck     # TypeScript, strict mode, every workspace
+npm run lint          # ESLint
+npm run format:check  # Prettier, without changing files (npm run format fixes them)
+npm run check         # all four, in that order
 ```
 
 ## Troubleshooting
