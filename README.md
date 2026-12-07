@@ -62,7 +62,7 @@ To run one workspace's tests, use `npm test -w @food/server` (or `@food/shared`)
 What the tests cover today:
 
 - **`packages/shared`**: filters round-tripping through the URL, and query validation.
-- **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish.
+- **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
 
 ## Troubleshooting
 
