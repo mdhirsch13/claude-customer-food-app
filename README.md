@@ -11,7 +11,7 @@ The full specification, including every product decision and the reason for it, 
 
 ## Requirements
 
-- **Node.js 22.12 or newer.** Node 24 LTS is recommended (`.nvmrc`). Check with `node -v`.
+- **Node.js 24.15+ (recommended, `.nvmrc`), 22.22.2+, or 26+.** Check with `node -v`. Node 25 and older 22.x/24.x releases are not supported by some dependencies (jsdom, react-router), and `npm install` stops with `EBADENGINE` on them.
 - npm 10+, which ships with Node.
 
 No database server, Docker or environment variables are needed.
