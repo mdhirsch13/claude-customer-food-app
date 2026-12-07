@@ -3,7 +3,7 @@ import { ADDRESSES, useSelectedAddress, type AddressId } from '../../lib/address
 import { Dialog } from '../../ui/Dialog';
 import { CaretDownIcon, MenuIcon } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
-import { CartButton } from '../catalog/CartButton';
+import { CartButton } from '../cart/CartButton';
 import { SideMenu } from './SideMenu';
 import { RadioGroup } from '../../ui/RadioGroup';
 import styles from './HomeHeader.module.css';

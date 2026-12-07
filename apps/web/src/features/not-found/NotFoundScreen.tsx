@@ -1,7 +1,6 @@
-import { Link } from 'react-router';
 import { useDocumentTitle } from '../../lib/hooks';
+import { ButtonLink } from '../../ui/ButtonLink';
 import { StatusPanel } from '../../ui/StatusPanel';
-import styles from '../cart/CartScreen.module.css';
 
 export function NotFoundScreen() {
   useDocumentTitle('Page not found');
@@ -10,11 +9,7 @@ export function NotFoundScreen() {
       <h1 className="visually-hidden">Page not found</h1>
       <StatusPanel
         title="We couldn't find that page"
-        actions={
-          <Link to="/" className={styles.browse}>
-            Go home
-          </Link>
-        }
+        actions={<ButtonLink to="/">Go home</ButtonLink>}
       >
         The link may be broken, or the page may have moved.
       </StatusPanel>
