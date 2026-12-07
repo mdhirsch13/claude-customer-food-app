@@ -102,7 +102,11 @@ export function RestaurantScreen() {
               <h2 id="menu-heading" className={styles.menuTitle} aria-live="polite">
                 {section.category.name} ({section.dishes.length})
               </h2>
-              <DishGrid dishes={section.dishes} subtitle="tagline" />
+              <DishGrid
+                dishes={section.dishes}
+                subtitle="tagline"
+                imageHint={section.category.name}
+              />
             </section>
           </>
         )}
