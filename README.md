@@ -4,6 +4,7 @@ A mobile-first food ordering web app. It is a demo, so the restaurants, dishes a
 
 - **Front end:** React 19 + Vite SPA (`apps/web`)
 - **Back end:** Hono HTTP API on Node (`apps/server`)
+- **Database:** SQLite via better-sqlite3, created and seeded automatically
 - **Shared contract:** zod schemas and TypeScript types used by both sides (`packages/shared`)
 
 The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`Designs/`](Designs).
@@ -28,20 +29,44 @@ Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run
 
 | Process | URL | What it does |
 |---|---|---|
-| `api` | http://localhost:3001 | The API. |
+| `api` | http://localhost:3001 | The API. On first start it creates `apps/server/data/food.db` and fills it with seed data. |
 | `web` | http://localhost:5173 | The Vite dev server, with hot reload. It forwards `/api` and `/images` to the API. |
+
+### Production build
+
+```bash
+npm run build   # builds the web app into apps/web/dist
+npm start       # one process on http://localhost:3001 serves the API and the built app
+```
+
+### Reset the data
+
+```bash
+npm run db:reset
+```
+
+This deletes the database file's contents and reseeds it. The server also reseeds automatically if the schema version changes.
 
 ## Test and check
 
 ```bash
-npm test              # unit tests (Vitest) in every workspace: the shared package's tests for now
+npm test              # unit and API tests (Vitest), in every workspace
 npm run typecheck     # TypeScript, strict mode, every workspace
 npm run lint          # ESLint
 npm run format:check  # Prettier, without changing files (npm run format fixes them)
 npm run check         # all four, in that order
 ```
 
+To run one workspace's tests, use `npm test -w @food/server` (or `@food/shared`).
+
+What the tests cover today:
+
+- **`packages/shared`**: filters round-tripping through the URL, and query validation.
+- **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
+
 ## Troubleshooting
 
 - **`npm install` fails with `EBADENGINE`, or `npm run dev` says `Cannot find module ...concurrently...`.** Your Node is too old (for example Node 18). Install Node 24 LTS (on Windows: the installer from nodejs.org, or `nvm install 24` with nvm-windows), check `node -v`, then delete `node_modules` and run `npm install` again. `.npmrc` sets `engine-strict` so an old Node now stops the install up front.
+- **`npm install` fails building `better-sqlite3`.** It shouldn't need building: the package bundles Node-API binaries for Windows, macOS and Linux (x64 and arm64), which work on every Node version this repo supports, with no download or compiler. If it still tries to compile, you're on another platform (for example 32-bit Windows or FreeBSD) and need a C++ toolchain.
 - **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
+- **Photos show illustrated placeholders.** That's expected for now: real photos are tracked as an open question in the spec (D10). Every image falls back to an illustration if it is missing.
