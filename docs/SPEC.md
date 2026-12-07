@@ -28,7 +28,11 @@ Each entry names the gap, the default, and why. **D-** items are the ones Maxwel
 
 ### Open questions for Maxwell
 
-None right now. New questions go here first, then move to the decision log once answered.
+New questions go here first, then move to the decision log once answered.
+
+| # | Question | Proposed default | Why |
+|---|----------|------------------|-----|
+| D10 | **How do the D9 photos get into the repo?** The cloud environment the app is built in can't reach Unsplash, Pexels or Openverse (its network policy blocks them), so it can't download the photos itself. | Maxwell downloads the photos, one per file name listed in `apps/server/public/images/README.md` (added with the photos milestone), from Unsplash/Pexels, and drops them into that folder. A `sharp` script then resizes them. Until then, every image shows an illustrated placeholder, so nothing is blocked. Alternative: allow those hosts in the environment's network policy, and Claude fetches them. | Keeps D9 without waiting on it. The image fallback is needed for broken images anyway. |
 
 ### Decision log
 

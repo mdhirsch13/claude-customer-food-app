@@ -1,0 +1,202 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { EMPTY_FILTERS } from '@food/shared';
+import { useCategories, useOpenRestaurants, usePopularDishes, useSearch } from '../../api/catalog';
+import { useDebouncedValue, useDocumentTitle } from '../../lib/hooks';
+import { useRecentKeywords } from '../../lib/recentKeywords';
+import { Chip } from '../../ui/Chip';
+import { ClearIcon, CloseIcon, SearchIcon } from '../../ui/icons';
+import { Section } from '../../ui/Section';
+import { CartButton } from '../catalog/CartButton';
+import { ScreenHeader } from '../catalog/ScreenHeader';
+import { PopularRail, SuggestionList, SuggestionSkeleton } from './SearchSuggestions';
+import styles from './SearchScreen.module.css';
+
+const MIN_QUERY = 2;
+
+export function SearchScreen() {
+  useDocumentTitle('Search');
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [text, setText] = useState(params.get('q') ?? '');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const recents = useRecentKeywords();
+  const { data: categories = [] } = useCategories();
+
+  const query = useDebouncedValue(text.trim(), 250);
+  const typing = query.length >= MIN_QUERY;
+
+  /** Exact category names open the category view, as in the mock's "Burger" flow. */
+  function submit(keyword: string) {
+    const trimmed = keyword.trim();
+    if (!trimmed) return;
+    recents.add(trimmed);
+    const category = categories.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
+    navigate(
+      category ? `/results?category=${category.id}` : `/results?q=${encodeURIComponent(trimmed)}`,
+    );
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    submit(text);
+  }
+
+  return (
+    <div className={styles.screen}>
+      <ScreenHeader title={<h1 className={styles.title}>Search</h1>} actions={<CartButton />} />
+
+      <div className={styles.body}>
+        <form role="search" onSubmit={onSubmit} className={styles.form}>
+          <label htmlFor="search-input" className="visually-hidden">
+            Search dishes and restaurants
+          </label>
+          <SearchIcon className={styles.fieldIcon} />
+          <input
+            id="search-input"
+            ref={inputRef}
+            className={styles.input}
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoFocus
+            placeholder="Search dishes, restaurants"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          {text ? (
+            <button
+              type="button"
+              className={styles.clear}
+              aria-label="Clear search"
+              onClick={() => {
+                setText('');
+                inputRef.current?.focus();
+              }}
+            >
+              <ClearIcon size={20} />
+            </button>
+          ) : null}
+        </form>
+
+        {typing ? (
+          <LiveSuggestions query={query} onSeeAll={() => submit(query)} />
+        ) : (
+          <IdleContent
+            keywords={recents.keywords}
+            onKeyword={submit}
+            onRemoveKeyword={recents.remove}
+            onClearKeywords={recents.clear}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LiveSuggestions({ query, onSeeAll }: { query: string; onSeeAll: () => void }) {
+  const { data, isPending, isError, isFetching } = useSearch({
+    q: query,
+    category: null,
+    filters: EMPTY_FILTERS,
+    limit: 5,
+  });
+  const empty = data && data.restaurants.length === 0 && data.dishes.length === 0;
+
+  return (
+    <div className={styles.live} aria-busy={isFetching}>
+      {/* Announces result counts as they change, without stealing focus. */}
+      <p className="visually-hidden" role="status">
+        {data && !isFetching
+          ? `${data.restaurants.length} restaurants and ${data.dishes.length} dishes match ${query}`
+          : ''}
+      </p>
+      {isPending ? (
+        <SuggestionSkeleton />
+      ) : isError ? (
+        <p className={styles.inlineNote}>
+          Couldn't load suggestions. Press Enter to search anyway.
+        </p>
+      ) : empty ? (
+        <p className={styles.inlineNote}>No matches for “{query}”. Press Enter to search anyway.</p>
+      ) : (
+        <SuggestionList restaurants={data.restaurants} dishes={data.dishes} />
+      )}
+      <button type="button" className={styles.seeAll} onClick={onSeeAll}>
+        <SearchIcon size={18} /> See all results for “{query}”
+      </button>
+    </div>
+  );
+}
+
+function IdleContent({
+  keywords,
+  onKeyword,
+  onRemoveKeyword,
+  onClearKeywords,
+}: {
+  keywords: string[];
+  onKeyword: (keyword: string) => void;
+  onRemoveKeyword: (keyword: string) => void;
+  onClearKeywords: () => void;
+}) {
+  const restaurants = useOpenRestaurants();
+  const popular = usePopularDishes(6);
+  const suggested = [...(restaurants.data ?? [])].sort((a, b) => b.rating - a.rating).slice(0, 3);
+
+  return (
+    <div className={styles.idle}>
+      {keywords.length > 0 ? (
+        <section aria-labelledby="recent-heading" className={styles.recent}>
+          <div className={styles.recentHeader}>
+            <h2 id="recent-heading" className={styles.sectionTitle}>
+              Recent Keywords
+            </h2>
+            <button type="button" className={styles.textButton} onClick={onClearKeywords}>
+              Clear
+            </button>
+          </div>
+          <ul className={styles.keywords}>
+            {keywords.map((k) => (
+              <li key={k} className={styles.keyword}>
+                <Chip mode="none" size="lg" onClick={() => onKeyword(k)}>
+                  {k}
+                </Chip>
+                <button
+                  type="button"
+                  className={styles.removeKeyword}
+                  aria-label={`Remove ${k} from recent searches`}
+                  onClick={() => onRemoveKeyword(k)}
+                >
+                  <CloseIcon size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <Section id="suggested" title="Suggested Restaurants">
+        {restaurants.isPending ? (
+          <SuggestionSkeleton rows={3} />
+        ) : restaurants.isError ? (
+          <p className={styles.inlineNote}>Couldn't load suggestions right now.</p>
+        ) : (
+          <SuggestionList restaurants={suggested} dishes={[]} />
+        )}
+      </Section>
+
+      <Section id="popular" title="Popular Fast Food">
+        {popular.isError ? (
+          <p className={styles.inlineNote}>Couldn't load popular dishes right now.</p>
+        ) : (
+          <PopularRail dishes={popular.data} />
+        )}
+      </Section>
+
+      <p className={styles.browse}>
+        Not sure yet? <Link to="/categories">Browse all categories</Link>
+      </p>
+    </div>
+  );
+}

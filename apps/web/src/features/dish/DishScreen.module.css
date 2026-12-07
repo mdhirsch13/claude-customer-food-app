@@ -1,0 +1,181 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.hero {
+  position: relative;
+}
+
+.image {
+  height: clamp(260px, 40vh, 380px);
+  border-radius: 0 0 32px 32px;
+}
+
+.content {
+  padding: var(--space-5) var(--gutter) 0;
+}
+
+/* Desktop: image left, choices and the order panel on the right (D3). */
+@media (min-width: 1024px) {
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-5) var(--gutter);
+    align-items: start;
+  }
+
+  .hero {
+    position: sticky;
+    top: var(--space-5);
+  }
+
+  .image {
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+  }
+
+  .content {
+    padding: 0;
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.description {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.from {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.from a {
+  color: var(--brand-strong);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.label {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sizes {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.size {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  transition: background-color var(--duration-fast);
+}
+
+.size[aria-checked='true'] {
+  background: var(--brand-strong);
+  color: #fff;
+  font-weight: 700;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.required {
+  color: var(--brand-strong);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.optionPrice {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.ingredients li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 56px;
+  text-align: center;
+}
+
+.ingredientIcon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin-bottom: var(--space-1);
+  border-radius: 50%;
+  background: var(--brand-soft);
+  font-size: 1.4rem;
+}
+
+.ingredientName {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.allergen {
+  color: var(--brand-strong);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.errorScreen {
+  position: relative;
+  padding-top: 96px;
+}

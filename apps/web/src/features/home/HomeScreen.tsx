@@ -1,0 +1,96 @@
+import { Link } from 'react-router';
+import { useCategories, useOpenRestaurants } from '../../api/catalog';
+import { greetingFor } from '../../lib/greeting';
+import { useDocumentTitle } from '../../lib/hooks';
+import { SearchIcon } from '../../ui/icons';
+import { Section } from '../../ui/Section';
+import { Skeleton, LoadingRegion } from '../../ui/Skeleton';
+import { ErrorState, StatusPanel } from '../../ui/StatusPanel';
+import { CategoryChips } from '../catalog/CategoryChips';
+import { RestaurantList } from '../catalog/RestaurantCard';
+import { HomeHeader } from './HomeHeader';
+import styles from './HomeScreen.module.css';
+
+export function HomeScreen() {
+  useDocumentTitle(null);
+  return (
+    <div className={`${styles.screen} cascade`}>
+      <HomeHeader />
+      <h1 className={styles.greeting}>
+        Hey Viome, <strong>{greetingFor(new Date())}!</strong>
+      </h1>
+      {/* Looks like a field, behaves like a link: the real input lives on /search. */}
+      <Link to="/search" className={styles.search}>
+        <SearchIcon className={styles.searchIcon} />
+        <span>Search dishes, restaurants</span>
+      </Link>
+      <CategoriesSection />
+      <OpenRestaurantsSection />
+    </div>
+  );
+}
+
+/** Each section loads and fails independently, so one error never blanks the page (SPEC §8). */
+function CategoriesSection() {
+  const { data, isPending, isError, error, refetch } = useCategories();
+  return (
+    <Section
+      id="categories"
+      title="All Categories"
+      seeAllTo="/categories"
+      seeAllLabel="See all categories"
+    >
+      {isPending ? (
+        <LoadingRegion label="Loading categories">
+          <div className={styles.chipSkeletons}>
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} style={{ width: 130, height: 60, borderRadius: 999 }} />
+            ))}
+          </div>
+        </LoadingRegion>
+      ) : isError ? (
+        <ErrorState compact error={error} what="categories" onRetry={() => refetch()} />
+      ) : (
+        <CategoryChips categories={data} selectedId={null} />
+      )}
+    </Section>
+  );
+}
+
+function OpenRestaurantsSection() {
+  const { data, isPending, isError, error, refetch } = useOpenRestaurants();
+  return (
+    <Section
+      id="open-restaurants"
+      title="Open Restaurants"
+      seeAllTo="/results"
+      seeAllLabel="See all restaurants"
+    >
+      {isPending ? (
+        <LoadingRegion label="Loading restaurants">
+          <div className={styles.cardSkeletons}>
+            {[0, 1].map((i) => (
+              <div key={i}>
+                <Skeleton style={{ aspectRatio: '2.4 / 1', marginBottom: 12 }} />
+                <Skeleton style={{ width: '60%', height: 22, marginBottom: 8 }} />
+                <Skeleton style={{ width: '40%', height: 16 }} />
+              </div>
+            ))}
+          </div>
+        </LoadingRegion>
+      ) : isError ? (
+        <ErrorState compact error={error} what="restaurants" onRetry={() => refetch()} />
+      ) : data.length === 0 ? (
+        <StatusPanel compact title="No restaurants are open right now">
+          Check back soon, or{' '}
+          <Link to="/results" className={styles.inlineLink}>
+            browse all restaurants
+          </Link>{' '}
+          to see when they open.
+        </StatusPanel>
+      ) : (
+        <RestaurantList restaurants={data} />
+      )}
+    </Section>
+  );
+}

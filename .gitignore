@@ -22,3 +22,6 @@ Thumbs.db
 # Test output
 playwright-report/
 test-results/
+
+# Local database for development
+apps/server/data/

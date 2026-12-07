@@ -1,0 +1,46 @@
+.scroller {
+  display: flex;
+  gap: var(--space-3);
+  /* Bleed to the screen edge so cards scroll under the gutter, with room for shadows. */
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--space-2) var(--gutter) var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller li {
+  scroll-snap-align: start;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+  padding: 0 var(--space-5) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgb(150 150 154 / 0.18);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast);
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+/* The mock draws this yellow on Home only; we use the brand colour everywhere (M1 review). */
+.selected {
+  background: var(--brand-strong);
+  color: #fff;
+  box-shadow: 0 10px 24px rgb(194 65 12 / 0.3);
+}

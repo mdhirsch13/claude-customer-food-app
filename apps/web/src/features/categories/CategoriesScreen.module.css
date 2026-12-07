@@ -1,0 +1,42 @@
+.screen {
+  padding-bottom: var(--space-7);
+}
+
+.title {
+  font-size: var(--text-md);
+}
+
+.body {
+  padding: var(--space-3) var(--gutter) 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (min-width: 641px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.image {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+
+.name {
+  padding: 0 var(--space-1) var(--space-1);
+  font-weight: 700;
+}

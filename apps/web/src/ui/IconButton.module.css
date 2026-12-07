@@ -1,0 +1,57 @@
+.button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-button);
+  height: var(--icon-button);
+  border-radius: 50%;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast);
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+.soft {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.soft:hover {
+  background: var(--surface-3);
+}
+
+.dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+.floating {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgb(24 28 46 / 0.18);
+}
+
+.brand {
+  background: var(--brand-strong);
+  color: #fff;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-strong);
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

@@ -1,0 +1,122 @@
+# Customer Food App
+
+A mobile-first food ordering web app: browse restaurants and dishes, search and filter, pick sizes and options, and (from Milestone 3) order. It is a demo, so the restaurants, dishes and prices are made up.
+
+- **Front end:** React 19 + Vite SPA (`apps/web`)
+- **Back end:** Hono HTTP API on Node (`apps/server`)
+- **Database:** SQLite via better-sqlite3, created and seeded automatically
+- **Shared contract:** zod schemas and TypeScript types used by both sides (`packages/shared`)
+
+The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`Designs/`](Designs).
+
+## Requirements
+
+- **Node.js 22.12 or newer.** Node 24 LTS is recommended (`.nvmrc`). Check with `node -v`.
+- npm 10+, which ships with Node.
+
+No database server, Docker or environment variables are needed.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run `npm run dev:phone` instead and open the "Network" address that Vite prints.
+
+`npm run dev` starts two processes together:
+
+| Process | URL | What it does |
+|---|---|---|
+| `api` | http://localhost:3001 | The API. On first start it creates `apps/server/data/food.db` and fills it with seed data. |
+| `web` | http://localhost:5173 | The Vite dev server, with hot reload. It forwards `/api` and `/images` to the API. |
+
+### Production build
+
+```bash
+npm run build   # builds the web app into apps/web/dist
+npm start       # one process on http://localhost:3001 serves the API and the built app
+```
+
+### Reset the data
+
+```bash
+npm run db:reset
+```
+
+This deletes the database file's contents and reseeds it. The server also reseeds automatically if the schema version changes.
+
+## Test and check
+
+```bash
+npm test            # all unit and API tests (Vitest), across every workspace
+npm run typecheck   # TypeScript, strict mode, every workspace
+npm run lint        # ESLint
+npm run check       # all three, in that order
+```
+
+To run one workspace's tests, use `npm test -w @food/server` (or `@food/web`, `@food/shared`). To watch while you work, use `npx vitest` inside that workspace folder.
+
+What the tests cover today:
+
+- **`packages/shared`**: filters round-tripping through the URL, and query validation.
+- **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish.
+- **`apps/web`**: the dish price and selection logic, the greeting, and the Filters dialog through Testing Library, the way a user would use it.
+
+## Project layout
+
+```
+apps/
+  server/src/
+    routes/         HTTP only: parse input, call a service, shape the response
+    services/       business rules (search semantics, pricing, mapping rows to API shapes)
+    db/             schema.sql, connection, repositories (all SQL lives here)
+    seed/           fictional catalog data and the seeding script
+  web/src/
+    app/            router, app shell (focus management, offline banner)
+    api/            fetch client and TanStack Query hooks
+    features/       one folder per screen: home, search, results, restaurant, dish, ...
+    ui/             design-system primitives: Button, Chip, Dialog, Skeleton, ...
+    styles/         design tokens and global CSS
+    lib/            small hooks and helpers (localStorage, recent searches, address)
+packages/
+  shared/src/       API schemas and types, filter URL format, money formatting
+docs/SPEC.md        the specification and decision log
+```
+
+Dependencies flow one way: `web → shared ← server`. Inside the server: `routes → services → repositories`.
+
+## Dependencies and why
+
+Each one earns its place. The reasons are recorded in [SPEC §3](docs/SPEC.md#3-architecture).
+
+| Package | Why |
+|---|---|
+| `react`, `react-dom`, `react-router` | UI and URL-driven screens, so Back, deep links and filters-in-the-URL all work |
+| `@tanstack/react-query` | Server state: caching, retries, and loading and error states without hand-written effects |
+| `@radix-ui/react-dialog` | Accessible dialogs and sheets: focus trap, Escape to close, scroll lock |
+| `@fontsource/sen` | Self-hosted font that matches the designs, with no request to a third party |
+| `zod` | One schema gives runtime validation on the server and static types on the client |
+| `hono`, `@hono/node-server` | Small, typed HTTP server that tests can call without opening a port |
+| `better-sqlite3` | Fast, synchronous SQLite with prebuilt binaries for Windows, macOS and Linux |
+| `tsx` | Runs the server's TypeScript directly, so there is no separate server build step |
+| `concurrently` (dev) | One `npm run dev` for both processes, on every OS |
+| `vite`, `vitest`, Testing Library, `jsdom` (dev) | Build tool and tests that share one configuration |
+| `typescript`, `eslint`, `prettier` (dev) | Types, linting, formatting |
+
+## Troubleshooting
+
+- **`npm install` fails building `better-sqlite3`.** Prebuilt binaries cover current Node versions on Windows, macOS and Linux. If you're on an unusual Node version, switch to Node 24 LTS (`nvm use`) and reinstall.
+- **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
+- **Photos show illustrated placeholders.** That's expected for now: real photos are tracked as an open question in the spec (D10). Every image falls back to an illustration if it is missing.
+
+## Status
+
+| Milestone | Scope | State |
+|---|---|---|
+| M1 | Design review, architecture, `docs/SPEC.md` | Done |
+| M2 | Catalog API, database and seed, browsing screens (Home, Search, Results, Filters, Restaurant, Dish), loading, empty and error states | This branch |
+| M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | Next |
+| M4 | Placing orders, Demo Mode failure scenarios, order status and history | |
+| M5 | Motion, desktop polish, accessibility audit, Playwright end-to-end flows | |

@@ -1,0 +1,67 @@
+import { formatCents, type DishSummary } from '@food/shared';
+import { Link, useNavigate } from 'react-router';
+import { FoodImage } from '../../ui/FoodImage';
+import { PlusIcon } from '../../ui/icons';
+import styles from './DishCard.module.css';
+
+interface DishCardProps {
+  dish: DishSummary;
+  /** Inside a restaurant the subtitle is the dish tagline; elsewhere the restaurant (SPEC §1). */
+  subtitle?: 'restaurant' | 'tagline';
+}
+
+export function dishPriceLabel(dish: DishSummary): string {
+  return dish.fromPrice ? `from ${formatCents(dish.minPriceCents)}` : formatCents(dish.priceCents);
+}
+
+export function DishCard({ dish, subtitle = 'restaurant' }: DishCardProps) {
+  const navigate = useNavigate();
+  const unavailable = dish.isSoldOut || !dish.restaurant.isOpen;
+  const href = `/dishes/${dish.id}`;
+
+  return (
+    <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
+      {/* The whole card is one link; the + button sits outside it (no nested controls). */}
+      <Link to={href} className={styles.link}>
+        <FoodImage src={dish.image.url} alt="" className={styles.image} />
+        <h3 className={styles.name}>{dish.name}</h3>
+        <p className={styles.subtitle}>
+          {subtitle === 'restaurant' ? dish.restaurant.name : dish.tagline}
+        </p>
+        <p className={styles.price}>
+          {dish.isSoldOut ? <span className={styles.soldOut}>Sold out</span> : dishPriceLabel(dish)}
+        </p>
+      </Link>
+      {/* M2: "+" opens the dish. M3 turns it into quick add with defaults (D4). */}
+      <button
+        type="button"
+        className={styles.add}
+        disabled={unavailable}
+        aria-label={unavailable ? `${dish.name} is unavailable` : `Add ${dish.name}`}
+        onClick={() => navigate(href)}
+      >
+        <span className={styles.addCircle}>
+          <PlusIcon size={18} strokeWidth={2.4} />
+        </span>
+      </button>
+    </article>
+  );
+}
+
+export function DishGrid({
+  dishes,
+  subtitle,
+}: {
+  dishes: DishSummary[];
+  subtitle?: DishCardProps['subtitle'];
+}) {
+  return (
+    <ul className={styles.grid}>
+      {dishes.map((dish) => (
+        <li key={dish.id}>
+          <DishCard dish={dish} subtitle={subtitle} />
+        </li>
+      ))}
+    </ul>
+  );
+}
