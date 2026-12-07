@@ -7,10 +7,12 @@ export function createQueryClient() {
       queries: {
         // The catalog barely changes during a session (SPEC §7).
         staleTime: 5 * 60_000,
-        // Retry network blips, but not answers like 404 or 422 that won't change.
+        // Retry network blips and server errors only. A 404, a 422 or a response that
+        // fails its schema would come back the same.
         retry: (failureCount, error) =>
           failureCount < 2 &&
-          (!(error instanceof ApiRequestError) || error.status === 0 || error.status >= 500),
+          error instanceof ApiRequestError &&
+          (error.status === 0 || error.status >= 500),
         refetchOnWindowFocus: false,
       },
     },
