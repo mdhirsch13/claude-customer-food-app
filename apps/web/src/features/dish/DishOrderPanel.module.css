@@ -70,7 +70,8 @@
 
 .note {
   margin-top: calc(var(--space-2) * -1);
-  color: var(--muted);
+  /* --muted is 4.47:1 on --surface-2; --ink-2 passes AA. */
+  color: var(--ink-2);
   font-size: var(--text-sm);
   text-align: center;
 }
