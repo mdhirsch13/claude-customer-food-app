@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useCategories, useNextOpening, useOpenRestaurants } from '../../api/catalog';
 import { greetingFor } from '../../lib/greeting';
@@ -11,10 +12,17 @@ import { RestaurantList } from '../catalog/RestaurantCard';
 import { HomeHeader } from './HomeHeader';
 import styles from './HomeScreen.module.css';
 
+/** Home's content cascades in on the first visit only, not on Back or later returns (SPEC §11). */
+let hasCascaded = false;
+
 export function HomeScreen() {
   useDocumentTitle(null);
+  const [cascade] = useState(() => !hasCascaded);
+  useEffect(() => {
+    hasCascaded = true;
+  }, []);
   return (
-    <div className={`${styles.screen} cascade`}>
+    <div className={cascade ? `${styles.screen} cascade` : styles.screen}>
       <HomeHeader />
       <h1 className={styles.greeting}>
         Hey Viome, <strong>{greetingFor(new Date())}!</strong>
