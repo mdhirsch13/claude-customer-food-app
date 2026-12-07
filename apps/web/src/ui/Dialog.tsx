@@ -1,7 +1,6 @@
 /**
  * Accessible dialog built on Radix: focus trap, Escape to close, scroll lock
- * and focus returned to the trigger (SPEC §9). Three presentations:
- * - 'center': card in the middle (Filters, as in the mock)
+ * and focus returned to the trigger (SPEC §9). Two presentations:
  * - 'sheet':  slides up from the bottom on phones, centered on wider screens
  * - 'drawer': slides in from the left (side menu)
  */
@@ -15,11 +14,7 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  /** Visually hide the title (it's still announced). */
-  hideTitle?: boolean;
-  description?: string;
-  variant?: 'center' | 'sheet' | 'drawer';
-  footer?: ReactNode;
+  variant: 'sheet' | 'drawer';
   /** Where focus goes on open; by default, the first focusable element (Close). */
   onOpenAutoFocus?: (event: Event) => void;
   children: ReactNode;
@@ -29,10 +24,7 @@ export function Dialog({
   open,
   onOpenChange,
   title,
-  hideTitle,
-  description,
-  variant = 'center',
-  footer,
+  variant,
   onOpenAutoFocus,
   children,
 }: DialogProps) {
@@ -44,25 +36,17 @@ export function Dialog({
           className={[styles.content, styles[variant]].join(' ')}
           onOpenAutoFocus={onOpenAutoFocus}
           // Radix warns unless a description exists or this is explicitly undefined.
-          {...(description ? {} : { 'aria-describedby': undefined })}
+          aria-describedby={undefined}
         >
           <div className={styles.header}>
-            <RadixDialog.Title className={hideTitle ? 'visually-hidden' : styles.title}>
-              {title}
-            </RadixDialog.Title>
+            <RadixDialog.Title className={styles.title}>{title}</RadixDialog.Title>
             <RadixDialog.Close asChild>
               <IconButton label="Close" className={styles.close}>
                 <CloseIcon />
               </IconButton>
             </RadixDialog.Close>
           </div>
-          {description ? (
-            <RadixDialog.Description className="visually-hidden">
-              {description}
-            </RadixDialog.Description>
-          ) : null}
           <div className={styles.body}>{children}</div>
-          {footer ? <div className={styles.footer}>{footer}</div> : null}
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

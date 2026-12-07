@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ApiRequestError } from '../api/client';
 import { Button } from './Button';
-import { AlertIcon, OfflineIcon, SearchIcon } from './icons';
+import { AlertIcon, OfflineIcon } from './icons';
 import styles from './StatusPanel.module.css';
 
 interface StatusPanelProps {
@@ -41,13 +41,11 @@ export function ErrorState({
   onRetry,
   what = 'this',
   compact,
-  extraAction,
 }: {
   error: unknown;
   onRetry?: () => void;
   what?: string;
   compact?: boolean;
-  extraAction?: ReactNode;
 }) {
   const isNetwork = error instanceof ApiRequestError && error.code === 'NETWORK';
   const isNotFound = error instanceof ApiRequestError && error.isNotFound;
@@ -68,21 +66,14 @@ export function ErrorState({
       icon={isNetwork ? <OfflineIcon size={28} /> : <AlertIcon size={28} />}
       title={title}
       actions={
-        <>
-          {onRetry && !isNotFound ? (
-            <Button variant="secondary" onClick={onRetry}>
-              Try again
-            </Button>
-          ) : null}
-          {extraAction}
-        </>
+        onRetry && !isNotFound ? (
+          <Button variant="secondary" onClick={onRetry}>
+            Try again
+          </Button>
+        ) : null
       }
     >
       {message}
     </StatusPanel>
   );
-}
-
-export function NoResultsIcon() {
-  return <SearchIcon size={28} />;
 }

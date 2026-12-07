@@ -4,8 +4,8 @@ import { BackIcon } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
 import styles from './ScreenHeader.module.css';
 
-/** Back button, title and optional actions, as on the Search and Results mocks. */
-export function ScreenHeader({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
+/** Back button and title, as on the Search and Results mocks. */
+export function ScreenHeader({ title }: { title: ReactNode }) {
   const goBack = useBack();
   return (
     <header className={styles.header}>
@@ -13,13 +13,12 @@ export function ScreenHeader({ title, actions }: { title: ReactNode; actions?: R
         <BackIcon />
       </IconButton>
       <div className={styles.title}>{title}</div>
-      {actions ? <div className={styles.actions}>{actions}</div> : null}
     </header>
   );
 }
 
 /** Goes back in history, or home when the screen was opened directly from a link. */
-export function useBack() {
+function useBack() {
   const navigate = useNavigate();
   return () => {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;

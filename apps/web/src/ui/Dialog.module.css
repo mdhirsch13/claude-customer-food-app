@@ -40,21 +40,6 @@
   overscroll-behavior: contain;
 }
 
-.footer {
-  padding: var(--space-4) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-}
-
-/* Centered card (Filters, as drawn in the mock). */
-.center {
-  top: 50%;
-  left: 50%;
-  width: min(calc(100vw - 32px), 440px);
-  border-radius: var(--radius-lg);
-  transform: translate(-50%, -50%);
-  animation: pop-in var(--duration-base) var(--ease-out);
-}
-
 /* Bottom sheet on phones; a centered card from tablet width up. */
 .sheet {
   left: 0;

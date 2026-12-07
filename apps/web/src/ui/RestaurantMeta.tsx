@@ -6,23 +6,17 @@ interface RestaurantMetaProps {
   rating: number;
   deliveryFeeCents: number;
   deliveryMinutes: { min: number; max: number };
-  size?: 'sm' | 'md';
 }
 
-export function formatDeliveryTime({ min, max }: { min: number; max: number }) {
+function formatDeliveryTime({ min, max }: { min: number; max: number }) {
   return min === max ? `${max} min` : `${min}–${max} min`;
 }
 
-/** The rating · delivery fee · time row used on cards and detail screens. */
-export function RestaurantMeta({
-  rating,
-  deliveryFeeCents,
-  deliveryMinutes,
-  size = 'md',
-}: RestaurantMetaProps) {
+/** The rating · delivery fee · time row on restaurant cards. */
+export function RestaurantMeta({ rating, deliveryFeeCents, deliveryMinutes }: RestaurantMetaProps) {
   const fee = deliveryFeeCents === 0 ? 'Free' : formatCents(deliveryFeeCents);
   return (
-    <ul className={[styles.meta, styles[size]].join(' ')}>
+    <ul className={styles.meta}>
       <li>
         <StarIcon className={styles.icon} />
         <strong aria-hidden="true">{rating.toFixed(1)}</strong>
