@@ -1,0 +1,75 @@
+/*
+ * Design tokens, approximated from the Figma PNGs (SPEC §2) with the
+ * accessibility changes decided in D2. Components use only these variables.
+ */
+:root {
+  /* Brand. --brand is decorative (icons, stars, badges). Anything with text on
+     or in orange uses --brand-strong, which passes WCAG AA on white (D2). */
+  --brand: #ff7622;
+  --brand-strong: #c2410c;
+  --brand-soft: #ffebe4;
+  --accent-yellow: #ffd27c;
+
+  /* Neutrals */
+  --ink: #181c2e;
+  --ink-2: #32343e;
+  --muted: #6b7085; /* 4.9:1 on white; replaces the mock's #a0a5ba (D2) */
+  --surface: #ffffff;
+  --surface-2: #f0f5fa;
+  --surface-3: #e9edf3;
+  --line: #e4e7ee;
+  --placeholder: #98a8b8;
+  --backdrop: rgb(24 28 46 / 0.55);
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+
+  /* Type */
+  --font: 'Sen', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --gutter: 24px;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 12px 30px rgb(150 150 154 / 0.18);
+  --shadow-raised: 0 18px 40px rgb(24 28 46 / 0.16);
+
+  /* Hit areas: at least 44px for anything tappable (SPEC §9) */
+  --tap: 44px;
+  --icon-button: 46px;
+
+  /* Layout */
+  --content-max: 1120px;
+
+  /* Motion (SPEC §11) */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+}
+
+@media (min-width: 641px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-base: 1ms;
+  }
+}
