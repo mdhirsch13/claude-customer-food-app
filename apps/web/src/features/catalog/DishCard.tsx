@@ -30,7 +30,7 @@ export function DishCard({ dish }: { dish: DishSummary }) {
         type="button"
         className={styles.add}
         disabled={unavailable}
-        aria-label={unavailable ? `${dish.name} is unavailable` : `Add ${dish.name}`}
+        aria-label={unavailable ? `${dish.name} is unavailable` : `Open ${dish.name}`}
         onClick={() => navigate(href)}
       >
         <span className={styles.addCircle}>
