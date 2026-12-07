@@ -1,0 +1,46 @@
+# Customer Food App
+
+A mobile-first food ordering web app. It is a demo, so the restaurants, dishes and prices are made up.
+
+- **Front end:** React 19 + Vite SPA (`apps/web`)
+- **Back end:** Hono HTTP API on Node (`apps/server`)
+- **Shared contract:** zod schemas and TypeScript types used by both sides (`packages/shared`)
+
+The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`Designs/`](Designs).
+
+## Requirements
+
+- **Node.js 24.15+ (recommended, `.nvmrc`), 22.22.2+, or 26+.** Check with `node -v`. Node 25 and older 22.x/24.x releases are not supported by some dependencies (jsdom, react-router), and `npm install` stops with `EBADENGINE` on them.
+- npm 10+, which ships with Node.
+
+No database server, Docker or environment variables are needed.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run `npm run dev:phone` instead and open the "Network" address that Vite prints.
+
+`npm run dev` starts two processes together:
+
+| Process | URL | What it does |
+|---|---|---|
+| `api` | http://localhost:3001 | The API. |
+| `web` | http://localhost:5173 | The Vite dev server, with hot reload. It forwards `/api` and `/images` to the API. |
+
+## Test and check
+
+```bash
+npm test            # all unit and API tests (Vitest), across every workspace
+npm run typecheck   # TypeScript, strict mode, every workspace
+npm run lint        # ESLint
+npm run check       # all three, in that order
+```
+
+## Troubleshooting
+
+- **`npm install` fails with `EBADENGINE`, or `npm run dev` says `Cannot find module ...concurrently...`.** Your Node is too old (for example Node 18). Install Node 24 LTS (on Windows: the installer from nodejs.org, or `nvm install 24` with nvm-windows), check `node -v`, then delete `node_modules` and run `npm install` again. `.npmrc` sets `engine-strict` so an old Node now stops the install up front.
+- **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
