@@ -8,12 +8,14 @@ import { Skeleton, LoadingRegion } from '../../ui/Skeleton';
 import { ErrorState, StatusPanel } from '../../ui/StatusPanel';
 import { CategoryChips } from '../catalog/CategoryChips';
 import { RestaurantList } from '../catalog/RestaurantCard';
+import { HomeHeader } from './HomeHeader';
 import styles from './HomeScreen.module.css';
 
 export function HomeScreen() {
   useDocumentTitle(null);
   return (
     <div className={`${styles.screen} cascade`}>
+      <HomeHeader />
       <h1 className={styles.greeting}>
         Hey Viome, <strong>{greetingFor(new Date())}!</strong>
       </h1>
