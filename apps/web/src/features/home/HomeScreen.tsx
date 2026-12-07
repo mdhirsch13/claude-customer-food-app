@@ -49,7 +49,13 @@ function CategoriesSection() {
           </div>
         </LoadingRegion>
       ) : isError ? (
-        <ErrorState compact error={error} what="categories" onRetry={() => refetch()} />
+        <ErrorState
+          compact
+          headingLevel={3}
+          error={error}
+          what="categories"
+          onRetry={() => refetch()}
+        />
       ) : (
         <CategoryChips categories={data} />
       )}
@@ -79,9 +85,15 @@ function OpenRestaurantsSection() {
           </div>
         </LoadingRegion>
       ) : isError ? (
-        <ErrorState compact error={error} what="restaurants" onRetry={() => refetch()} />
+        <ErrorState
+          compact
+          headingLevel={3}
+          error={error}
+          what="restaurants"
+          onRetry={() => refetch()}
+        />
       ) : data.length === 0 ? (
-        <StatusPanel compact title="No restaurants are open right now">
+        <StatusPanel compact headingLevel={3} title="No restaurants are open right now">
           Check back soon, or{' '}
           <Link to="/results" className={styles.inlineLink}>
             browse all restaurants

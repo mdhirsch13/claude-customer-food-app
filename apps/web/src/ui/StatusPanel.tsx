@@ -11,6 +11,8 @@ interface StatusPanelProps {
   actions?: ReactNode;
   tone?: 'neutral' | 'error';
   compact?: boolean;
+  /** 3 when the panel sits inside a section with its own h2. */
+  headingLevel?: 2 | 3;
 }
 
 /** Shared layout for empty and error states (SPEC §8). */
@@ -21,14 +23,16 @@ export function StatusPanel({
   actions,
   tone = 'neutral',
   compact,
+  headingLevel = 2,
 }: StatusPanelProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <div
       className={[styles.panel, styles[tone], compact && styles.compact].filter(Boolean).join(' ')}
       role={tone === 'error' ? 'alert' : undefined}
     >
       {icon ? <div className={styles.icon}>{icon}</div> : null}
-      <h2 className={styles.title}>{title}</h2>
+      <Heading className={styles.title}>{title}</Heading>
       {children ? <div className={styles.body}>{children}</div> : null}
       {actions ? <div className={styles.actions}>{actions}</div> : null}
     </div>
@@ -41,11 +45,13 @@ export function ErrorState({
   onRetry,
   what = 'this',
   compact,
+  headingLevel,
 }: {
   error: unknown;
   onRetry?: () => void;
   what?: string;
   compact?: boolean;
+  headingLevel?: 2 | 3;
 }) {
   const isNetwork = error instanceof ApiRequestError && error.code === 'NETWORK';
   const isNotFound = error instanceof ApiRequestError && error.isNotFound;
@@ -63,6 +69,7 @@ export function ErrorState({
     <StatusPanel
       tone="error"
       compact={compact}
+      headingLevel={headingLevel}
       icon={isNetwork ? <OfflineIcon size={28} /> : <AlertIcon size={28} />}
       title={title}
       actions={
