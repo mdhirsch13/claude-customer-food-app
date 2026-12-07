@@ -17,6 +17,8 @@ interface DialogProps {
   variant: 'sheet' | 'drawer';
   /** Where focus goes on open; by default, the first focusable element (Close). */
   onOpenAutoFocus?: (event: Event) => void;
+  /** Where focus goes on close; by default, the element that opened the dialog. */
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
 
@@ -26,6 +28,7 @@ export function Dialog({
   title,
   variant,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   children,
 }: DialogProps) {
   return (
@@ -35,6 +38,7 @@ export function Dialog({
         <RadixDialog.Content
           className={[styles.content, styles[variant]].join(' ')}
           onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           // Radix warns unless a description exists or this is explicitly undefined.
           aria-describedby={undefined}
         >

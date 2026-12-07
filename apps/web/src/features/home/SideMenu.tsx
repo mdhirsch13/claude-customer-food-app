@@ -1,42 +1,33 @@
-import { Link } from 'react-router';
 import { Dialog } from '../../ui/Dialog';
+import { ChevronRightIcon } from '../../ui/icons';
 import styles from './SideMenu.module.css';
 
-/** Side drawer from the Home menu button. Orders and Demo Mode join it in M4. */
+/** Side drawer from the Home menu button (SPEC §1). Orders and Demo Mode join it in M4. */
 export function SideMenu({
   open,
   onOpenChange,
+  addressLabel,
+  onChangeAddress,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  addressLabel: string;
+  /** Closes the menu and opens the address sheet. */
+  onChangeAddress: () => void;
 }) {
-  const close = () => onOpenChange(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Menu" variant="drawer">
-      <nav aria-label="Main">
-        <ul className={styles.links}>
-          <li>
-            <Link to="/" onClick={close}>
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link to="/categories" onClick={close}>
-              All categories
-            </Link>
-          </li>
-          <li>
-            <Link to="/results" onClick={close}>
-              All restaurants
-            </Link>
-          </li>
-          <li>
-            <Link to="/cart" onClick={close}>
-              Your cart
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      <ul className={styles.items}>
+        <li>
+          <button type="button" className={styles.item} onClick={onChangeAddress}>
+            <span>
+              Delivery address
+              <span className={styles.detail}>{addressLabel}</span>
+            </span>
+            <ChevronRightIcon />
+          </button>
+        </li>
+      </ul>
       <section className={styles.about} aria-labelledby="about-heading">
         <h2 id="about-heading">About this demo</h2>
         <p>
