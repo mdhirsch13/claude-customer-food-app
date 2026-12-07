@@ -1,0 +1,55 @@
+import { formatCents, type DishSummary } from '@food/shared';
+import { Link, useNavigate } from 'react-router';
+import { FoodImage } from '../../ui/FoodImage';
+import { PlusIcon } from '../../ui/icons';
+import styles from './DishCard.module.css';
+
+/** "$9.50", or "from $12.00" when the dish comes in sizes (D5). */
+function dishPriceLabel(dish: DishSummary): string {
+  return dish.fromPrice ? `from ${formatCents(dish.minPriceCents)}` : formatCents(dish.priceCents);
+}
+
+export function DishCard({ dish }: { dish: DishSummary }) {
+  const navigate = useNavigate();
+  const unavailable = dish.isSoldOut || !dish.restaurant.isOpen;
+  const href = `/dishes/${dish.id}`;
+
+  return (
+    <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
+      {/* The whole card is one link; the + button sits outside it (no nested controls). */}
+      <Link to={href} className={styles.link}>
+        <FoodImage src={dish.image.url} alt="" hint={dish.name} className={styles.image} />
+        <h3 className={styles.name}>{dish.name}</h3>
+        <p className={styles.subtitle}>{dish.restaurant.name}</p>
+        <p className={styles.price}>
+          {dish.isSoldOut ? <span className={styles.soldOut}>Sold out</span> : dishPriceLabel(dish)}
+        </p>
+      </Link>
+      {/* Quick add (D4) needs the cart, so for now + opens the dish, like the card does. */}
+      <button
+        type="button"
+        className={styles.add}
+        disabled={unavailable}
+        aria-label={unavailable ? `${dish.name} is unavailable` : `Add ${dish.name}`}
+        onClick={() => navigate(href)}
+      >
+        <span className={styles.addCircle}>
+          <PlusIcon size={18} strokeWidth={2.4} />
+        </span>
+      </button>
+    </article>
+  );
+}
+
+/** Two columns on phones, three on tablets, four on desktop (D3). */
+export function DishGrid({ dishes }: { dishes: DishSummary[] }) {
+  return (
+    <ul className={styles.grid}>
+      {dishes.map((dish) => (
+        <li key={dish.id}>
+          <DishCard dish={dish} />
+        </li>
+      ))}
+    </ul>
+  );
+}
