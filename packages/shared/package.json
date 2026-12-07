@@ -1,0 +1,20 @@
+{
+  "name": "@food/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API contract shared by the web app and the server: zod schemas, inferred types and small helpers.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}
