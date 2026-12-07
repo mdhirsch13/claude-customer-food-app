@@ -3,14 +3,14 @@ import type { Db } from './db/connection';
 import { createCatalogRepository } from './db/repositories/catalogRepository';
 import { ApiError, errorResponse } from './http/errors';
 import { catalogRoutes } from './routes/catalogRoutes';
-import { createCatalogService } from './services/catalogService';
+import { createCatalogService, type PhotoUrl } from './services/catalogService';
 
 /**
  * Builds the API with its dependencies passed in, so tests can create an app
  * over an in-memory database and call it with `app.request()`.
  */
-export function createApp(db: Db) {
-  const catalog = createCatalogService(createCatalogRepository(db));
+export function createApp(db: Db, options: { photoUrl?: PhotoUrl } = {}) {
+  const catalog = createCatalogService(createCatalogRepository(db), options.photoUrl);
 
   const api = new Hono()
     .get('/health', (c) => c.json({ ok: true }))

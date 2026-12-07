@@ -151,3 +151,16 @@ describe('unknown endpoints', () => {
     expect(body.error.code).toBe('NOT_FOUND');
   });
 });
+
+describe('photos that are not installed yet (D10)', () => {
+  it('are reported as null so clients skip the request', async () => {
+    const db = openDatabase(':memory:');
+    seedDatabase(db);
+    const noPhotos = createApp(db, { photoUrl: () => null });
+    const res = await noPhotos.request('/api/restaurants/rose-garden');
+    const { restaurant, menu } = RestaurantResponse.parse(await res.json());
+    expect(restaurant.image.url).toBeNull();
+    expect(restaurant.images.every((img) => img.url === null)).toBe(true);
+    expect(menu[0]!.dishes[0]!.image.url).toBeNull();
+  });
+});
