@@ -14,6 +14,22 @@
   display: none;
 }
 
+/* With a mouse, a wheel can't scroll sideways: show a thin scrollbar to drag. */
+@media (hover: hover) and (pointer: fine) {
+  .scroller {
+    scrollbar-width: thin;
+    scrollbar-color: var(--placeholder) transparent;
+  }
+  .scroller::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+  .scroller::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill);
+    background: var(--placeholder);
+  }
+}
+
 .scroller li {
   scroll-snap-align: start;
 }
