@@ -28,7 +28,11 @@ Each entry names the gap, the default, and why. **D-** items are the ones Maxwel
 
 ### Open questions for Maxwell
 
-None right now. New questions go here first, then move to the decision log once answered.
+New questions go here first, then move to the decision log once answered.
+
+| # | Question | Proposed default | Why |
+|---|----------|------------------|-----|
+| D10 | **How do the D9 photos get into the repo?** The cloud environment the app is built in can't reach Unsplash, Pexels or Openverse (its network policy blocks them), so it can't download the photos itself. | Maxwell downloads the photos, one per file name listed in `apps/server/public/images/README.md` (added with the photos milestone), from Unsplash/Pexels, and drops them into that folder. A `sharp` script then resizes them. Until then, every image shows an illustrated placeholder, so nothing is blocked. Alternative: allow those hosts in the environment's network policy, and Claude fetches them. | Keeps D9 without waiting on it. The image fallback is needed for broken images anyway. |
 
 ### Decision log
 
@@ -182,7 +186,7 @@ Dependency rule: `web → shared`, `server → shared`, never `web ↔ server`. 
 | Package manager | **npm workspaces** | Ships with Node; no extra tool for reviewers to install. (pnpm is faster but adds a step.) |
 | Language | **TypeScript, `strict`** | Shared types across the wire. |
 | Front end | **React 19 + Vite** | Most widely-read stack, fast dev server, no framework magic. |
-| Routing | **React Router** (data-less "declarative" mode) | URL-driven screens, so back button, deep links and filters-in-URL work. |
+| Routing | **React Router** (data router from `createBrowserRouter`, without loaders) | URL-driven screens, so back button, deep links and filters-in-URL work. The data router is needed for `<ScrollRestoration>`; data loading stays in TanStack Query. |
 | Server state | **TanStack Query** | Caching, deduping, retries, loading/error states and polling (order status) without hand-rolled effects. |
 | Client state | **React context + `useReducer`** for the cart, persisted to localStorage. No state library. | The only shared client state is the cart and a few preferences. A reducer is easy to unit-test and read. (Zustand would be fine too, but isn't needed.) |
 | Styling | **CSS Modules + CSS custom properties** (design tokens) | Zero runtime, no dependency (built into Vite), styles sit next to components, tokens make D2/D3 changes one-line. (Tailwind is quicker to write but makes markup harder to skim for reviewers unfamiliar with it.) |
@@ -348,13 +352,17 @@ type ApiError = {
 };
 ```
 
+> **2026-12-07:** the types below were updated to match the contract as built in `packages/shared/src/catalog.ts`: one `image: { url, alt }` object instead of `imageUrl`/`imageAlt` (the URL is null until the photo is installed, D10), `imageUrl` for categories, and the new fields `minPriceCents`, `canQuickAdd` (D4) and `optionGroups` (D8). The zod schemas are the source of truth.
+
 **Shared summary types:**
 
 ```ts
 type Money = { cents: number };               // formatted on the client
 
+type Image = { url: string | null; alt: string }; // url null → show the illustrated placeholder
+
 type RestaurantSummary = {
-  id: string; name: string; imageUrl: string; imageAlt: string;
+  id: string; name: string; image: Image;
   cuisines: string[];                         // category names, e.g. ["Burger","Chicken"]
   rating: number; ratingCount: number;
   deliveryFeeCents: number;                   // 0 → "Free"
@@ -364,11 +372,13 @@ type RestaurantSummary = {
 };
 
 type DishSummary = {
-  id: string; name: string; tagline: string; imageUrl: string;
+  id: string; name: string; tagline: string; image: Image;
   restaurant: { id: string; name: string; isOpen: boolean };
   priceCents: number;                         // default size price, or base price
   fromPrice: boolean;                         // true if sizes have different prices
+  minPriceCents: number;                      // cheapest size, shown as "from $X" (D5)
   defaultSizeId: number | null;
+  canQuickAdd: boolean;                       // false → "+" opens details (D4)
   isSoldOut: boolean;
 };
 
@@ -384,10 +394,10 @@ type RestaurantFilters = {
 
 | Method & path | Query | Response 200 |
 |---|---|---|
-| `GET /api/categories` | none | `{ categories: { id, name, iconUrl }[] }` |
+| `GET /api/categories` | none | `{ categories: { id, name, imageUrl: string \| null }[] }` |
 | `GET /api/restaurants` | `category?`, `open?` (bool), filters | `{ restaurants: RestaurantSummary[] }` (open first, then rating desc) |
-| `GET /api/restaurants/:id` | none | `{ restaurant: RestaurantSummary & { description: string; images: { url, alt }[]; offers: {...flags} }, menu: { category: { id, name }, dishes: DishSummary[] }[] }` · 404 |
-| `GET /api/dishes/:id` | none | `{ dish: DishSummary & { description: string; rating: number; sizes: { id, label, priceCents, isDefault }[]; ingredients: { id, name, icon, isAllergen }[]; restaurant: RestaurantSummary } }` · 404 |
+| `GET /api/restaurants/:id` | none | `{ restaurant: RestaurantSummary & { description: string; images: Image[]; offers: {...flags} }, menu: { category: { id, name }, dishes: DishSummary[] }[] }` · 404 |
+| `GET /api/dishes/:id` | none | `{ dish: DishSummary & { description: string; rating: number; sizes: { id, label, priceCents, isDefault }[]; optionGroups: { id, name, selection: 'single' \| 'multi', isRequired, maxSelected, options: { id, name, priceCents, isDefault, isAvailable }[] }[]; ingredients: { id, name, icon, isAllergen }[]; restaurant: RestaurantSummary } }` · 404 |
 | `GET /api/search` | `q?`, `category?`, filters, `limit?` (default 20, max 50) | `{ dishes: DishSummary[]; restaurants: RestaurantSummary[]; totalWithoutFilters: number }` |
 | `GET /api/popular-dishes` | `category?`, `limit?` | `{ dishes: DishSummary[] }` |
 
