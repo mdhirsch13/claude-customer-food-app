@@ -1,16 +1,23 @@
 import { Link } from 'react-router';
+import { useDocumentTitle } from '../../lib/hooks';
+import { StatusPanel } from '../../ui/StatusPanel';
+import styles from '../cart/CartScreen.module.css';
 
-/** Shown for any URL without a screen, instead of the router's developer error page. */
 export function NotFoundScreen() {
+  useDocumentTitle('Page not found');
   return (
-    <div style={{ padding: 'var(--space-5) var(--gutter)' }}>
-      <h1>Page not found</h1>
-      <p style={{ color: 'var(--muted)' }}>
-        This page doesn't exist.{' '}
-        <Link to="/" style={{ color: 'var(--brand-strong)', textDecoration: 'underline' }}>
-          Go to Home
-        </Link>
-      </p>
+    <div style={{ paddingTop: 64 }}>
+      <h1 className="visually-hidden">Page not found</h1>
+      <StatusPanel
+        title="We couldn't find that page"
+        actions={
+          <Link to="/" className={styles.browse}>
+            Go home
+          </Link>
+        }
+      >
+        The link may be broken, or the page may have moved.
+      </StatusPanel>
     </div>
   );
 }

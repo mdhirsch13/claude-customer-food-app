@@ -1,0 +1,30 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.65), transparent 55%),
+    linear-gradient(135deg, #ffe3d3 0%, #ffd27c 100%);
+}
+
+.fallback span {
+  font-size: clamp(2rem, 30cqi, 5rem);
+  filter: drop-shadow(0 6px 10px rgb(194 65 12 / 0.25));
+}
+
+.frame {
+  container-type: inline-size;
+}

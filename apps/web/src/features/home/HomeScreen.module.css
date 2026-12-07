@@ -1,0 +1,62 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0 var(--gutter) var(--space-7);
+}
+
+.greeting {
+  font-size: var(--text-md);
+}
+
+.greeting strong {
+  font-weight: 700;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 62px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.search:hover {
+  background: var(--surface-3);
+}
+
+.searchIcon {
+  color: var(--muted);
+}
+
+@media (min-width: 1024px) {
+  .search {
+    max-width: 560px;
+  }
+}
+
+.chipSkeletons {
+  display: flex;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: var(--space-2) 0 var(--space-5);
+}
+
+.cardSkeletons {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 641px) {
+  .cardSkeletons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.inlineLink {
+  color: var(--brand-strong);
+  text-decoration: underline;
+}
