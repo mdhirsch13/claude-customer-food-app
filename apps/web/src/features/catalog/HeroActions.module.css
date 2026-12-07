@@ -1,0 +1,26 @@
+.actions {
+  position: absolute;
+  top: calc(var(--space-5) + env(safe-area-inset-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.actions > button {
+  pointer-events: auto;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
+  transform: translateX(-50%);
+  animation: rise-in var(--duration-base) var(--ease-out);
+}

@@ -2,6 +2,7 @@
 import {
   CategoriesResponse,
   DishesResponse,
+  RestaurantResponse,
   RestaurantsResponse,
   SearchResponse,
   writeFilters,
@@ -31,6 +32,7 @@ export const catalogKeys = {
   categories: ['categories'] as const,
   openRestaurants: ['restaurants', 'open'] as const,
   allRestaurants: ['restaurants', 'all'] as const,
+  restaurant: (id: string) => ['restaurant', id] as const,
   popularDishes: (limit: number) => ['popular-dishes', limit] as const,
   search: (params: SearchParams) => ['search', searchQueryString(params)] as const,
 };
@@ -57,6 +59,14 @@ export function useNextOpening() {
     queryKey: catalogKeys.allRestaurants,
     queryFn: ({ signal }) => apiGet('/restaurants', RestaurantsResponse, signal),
     select: (data) => earliestOpening(data.restaurants.map((r) => r.opensAt)),
+  });
+}
+
+export function useRestaurant(id: string) {
+  return useQuery({
+    queryKey: catalogKeys.restaurant(id),
+    queryFn: ({ signal }) =>
+      apiGet(`/restaurants/${encodeURIComponent(id)}`, RestaurantResponse, signal),
   });
 }
 
