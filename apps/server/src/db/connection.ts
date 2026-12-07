@@ -33,5 +33,9 @@ export function createSchema(db: Db): void {
     db.exec(schemaSql);
   })();
   db.pragma('foreign_keys = ON');
+}
+
+/** Call last, inside the seed transaction, so a failed seed is retried on the next start. */
+export function markSchemaCurrent(db: Db): void {
   db.pragma(`user_version = ${SCHEMA_VERSION}`);
 }

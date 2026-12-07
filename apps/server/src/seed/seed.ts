@@ -1,5 +1,5 @@
 import type { Db } from '../db/connection';
-import { createSchema } from '../db/connection';
+import { createSchema, markSchemaCurrent } from '../db/connection';
 import {
   categories,
   dishTemplates,
@@ -153,5 +153,6 @@ export function seedDatabase(db: Db): void {
         });
       });
     }
+    markSchemaCurrent(db);
   })();
 }
