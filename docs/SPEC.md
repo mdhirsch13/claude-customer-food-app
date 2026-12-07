@@ -33,6 +33,7 @@ New questions go here first, then move to the decision log once answered.
 | # | Question | Proposed default | Why |
 |---|----------|------------------|-----|
 | D10 | **How do the D9 photos get into the repo?** The cloud environment the app is built in can't reach Unsplash, Pexels or Openverse (its network policy blocks them), so it can't download the photos itself. | Maxwell downloads the photos, one per file name listed in `apps/server/public/images/README.md` (added with the photos milestone), from Unsplash/Pexels, and drops them into that folder. A `sharp` script then resizes them. Until then, every image shows an illustrated placeholder, so nothing is blocked. Alternative: allow those hosts in the environment's network policy, and Claude fetches them. | Keeps D9 without waiting on it. The image fallback is needed for broken images anyway. |
+| D11 | **When does the desktop top bar (§10) get built?** At 1024px and wider, §10 asks for a persistent top bar with logo, address, an inline search field with a suggestions popover, Orders and Cart. M2 part 3 ships Home with the phone header widened instead, and no part of the M2 plan builds the top bar. | Build it in M5 (polish), once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. Alternative: build it with Search in M2 part 4. | The bar's inline search and Orders link depend on screens that don't exist yet, so building it now means stubbing them. |
 
 ### Decision log
 
