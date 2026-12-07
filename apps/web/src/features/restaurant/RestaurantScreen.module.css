@@ -7,8 +7,10 @@
 }
 
 @media (min-width: 1024px) {
+  /* Margin, not padding: the floating Back and Share buttons are placed
+     against .hero's box, so it has to be the photo's own edges. */
   .hero {
-    padding: var(--space-5) var(--gutter) 0;
+    margin: var(--space-5) var(--gutter) 0;
   }
 }
 
