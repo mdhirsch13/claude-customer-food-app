@@ -2,7 +2,7 @@ import { readFilters, writeFilters, type RestaurantFilters } from '@food/shared'
 import { useSearchParams } from 'react-router';
 
 /**
- * Results state lives in the URL (SPEC §7): category, filters, and
+ * Results state lives in the URL (SPEC §7): category, query, filters, and
  * whether the Filters dialog is open, so Back closes the dialog and any
  * result page can be shared or reloaded.
  */
@@ -11,6 +11,7 @@ export function useResultsParams() {
   const filters = readFilters(params);
 
   return {
+    q: params.get('q'),
     category: params.get('category'),
     filters,
     filtersOpen: params.get('filters') === 'open',

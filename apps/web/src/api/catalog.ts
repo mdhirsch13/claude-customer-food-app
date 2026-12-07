@@ -1,6 +1,7 @@
 /** TanStack Query hooks for the catalog (SPEC §7: this is all server state). */
 import {
   CategoriesResponse,
+  DishesResponse,
   RestaurantsResponse,
   SearchResponse,
   writeFilters,
@@ -11,13 +12,15 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiGet } from './client';
 
 export interface SearchParams {
+  q: string | null;
   category: string | null;
   filters: RestaurantFilters;
   limit?: number;
 }
 
-function searchQueryString({ category, filters, limit }: SearchParams): string {
+function searchQueryString({ q, category, filters, limit }: SearchParams): string {
   const params = writeFilters(new URLSearchParams(), filters);
+  if (q) params.set('q', q);
   if (category) params.set('category', category);
   if (limit) params.set('limit', String(limit));
   params.sort();
@@ -28,6 +31,7 @@ export const catalogKeys = {
   categories: ['categories'] as const,
   openRestaurants: ['restaurants', 'open'] as const,
   allRestaurants: ['restaurants', 'all'] as const,
+  popularDishes: (limit: number) => ['popular-dishes', limit] as const,
   search: (params: SearchParams) => ['search', searchQueryString(params)] as const,
 };
 
@@ -53,6 +57,14 @@ export function useNextOpening() {
     queryKey: catalogKeys.allRestaurants,
     queryFn: ({ signal }) => apiGet('/restaurants', RestaurantsResponse, signal),
     select: (data) => earliestOpening(data.restaurants.map((r) => r.opensAt)),
+  });
+}
+
+export function usePopularDishes(limit: number) {
+  return useQuery({
+    queryKey: catalogKeys.popularDishes(limit),
+    queryFn: ({ signal }) => apiGet(`/popular-dishes?limit=${limit}`, DishesResponse, signal),
+    select: (data) => data.dishes,
   });
 }
 

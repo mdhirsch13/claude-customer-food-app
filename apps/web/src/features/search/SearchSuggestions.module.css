@@ -1,0 +1,96 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list > li + li,
+.list > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 72px;
+  padding: var(--space-2) 0;
+}
+
+a.row:hover .name {
+  color: var(--brand-strong);
+}
+
+.thumb {
+  flex: none;
+  width: 64px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-md);
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.star {
+  color: var(--brand);
+}
+
+.rail {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--space-2) var(--gutter) var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.rail li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.railCard {
+  display: flex;
+  flex-direction: column;
+  width: 150px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.railImage {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+}
+
+.railName {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.railRestaurant {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

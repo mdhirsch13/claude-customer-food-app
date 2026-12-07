@@ -5,6 +5,7 @@ import {
   type RestaurantFilters,
 } from '@food/shared';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useCategories, useSearch } from '../../api/catalog';
 import { useDocumentTitle } from '../../lib/hooks';
 import { plural } from '../../lib/text';
@@ -12,7 +13,7 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import { Dialog } from '../../ui/Dialog';
 import { Button } from '../../ui/Button';
 import { CaretDownIcon, CloseIcon, FilterIcon, SearchIcon } from '../../ui/icons';
-import { IconButton } from '../../ui/IconButton';
+import { IconButton, IconLink } from '../../ui/IconButton';
 import { Section } from '../../ui/Section';
 import { LoadingRegion, Skeleton } from '../../ui/Skeleton';
 import { ErrorState, StatusPanel } from '../../ui/StatusPanel';
@@ -25,18 +26,21 @@ import { FiltersDialog } from './FiltersDialog';
 import { useResultsParams } from './useResultsParams';
 import styles from './ResultsScreen.module.css';
 
-/** Dishes and restaurants for one category, or everything (Step 3, SPEC §4). */
+/** One screen for category browsing and text search (Step 3, SPEC §4). */
 export function ResultsScreen() {
-  const { category, filters, filtersOpen, setFilters, openFilters, closeFilters } =
+  const { q, category, filters, filtersOpen, setFilters, openFilters, closeFilters } =
     useResultsParams();
   const { data: categories = [], isSuccess: categoriesLoaded } = useCategories();
   const categoryInfo = categories.find((c) => c.id === category);
   const unknownCategory = category !== null && categoriesLoaded && !categoryInfo;
-  const results = useSearch({ category, filters, limit: 50 });
+  const results = useSearch({ q, category, filters, limit: 50 });
   const activeCount = countActiveFilters(filters);
 
-  const heading = categoryInfo?.name ?? (category ? 'Category' : 'All restaurants');
+  const heading = q
+    ? `Results for ${q}`
+    : (categoryInfo?.name ?? (category ? 'Category' : 'All restaurants'));
   useDocumentTitle(heading);
+  const searchHref = q ? `/search?q=${encodeURIComponent(q)}` : '/search';
 
   return (
     <div className={styles.screen}>
@@ -44,21 +48,33 @@ export function ResultsScreen() {
         title={
           <>
             <h1 className="visually-hidden">{heading}</h1>
-            <CategoryPicker
-              categories={categories}
-              currentId={category}
-              label={categoryInfo?.name ?? (category ? 'Category' : 'All')}
-            />
+            {q ? (
+              <Link to={searchHref} className={styles.pill}>
+                <span className={styles.pillText}>{q}</span>
+                <span className="visually-hidden">, edit search</span>
+              </Link>
+            ) : (
+              <CategoryPicker
+                categories={categories}
+                currentId={category}
+                label={categoryInfo?.name ?? (category ? 'Category' : 'All')}
+              />
+            )}
           </>
         }
         actions={
-          <IconButton
-            label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
-            badge={activeCount}
-            onClick={openFilters}
-          >
-            <FilterIcon />
-          </IconButton>
+          <>
+            <IconLink to={searchHref} variant="dark" label="Search">
+              <SearchIcon />
+            </IconLink>
+            <IconButton
+              label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
+              badge={activeCount}
+              onClick={openFilters}
+            >
+              <FilterIcon />
+            </IconButton>
+          </>
         }
       />
 
@@ -79,6 +95,7 @@ export function ResultsScreen() {
           <ErrorState error={results.error} what="results" onRetry={() => results.refetch()} />
         ) : results.data.dishes.length === 0 && results.data.restaurants.length === 0 ? (
           <NoResults
+            query={q}
             hasFilters={activeCount > 0}
             totalWithoutFilters={results.data.totalWithoutFilters}
             onClearFilters={() => setFilters(EMPTY_FILTERS)}
@@ -99,7 +116,9 @@ export function ResultsScreen() {
               {results.data.dishes.length > 0 ? (
                 <Section
                   id="dishes"
-                  title={`Popular ${categoryInfo ? plural(categoryInfo.name) : 'Dishes'}`}
+                  title={
+                    q ? 'Dishes' : `Popular ${categoryInfo ? plural(categoryInfo.name) : 'Dishes'}`
+                  }
                 >
                   <DishGrid dishes={results.data.dishes} />
                 </Section>
@@ -185,11 +204,13 @@ function ActiveFilters({
 }
 
 function NoResults({
+  query,
   hasFilters,
   totalWithoutFilters,
   onClearFilters,
   categories,
 }: {
+  query: string | null;
   hasFilters: boolean;
   totalWithoutFilters: number;
   onClearFilters: () => void;
@@ -199,7 +220,13 @@ function NoResults({
     <div className={styles.noResults}>
       <StatusPanel
         icon={<SearchIcon size={28} />}
-        title={hasFilters ? 'Nothing matches these filters' : 'Nothing here yet'}
+        title={
+          query
+            ? `No results for “${query}”`
+            : hasFilters
+              ? 'Nothing matches these filters'
+              : 'Nothing here yet'
+        }
         actions={
           hasFilters && totalWithoutFilters > 0 ? (
             <Button variant="secondary" onClick={onClearFilters}>
@@ -209,7 +236,11 @@ function NoResults({
           ) : null
         }
       >
-        {hasFilters ? 'Try removing a filter or two.' : 'Try one of these categories.'}
+        {hasFilters
+          ? 'Try removing a filter or two.'
+          : query
+            ? 'Check the spelling, or try one of these categories.'
+            : 'Try one of these categories.'}
       </StatusPanel>
       {hasFilters ? null : <CategoryChips categories={categories} includeAll={false} />}
     </div>

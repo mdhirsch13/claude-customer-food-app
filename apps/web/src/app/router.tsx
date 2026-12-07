@@ -5,6 +5,7 @@ import { CategoriesScreen } from '../features/categories/CategoriesScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { NotFoundScreen } from '../features/not-found/NotFoundScreen';
 import { ResultsScreen } from '../features/results/ResultsScreen';
+import { SearchScreen } from '../features/search/SearchScreen';
 import { AppShell } from './AppShell';
 
 export const routes = [
@@ -12,6 +13,7 @@ export const routes = [
     element: <AppShell />,
     children: [
       { path: '/', element: <HomeScreen /> },
+      { path: '/search', element: <SearchScreen /> },
       { path: '/results', element: <ResultsScreen /> },
       { path: '/categories', element: <CategoriesScreen /> },
       { path: '/cart', element: <CartScreen /> },
