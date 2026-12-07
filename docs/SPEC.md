@@ -1,6 +1,6 @@
 # Customer Food App: Specification
 
-Status: Milestone 1, D1 to D9 decided · Last updated 2026-12-07
+Status: Milestone 1, D1 to D9 and D11 decided · Last updated 2026-12-07
 
 This document is the single source of truth for what we are building and why. Code should follow it; when the code needs to diverge, update this file in the same change.
 
@@ -33,7 +33,6 @@ New questions go here first, then move to the decision log once answered.
 | # | Question | Proposed default | Why |
 |---|----------|------------------|-----|
 | D10 | **How do the D9 photos get into the repo?** The cloud environment the app is built in can't reach Unsplash, Pexels or Openverse (its network policy blocks them), so it can't download the photos itself. | Maxwell downloads the photos, one per file name listed in `apps/server/public/images/README.md` (added with the photos milestone), from Unsplash/Pexels, and drops them into that folder. A `sharp` script then resizes them. Until then, every image shows an illustrated placeholder, so nothing is blocked. Alternative: allow those hosts in the environment's network policy, and Claude fetches them. | Keeps D9 without waiting on it. The image fallback is needed for broken images anyway. |
-| D11 | **When does the desktop top bar (§10) get built?** At 1024px and wider, §10 asks for a persistent top bar with logo, address, an inline search field with a suggestions popover, Orders and Cart. M2 part 3 ships Home with the phone header widened instead, and no part of the M2 plan builds the top bar. | Build it in M5 (polish), once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. Alternative: build it with Search in M2 part 4. | The bar's inline search and Orders link depend on screens that don't exist yet, so building it now means stubbing them. |
 
 ### Decision log
 
@@ -48,6 +47,7 @@ New questions go here first, then move to the decision log once answered.
 | D7 | ~~AI-generated images instead of stock photos.~~ Superseded by D9. | 2026-12-07 | AI generation was chosen first, but no image model is available in the build environment, so D9 reverts to the original proposal. |
 | D8 | **Dishes can have add-on options.** | 2026-12-07 | Option groups per dish, e.g. "Extras" (multi-select, "Bacon +$2.00") or "Spice level" (single-select, one default). Shown on the dish screen under Size. Quick add (D4) includes default options; a dish whose required group has no default opens details instead. Cart lines are identified by dish + size + options. Tables in [§5](#5-data-model). Built in M3. |
 | D9 | **Royalty-free food photos, bundled in the repo.** | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
+| D11 | **Build the desktop top bar (§10) in M5.** | 2026-12-07 | At 1024px and wider, §10's persistent top bar (logo, address, inline search with a suggestions popover, Orders, Cart) is built in M5, once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. |
 
 ### Decided defaults (go ahead unless overruled)
 
@@ -625,4 +625,4 @@ Each milestone ends with a summary, how to check it, and open questions, then st
 | **M2** | Repo scaffold (workspaces, TS, lint, Vitest), shared zod schemas, SQLite schema + seed, catalog API (`categories`, `restaurants`, `dishes`, `search`) with tests; web shell with tokens, UI primitives, Home, Search, Results, Filters, Restaurant, Dish details (read-only), all loading/empty/error states. | `npm install && npm run dev`, browse on a phone or devtools at 390px; `npm test`. |
 | **M3** | Cart: context + persistence, quick add, Add to cart, cart sheet and bar, second-restaurant dialog, cart/checkout screen with quote. | Add items, reload, switch restaurant, see stale-cart handling. |
 | **M4** | Orders: place order with idempotency and validation, Demo Mode with every §8.1 scenario, status page with timeline, order history. | Place orders, watch status advance, trigger each failure. |
-| **M5** | Polish: motion, desktop layout, a11y pass (axe + manual), Playwright mobile flows, README with run instructions and architecture overview, optional deploy. | Playwright report, Lighthouse a11y ≥ 95 on main screens. |
+| **M5** | Polish: motion, desktop layout including the §10 top bar (D11), a11y pass (axe + manual), Playwright mobile flows, README with run instructions and architecture overview, optional deploy. | Playwright report, Lighthouse a11y ≥ 95 on main screens. |
