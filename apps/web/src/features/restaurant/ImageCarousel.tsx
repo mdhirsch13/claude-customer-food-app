@@ -8,7 +8,16 @@ import styles from './ImageCarousel.module.css';
  * Swipeable photo carousel using native scroll-snap (no library). Dots show
  * position; arrow buttons appear on devices with a mouse. Never auto-advances (SPEC §9).
  */
-export function ImageCarousel({ images, label }: { images: Image[]; label: string }) {
+export function ImageCarousel({
+  images,
+  label,
+  hint,
+}: {
+  images: Image[];
+  label: string;
+  /** Picks the placeholder for the first photo (the restaurant itself). */
+  hint: string;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -30,13 +39,19 @@ export function ImageCarousel({ images, label }: { images: Image[]; label: strin
       >
         {images.map((img, i) => (
           <div
-            key={img.url + i}
+            key={i}
             className={styles.slide}
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${images.length}`}
           >
-            <FoodImage src={img.url} alt={img.alt} className={styles.image} priority={i === 0} />
+            <FoodImage
+              src={img.url}
+              alt={img.alt}
+              hint={i === 0 ? hint : img.alt}
+              className={styles.image}
+              priority={i === 0}
+            />
           </div>
         ))}
       </div>
@@ -63,7 +78,7 @@ export function ImageCarousel({ images, label }: { images: Image[]; label: strin
           </button>
           <div className={styles.dots} aria-hidden="true">
             {images.map((img, i) => (
-              <span key={img.url + i} className={i === index ? styles.dotActive : styles.dot} />
+              <span key={i} className={i === index ? styles.dotActive : styles.dot} />
             ))}
           </div>
         </>

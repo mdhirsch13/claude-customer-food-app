@@ -19,7 +19,7 @@ export function SuggestionList({
       {restaurants.map((r) => (
         <li key={r.id}>
           <Link to={`/restaurants/${r.id}`} className={styles.row}>
-            <FoodImage src={r.image.url} alt="" className={styles.thumb} />
+            <FoodImage src={r.image.url} alt="" hint={r.name} className={styles.thumb} />
             <span className={styles.text}>
               <span className={styles.name}>{r.name}</span>
               <span className={styles.meta}>
@@ -35,7 +35,7 @@ export function SuggestionList({
       {dishes.map((d) => (
         <li key={d.id}>
           <Link to={`/dishes/${d.id}`} className={styles.row}>
-            <FoodImage src={d.image.url} alt="" className={styles.thumb} />
+            <FoodImage src={d.image.url} alt="" hint={d.name} className={styles.thumb} />
             <span className={styles.text}>
               <span className={styles.name}>{d.name}</span>
               <span className={styles.meta}>
@@ -75,7 +75,7 @@ export function PopularRail({ dishes }: { dishes: DishSummary[] | undefined }) {
         ? dishes.map((d) => (
             <li key={d.id}>
               <Link to={`/dishes/${d.id}`} className={styles.railCard}>
-                <FoodImage src={d.image.url} alt="" className={styles.railImage} />
+                <FoodImage src={d.image.url} alt="" hint={d.name} className={styles.railImage} />
                 <span className={styles.railName}>{d.name}</span>
                 <span className={styles.railRestaurant}>{d.restaurant.name}</span>
               </Link>

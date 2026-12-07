@@ -41,7 +41,13 @@ function DishDetails({ dish }: { dish: DishDetail }) {
     <article className={styles.screen}>
       <div className={styles.hero}>
         <HeroActions shareTitle={dish.name} />
-        <FoodImage src={dish.image.url} alt={dish.image.alt} className={styles.image} priority />
+        <FoodImage
+          src={dish.image.url}
+          alt={dish.image.alt}
+          hint={dish.name}
+          className={styles.image}
+          priority
+        />
       </div>
 
       <div className={styles.content}>

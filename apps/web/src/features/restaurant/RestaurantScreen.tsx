@@ -46,7 +46,7 @@ export function RestaurantScreen() {
     <article className={styles.screen}>
       <div className={styles.hero}>
         <HeroActions shareTitle={r.name} />
-        <ImageCarousel images={r.images} label={`Photos of ${r.name}`} />
+        <ImageCarousel images={r.images} label={`Photos of ${r.name}`} hint={r.name} />
       </div>
 
       <div className={`${styles.body} cascade`}>

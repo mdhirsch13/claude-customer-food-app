@@ -23,7 +23,7 @@ export function DishCard({ dish, subtitle = 'restaurant' }: DishCardProps) {
     <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
       {/* The whole card is one link; the + button sits outside it (no nested controls). */}
       <Link to={href} className={styles.link}>
-        <FoodImage src={dish.image.url} alt="" className={styles.image} />
+        <FoodImage src={dish.image.url} alt="" hint={dish.name} className={styles.image} />
         <h3 className={styles.name}>{dish.name}</h3>
         <p className={styles.subtitle}>
           {subtitle === 'restaurant' ? dish.restaurant.name : dish.tagline}

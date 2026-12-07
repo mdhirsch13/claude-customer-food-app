@@ -34,7 +34,7 @@ export function CategoriesScreen() {
             {data.map((c) => (
               <li key={c.id}>
                 <Link to={`/results?category=${c.id}`} className={styles.tile}>
-                  <FoodImage src={c.imageUrl} alt="" className={styles.image} />
+                  <FoodImage src={c.imageUrl} alt="" hint={c.name} className={styles.image} />
                   <span className={styles.name}>{c.name}</span>
                 </Link>
               </li>

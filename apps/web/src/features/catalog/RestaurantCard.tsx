@@ -18,7 +18,13 @@ export function RestaurantCard({
       className={[styles.card, !r.isOpen && styles.closed].filter(Boolean).join(' ')}
     >
       <div className={styles.media}>
-        <FoodImage src={r.image.url} alt="" className={styles.image} priority={priority} />
+        <FoodImage
+          src={r.image.url}
+          alt=""
+          hint={r.name}
+          className={styles.image}
+          priority={priority}
+        />
         {!r.isOpen ? (
           <span className={styles.closedBadge}>Closed · Opens {r.opensAt ?? 'later'}</span>
         ) : null}

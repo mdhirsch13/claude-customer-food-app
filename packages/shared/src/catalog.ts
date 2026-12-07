@@ -11,11 +11,13 @@ export type PriceLevel = z.infer<typeof PriceLevel>;
 export const Category = z.object({
   id: z.string(),
   name: z.string(),
-  imageUrl: z.string(),
+  /** Null until the photo is installed (D10): show a placeholder. */
+  imageUrl: z.string().nullable(),
 });
 export type Category = z.infer<typeof Category>;
 
-export const Image = z.object({ url: z.string(), alt: z.string() });
+/** `url` is null until the photo is installed (D10): show a placeholder. */
+export const Image = z.object({ url: z.string().nullable(), alt: z.string() });
 export type Image = z.infer<typeof Image>;
 
 export const RestaurantSummary = z.object({

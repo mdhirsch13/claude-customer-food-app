@@ -26,6 +26,13 @@ import type {
 
 const bool = (value: number) => value === 1;
 
+/**
+ * Maps a stored image path to the URL clients should load, or null when the
+ * photo isn't installed yet (D10), so clients draw a placeholder without a 404.
+ */
+export type PhotoUrl = (path: string) => string | null;
+const allPhotos: PhotoUrl = (path) => path;
+
 function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
   const map = new Map<K, T[]>();
   for (const item of items) {
@@ -36,11 +43,11 @@ function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
   return map;
 }
 
-export function toRestaurantSummary(row: RestaurantRow): RestaurantSummary {
+export function toRestaurantSummary(row: RestaurantRow, photoUrl: PhotoUrl): RestaurantSummary {
   return {
     id: row.id,
     name: row.name,
-    image: { url: row.hero_url, alt: row.hero_alt },
+    image: { url: photoUrl(row.hero_url), alt: row.hero_alt },
     cuisines: row.cuisines ? row.cuisines.split(',') : [],
     rating: row.rating,
     ratingCount: row.rating_count,
@@ -75,14 +82,19 @@ function canQuickAdd(groups: DishOptionGroup[]): boolean {
   return groups.every((g) => !g.isRequired || g.options.some((o) => o.isDefault && o.isAvailable));
 }
 
-function toDishSummary(row: DishRow, sizes: SizeRow[], groups: DishOptionGroup[]): DishSummary {
+function toDishSummary(
+  row: DishRow,
+  sizes: SizeRow[],
+  groups: DishOptionGroup[],
+  photoUrl: PhotoUrl,
+): DishSummary {
   const defaultSize = sizes.find((s) => bool(s.is_default)) ?? sizes[0];
   const prices = sizes.map((s) => s.price_cents);
   return {
     id: row.id,
     name: row.name,
     tagline: row.tagline,
-    image: { url: row.image_url, alt: row.image_alt },
+    image: { url: photoUrl(row.image_url), alt: row.image_alt },
     restaurant: {
       id: row.restaurant_id,
       name: row.restaurant_name,
@@ -97,7 +109,9 @@ function toDishSummary(row: DishRow, sizes: SizeRow[], groups: DishOptionGroup[]
   };
 }
 
-export function createCatalogService(repo: CatalogRepository) {
+export function createCatalogService(repo: CatalogRepository, photoUrl: PhotoUrl = allPhotos) {
+  const summarizeRestaurant = (row: RestaurantRow) => toRestaurantSummary(row, photoUrl);
+
   /** Loads sizes and options for many dishes in three queries rather than 3 per dish. */
   function summarizeDishes(rows: DishRow[]): DishSummary[] {
     const ids = rows.map((r) => r.id);
@@ -113,13 +127,16 @@ export function createCatalogService(repo: CatalogRepository) {
         row,
         sizesByDish.get(row.id) ?? [],
         (groupsByDish.get(row.id) ?? []).map((entry) => entry.group),
+        photoUrl,
       ),
     );
   }
 
   return {
     listCategories(): Category[] {
-      return repo.listCategories().map((c) => ({ id: c.id, name: c.name, imageUrl: c.image_url }));
+      return repo
+        .listCategories()
+        .map((c) => ({ id: c.id, name: c.name, imageUrl: photoUrl(c.image_url) }));
     },
 
     listRestaurants(query: {
@@ -127,16 +144,18 @@ export function createCatalogService(repo: CatalogRepository) {
       openOnly: boolean;
       filters: RestaurantFilters;
     }): RestaurantSummary[] {
-      return repo.findRestaurants(query).map(toRestaurantSummary);
+      return repo.findRestaurants(query).map(summarizeRestaurant);
     },
 
     getRestaurant(id: string): RestaurantResponse | null {
       const row = repo.getRestaurant(id);
       if (!row) return null;
       const restaurant: RestaurantDetail = {
-        ...toRestaurantSummary(row),
+        ...summarizeRestaurant(row),
         description: row.description,
-        images: repo.listRestaurantImages(id),
+        images: repo
+          .listRestaurantImages(id)
+          .map((img) => ({ url: photoUrl(img.url), alt: img.alt })),
         offers: {
           delivery: bool(row.offers_delivery),
           pickup: bool(row.offers_pickup),
@@ -170,7 +189,7 @@ export function createCatalogService(repo: CatalogRepository) {
       const groupRows = repo.listOptionGroups([id]);
       const groups = toOptionGroups(groupRows, repo.listOptions(groupRows.map((g) => g.id)));
       return {
-        ...toDishSummary(row, sizes, groups),
+        ...toDishSummary(row, sizes, groups, photoUrl),
         description: row.description,
         rating: row.rating,
         sizes: sizes.map((s) => ({
@@ -186,7 +205,7 @@ export function createCatalogService(repo: CatalogRepository) {
           icon: i.icon,
           isAllergen: bool(i.is_allergen),
         })),
-        restaurant: toRestaurantSummary(restaurantRow),
+        restaurant: summarizeRestaurant(restaurantRow),
       };
     },
 
@@ -227,7 +246,7 @@ export function createCatalogService(repo: CatalogRepository) {
         : restaurants.length + dishes.length;
 
       return {
-        restaurants: restaurants.map(toRestaurantSummary),
+        restaurants: restaurants.map(summarizeRestaurant),
         dishes: summarizeDishes(dishes),
         totalWithoutFilters,
       };

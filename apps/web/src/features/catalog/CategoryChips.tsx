@@ -16,10 +16,7 @@ export function CategoryChips({
   /** Called when a chip is chosen, e.g. to close the sheet it sits in. */
   onNavigate?: () => void;
 }) {
-  const items = [
-    ...(includeAll ? [{ id: null, name: 'All', imageUrl: '/images/categories/all.webp' }] : []),
-    ...categories,
-  ];
+  const items = [...(includeAll ? [{ id: null, name: 'All', imageUrl: null }] : []), ...categories];
   return (
     <ul className={styles.scroller}>
       {items.map((c) => {
@@ -32,7 +29,7 @@ export function CategoryChips({
               aria-current={selected ? 'true' : undefined}
               onClick={onNavigate}
             >
-              <FoodImage src={c.imageUrl} alt="" className={styles.avatar} />
+              <FoodImage src={c.imageUrl} alt="" hint={c.name} className={styles.avatar} />
               <span>{c.name}</span>
             </Link>
           </li>
