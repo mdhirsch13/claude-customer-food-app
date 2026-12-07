@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { OfflineBanner } from './OfflineBanner';
 import styles from './AppShell.module.css';
 
 /** True when focus already sits inside the screen, e.g. Search autofocusing its input. */
@@ -52,6 +53,7 @@ export function AppShell() {
       <a className={styles.skipLink} href="#main">
         Skip to content
       </a>
+      <OfflineBanner />
       <main id="main" ref={mainRef} className={styles.main}>
         <Outlet />
       </main>
