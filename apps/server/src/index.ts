@@ -22,14 +22,15 @@ const photoUrl = (path: string) =>
   existsSync(join(config.imagesDir, path.replace(/^\/images\//, ''))) ? path : null;
 const app = createApp(db, { photoUrl });
 
-// Photos are content-named and never change in place, so they can be cached hard.
+// Photos are named after the dish or restaurant, so a replaced photo keeps its
+// URL (D10). Cache for an hour, not forever, so a new photo shows up the same day.
 app.use(
   '/images/*',
   serveStatic({
     root: config.imagesDir,
     rewriteRequestPath: (path) => path.replace(/^\/images/, ''),
     onFound: (_path, c) => {
-      c.header('Cache-Control', 'public, max-age=31536000, immutable');
+      c.header('Cache-Control', 'public, max-age=3600');
     },
   }),
 );
