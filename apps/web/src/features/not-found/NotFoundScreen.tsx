@@ -6,7 +6,10 @@ export function NotFoundScreen() {
     <div style={{ padding: 'var(--space-5) var(--gutter)' }}>
       <h1>Page not found</h1>
       <p style={{ color: 'var(--muted)' }}>
-        This page doesn't exist. <Link to="/">Go to Home</Link>
+        This page doesn't exist.{' '}
+        <Link to="/" style={{ color: 'var(--brand-strong)', textDecoration: 'underline' }}>
+          Go to Home
+        </Link>
       </p>
     </div>
   );
