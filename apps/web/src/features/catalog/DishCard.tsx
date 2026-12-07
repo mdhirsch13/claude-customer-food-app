@@ -5,7 +5,7 @@ import { PlusIcon } from '../../ui/icons';
 import styles from './DishCard.module.css';
 
 /** "$9.50", or "from $12.00" when the dish comes in sizes (D5). */
-function dishPriceLabel(dish: DishSummary): string {
+export function dishPriceLabel(dish: DishSummary): string {
   return dish.fromPrice ? `from ${formatCents(dish.minPriceCents)}` : formatCents(dish.priceCents);
 }
 

@@ -63,6 +63,12 @@ export const CloseIcon = (p: IconProps) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Svg>
 );
+export const ClearIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" />
+    <path d="m9 9 6 6m0-6-6 6" stroke="#fff" />
+  </Svg>
+);
 export const FilterIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M6 4v16M12 4v16M18 4v16" />
