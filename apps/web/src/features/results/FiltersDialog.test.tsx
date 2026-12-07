@@ -38,6 +38,20 @@ describe('FiltersDialog', () => {
     expect(onApply).toHaveBeenCalledWith(EMPTY_FILTERS);
   });
 
+  it('names each rating option', () => {
+    setup();
+    const names = screen
+      .getAllByRole('radio', { name: /star/ })
+      .map((r) => r.getAttribute('aria-label'));
+    expect(names).toEqual([
+      '1 star and up',
+      '2 stars and up',
+      '3 stars and up',
+      '4 stars and up',
+      '5 stars',
+    ]);
+  });
+
   it('moves through the rating options with the arrow keys', async () => {
     const { onApply, user } = setup({ ...EMPTY_FILTERS, minRating: 3 });
     screen.getByRole('radio', { name: '3 stars and up' }).focus();

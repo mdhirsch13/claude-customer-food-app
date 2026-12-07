@@ -8,6 +8,7 @@ import {
   type RestaurantFilters,
 } from '@food/shared';
 import { useState } from 'react';
+import { countOf } from '../../lib/text';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { Dialog } from '../../ui/Dialog';
@@ -132,7 +133,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
                 role="radio"
                 aria-checked={draft.minRating === stars}
                 data-value={stars}
-                aria-label={stars === 5 ? '5 stars' : `${stars} stars and up`}
+                aria-label={stars === 5 ? '5 stars' : `${countOf(stars, 'star')} and up`}
                 className={[styles.star, filled && styles.starFilled].filter(Boolean).join(' ')}
                 onClick={() => update({ minRating: draft.minRating === stars ? null : stars })}
               >
