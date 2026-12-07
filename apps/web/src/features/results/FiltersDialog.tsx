@@ -13,16 +13,8 @@ import { Chip } from '../../ui/Chip';
 import { Dialog } from '../../ui/Dialog';
 import { StarIcon } from '../../ui/icons';
 import { RadioGroup } from '../../ui/RadioGroup';
+import { DELIVERY_TIME_LABELS, OFFER_LABELS } from './filterLabels';
 import styles from './FiltersDialog.module.css';
-
-const OFFER_LABELS: Record<OfferKey, string> = {
-  delivery: 'Delivery',
-  pickup: 'Pick up',
-  offer: 'Offer',
-  online_payment: 'Online payment available',
-};
-
-const DELIVERY_LABELS: Record<number, string> = { 15: '10-15 min', 20: '20 min', 30: '30 min' };
 
 interface FiltersDialogProps {
   open: boolean;
@@ -74,7 +66,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
               selected={draft.offers.includes(key)}
               onClick={() => update({ offers: toggle(draft.offers, key) })}
             >
-              {OFFER_LABELS[key]}
+              {OFFER_LABELS[key].option}
             </Chip>
           ))}
         </div>
@@ -100,7 +92,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
                 // Tap the selected option again to clear it.
                 onClick={() => update({ maxDeliveryMinutes: selected ? null : minutes })}
               >
-                {DELIVERY_LABELS[minutes]}
+                {DELIVERY_TIME_LABELS[minutes].option}
               </Chip>
             );
           })}

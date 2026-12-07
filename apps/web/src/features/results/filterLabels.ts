@@ -1,10 +1,22 @@
-import type { OfferKey, RestaurantFilters } from '@food/shared';
+import type { DeliveryTimeOption, OfferKey, RestaurantFilters } from '@food/shared';
 
-const OFFER_TEXT: Record<OfferKey, string> = {
-  delivery: 'Delivery',
-  pickup: 'Pick up',
-  offer: 'Offer',
-  online_payment: 'Online payment',
+/**
+ * Filter wording, in one place for the Filters dialog and the active-filter
+ * chips. `option` is the dialog's label (as in the mock); `chip` is the
+ * shorter text under the header.
+ */
+export const OFFER_LABELS: Record<OfferKey, { option: string; chip: string }> = {
+  delivery: { option: 'Delivery', chip: 'Delivery' },
+  pickup: { option: 'Pick up', chip: 'Pick up' },
+  offer: { option: 'Offer', chip: 'Offer' },
+  online_payment: { option: 'Online payment available', chip: 'Online payment' },
+};
+
+/** The mock's "10-15 min" is the ≤ 15 option. */
+export const DELIVERY_TIME_LABELS: Record<DeliveryTimeOption, { option: string; chip: string }> = {
+  15: { option: '10-15 min', chip: '≤ 15 min' },
+  20: { option: '20 min', chip: '≤ 20 min' },
+  30: { option: '30 min', chip: '≤ 30 min' },
 };
 
 export interface FilterLabel {
@@ -17,13 +29,13 @@ export interface FilterLabel {
 export function activeFilterLabels(filters: RestaurantFilters): FilterLabel[] {
   const labels: FilterLabel[] = filters.offers.map((offer) => ({
     key: `offer-${offer}`,
-    label: OFFER_TEXT[offer],
+    label: OFFER_LABELS[offer].chip,
     remove: (f) => ({ ...f, offers: f.offers.filter((o) => o !== offer) }),
   }));
   if (filters.maxDeliveryMinutes !== null) {
     labels.push({
       key: 'time',
-      label: `≤ ${filters.maxDeliveryMinutes} min`,
+      label: DELIVERY_TIME_LABELS[filters.maxDeliveryMinutes].chip,
       remove: (f) => ({ ...f, maxDeliveryMinutes: null }),
     });
   }
