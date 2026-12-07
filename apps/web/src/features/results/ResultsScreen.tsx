@@ -217,6 +217,9 @@ function NoResults({
   onClearFilters: () => void;
   categories: Category[];
 }) {
+  // Clearing filters is the next step only when it would bring results back;
+  // otherwise point to the categories, as with no filters at all.
+  const clearingHelps = hasFilters && totalWithoutFilters > 0;
   return (
     <div className={styles.noResults}>
       <StatusPanel
@@ -229,7 +232,7 @@ function NoResults({
               : 'Nothing here yet'
         }
         actions={
-          hasFilters && totalWithoutFilters > 0 ? (
+          clearingHelps ? (
             <Button variant="secondary" onClick={onClearFilters}>
               Clear filters to see {totalWithoutFilters}{' '}
               {totalWithoutFilters === 1 ? 'result' : 'results'}
@@ -237,13 +240,13 @@ function NoResults({
           ) : null
         }
       >
-        {hasFilters
+        {clearingHelps
           ? 'Try removing a filter or two.'
           : query
             ? 'Check the spelling, or try one of these categories.'
             : 'Try one of these categories.'}
       </StatusPanel>
-      {hasFilters ? null : <CategoryChips categories={categories} includeAll={false} />}
+      {clearingHelps ? null : <CategoryChips categories={categories} includeAll={false} />}
     </div>
   );
 }
