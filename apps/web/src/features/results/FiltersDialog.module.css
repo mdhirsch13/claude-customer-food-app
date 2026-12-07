@@ -30,11 +30,19 @@
   padding: 0 var(--space-3);
 }
 
+.stars {
+  /* Five stars on one row, even at 320px wide: they shrink to the 44px tap size. */
+  display: flex;
+  justify-content: space-between;
+  max-width: calc(5 * 48px + 4 * var(--space-3));
+}
+
 .star {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  flex: 0 0 auto;
+  width: clamp(var(--tap), 18%, 48px);
+  aspect-ratio: 1;
   border-radius: 50%;
   border: 1.5px solid var(--line);
   color: var(--muted);
@@ -50,9 +58,15 @@
 }
 
 .footer {
+  /* Stays in view while the options scroll on short screens. */
+  position: sticky;
+  /* The scroll area is inset by the dialog body's padding; reach past it. */
+  bottom: calc(-1 * var(--space-5));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin: var(--space-2) 0 calc(-1 * var(--space-5));
+  padding: var(--space-3) 0 var(--space-5);
+  background: var(--surface);
 }
