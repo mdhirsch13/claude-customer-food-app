@@ -34,12 +34,19 @@ Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run
 ## Test and check
 
 ```bash
-npm test              # unit tests (Vitest) in every workspace: the shared package's tests for now
+npm test              # unit and API tests (Vitest), in every workspace
 npm run typecheck     # TypeScript, strict mode, every workspace
 npm run lint          # ESLint
 npm run format:check  # Prettier, without changing files (npm run format fixes them)
 npm run check         # all four, in that order
 ```
+
+To run one workspace's tests, use `npm test -w @food/server` (or `@food/shared`).
+
+What the tests cover today:
+
+- **`packages/shared`**: filters round-tripping through the URL, and query validation.
+- **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish.
 
 ## Troubleshooting
 

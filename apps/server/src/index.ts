@@ -15,7 +15,7 @@ if (!isSchemaCurrent(db)) {
   console.log(`Seeded a fresh database at ${config.databaseFile}`);
 }
 
-const app = createApp();
+const app = createApp(db);
 
 serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
   console.log(`API listening on http://localhost:${port}`);
