@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useCategories, useOpenRestaurants } from '../../api/catalog';
+import { useCategories, useNextOpening, useOpenRestaurants } from '../../api/catalog';
 import { greetingFor } from '../../lib/greeting';
 import { useDocumentTitle } from '../../lib/hooks';
 import { SearchIcon } from '../../ui/icons';
@@ -93,16 +93,23 @@ function OpenRestaurantsSection() {
           onRetry={() => refetch()}
         />
       ) : data.length === 0 ? (
-        <StatusPanel compact headingLevel={3} title="No restaurants are open right now">
-          Check back soon, or{' '}
-          <Link to="/results" className={styles.inlineLink}>
-            browse all restaurants
-          </Link>{' '}
-          to see when they open.
-        </StatusPanel>
+        <NoneOpen />
       ) : (
         <RestaurantList restaurants={data} />
       )}
     </Section>
+  );
+}
+
+function NoneOpen() {
+  const { data: opensAt } = useNextOpening();
+  return (
+    <StatusPanel compact headingLevel={3} title="No restaurants are open right now">
+      {opensAt ? `The first one opens at ${opensAt}. Check back then, or ` : 'Check back soon, or '}
+      <Link to="/results" className={styles.inlineLink}>
+        browse all restaurants
+      </Link>{' '}
+      to see when they open.
+    </StatusPanel>
   );
 }
