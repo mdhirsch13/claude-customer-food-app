@@ -27,6 +27,15 @@ describe('seed data', () => {
     expect(count('SELECT COUNT(*) FROM restaurants WHERE is_open = 0')).toBe(1);
   });
 
+  it('only flags ingredients that contain a major allergen (FDA top 9)', () => {
+    const flagged = db
+      .prepare('SELECT DISTINCT ingredient_id FROM dish_ingredients WHERE is_allergen = 1')
+      .pluck()
+      .all() as string[];
+    const containsMajorAllergen = ['bun', 'cheese', 'dough', 'egg', 'milk', 'peanut'];
+    expect(flagged.filter((id) => !containsMajorAllergen.includes(id))).toEqual([]);
+  });
+
   it('is idempotent: seeding twice gives the same data', () => {
     const before = count('SELECT COUNT(*) FROM dishes');
     seedDatabase(db);
