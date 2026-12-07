@@ -80,7 +80,7 @@ export function SearchScreen() {
         </form>
 
         {typing ? (
-          <LiveSuggestions query={query} onSeeAll={() => submit(query)} />
+          <LiveSuggestions query={query} typed={text.trim()} onSeeAll={() => submit(text)} />
         ) : (
           <IdleContent
             keywords={recents.keywords}
@@ -94,7 +94,19 @@ export function SearchScreen() {
   );
 }
 
-function LiveSuggestions({ query, onSeeAll }: { query: string; onSeeAll: () => void }) {
+/**
+ * Suggestions follow the debounced query; "See all" follows what's typed now,
+ * so a quick tap never searches for stale text.
+ */
+function LiveSuggestions({
+  query,
+  typed,
+  onSeeAll,
+}: {
+  query: string;
+  typed: string;
+  onSeeAll: () => void;
+}) {
   const { data, isPending, isError, isFetching, refetch } = useSearch({
     q: query,
     category: null,
@@ -126,7 +138,7 @@ function LiveSuggestions({ query, onSeeAll }: { query: string; onSeeAll: () => v
         <SuggestionList restaurants={data.restaurants} dishes={data.dishes} />
       )}
       <button type="button" className={styles.seeAll} onClick={onSeeAll}>
-        <SearchIcon size={18} /> See all results for “{query}”
+        <SearchIcon size={18} /> See all results for “{typed}”
       </button>
     </div>
   );
