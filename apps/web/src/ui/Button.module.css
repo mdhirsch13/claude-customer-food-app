@@ -39,3 +39,15 @@
 .secondary:hover {
   border-color: var(--ink);
 }
+
+.text {
+  padding: 0 var(--space-2);
+  color: var(--brand-strong);
+}
+.text:hover {
+  text-decoration: underline;
+}
+
+.block {
+  width: 100%;
+}
