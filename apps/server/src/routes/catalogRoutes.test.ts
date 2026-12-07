@@ -2,8 +2,10 @@ import {
   ApiErrorBody,
   CategoriesResponse,
   DishResponse,
+  DishesResponse,
   RestaurantResponse,
   RestaurantsResponse,
+  SearchResponse,
 } from '@food/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
@@ -104,6 +106,42 @@ describe('GET /api/dishes/:id', () => {
   it('reports sold-out dishes', async () => {
     const { dish } = await get('/dishes/rose-garden--veggie-burger', DishResponse);
     expect(dish.isSoldOut).toBe(true);
+  });
+});
+
+describe('GET /api/popular-dishes', () => {
+  it('returns only available popular dishes', async () => {
+    const { dishes } = await get('/popular-dishes?limit=50', DishesResponse);
+    expect(dishes.length).toBeGreaterThan(5);
+    expect(dishes.every((d) => !d.isSoldOut)).toBe(true);
+  });
+});
+
+describe('GET /api/search', () => {
+  it('finds restaurants and dishes by text', async () => {
+    const { restaurants, dishes } = await get('/search?q=burger', SearchResponse);
+    expect(restaurants.some((r) => r.id === 'burger-bistro')).toBe(true);
+    expect(dishes.length).toBeGreaterThan(0);
+  });
+
+  it('treats LIKE wildcards literally', async () => {
+    const body = await get('/search?q=%25', SearchResponse);
+    expect(body.restaurants).toEqual([]);
+    expect(body.dishes).toEqual([]);
+  });
+
+  it('applies restaurant filters to the dishes as well', async () => {
+    const { restaurants, dishes } = await get('/search?category=burger&price=3', SearchResponse);
+    const ids = new Set(restaurants.map((r) => r.id));
+    expect(ids).toEqual(new Set(['kaji-firm-kitchen']));
+    expect(dishes.every((d) => ids.has(d.restaurant.id))).toBe(true);
+  });
+
+  it('reports how many results exist without filters, for the empty state', async () => {
+    const body = await get('/search?q=pizza&maxDeliveryMinutes=15&minRating=5', SearchResponse);
+    expect(body.restaurants).toEqual([]);
+    expect(body.dishes).toEqual([]);
+    expect(body.totalWithoutFilters).toBeGreaterThan(0);
   });
 });
 
