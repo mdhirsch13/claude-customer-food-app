@@ -67,6 +67,6 @@ What the tests cover today:
 ## Troubleshooting
 
 - **`npm install` fails with `EBADENGINE`, or `npm run dev` says `Cannot find module ...concurrently...`.** Your Node is too old (for example Node 18). Install Node 24 LTS (on Windows: the installer from nodejs.org, or `nvm install 24` with nvm-windows), check `node -v`, then delete `node_modules` and run `npm install` again. `.npmrc` sets `engine-strict` so an old Node now stops the install up front.
-- **`npm install` fails building `better-sqlite3`.** Prebuilt binaries cover current Node versions on Windows, macOS and Linux. If you're on an unusual Node version, switch to Node 24 LTS (`nvm use`) and reinstall.
+- **`npm install` fails building `better-sqlite3`.** It shouldn't need building: the package bundles Node-API binaries for Windows, macOS and Linux (x64 and arm64), which work on every Node version this repo supports, with no download or compiler. If it still tries to compile, you're on another platform (for example 32-bit Windows or FreeBSD) and need a C++ toolchain.
 - **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
 - **Photos show illustrated placeholders.** That's expected for now: real photos are tracked as an open question in the spec (D10). Every image falls back to an illustration if it is missing.
