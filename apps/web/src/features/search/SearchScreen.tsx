@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useCategories, useOpenRestaurants, usePopularDishes, useSearch } from '../../api/catalog';
 import { useDebouncedValue, useDocumentTitle } from '../../lib/hooks';
 import { useRecentKeywords } from '../../lib/recentKeywords';
+import { countOf } from '../../lib/text';
 import { Button } from '../../ui/Button';
 import { ClearIcon, CloseIcon, SearchIcon } from '../../ui/icons';
 import { Section } from '../../ui/Section';
@@ -117,10 +118,11 @@ function LiveSuggestions({
 
   return (
     <div className={styles.live} aria-busy={isFetching}>
-      {/* Announces result counts as they change, without stealing focus. */}
+      {/* Announces what's shown as it changes, without stealing focus. Suggestions are
+          capped (limit 5), so these are counts shown, not totals. */}
       <p className="visually-hidden" role="status">
         {data && !isFetching
-          ? `${data.restaurants.length} restaurants and ${data.dishes.length} dishes match ${query}`
+          ? `Showing ${countOf(data.restaurants.length, 'restaurant')} and ${countOf(data.dishes.length, 'dish')} for ${query}`
           : ''}
       </p>
       {isPending ? (
