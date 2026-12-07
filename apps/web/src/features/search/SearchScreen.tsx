@@ -19,6 +19,7 @@ export function SearchScreen() {
   useDocumentTitle('Search');
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const editingQuery = params.has('q');
   const [text, setText] = useState(params.get('q') ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
   const recents = useRecentKeywords();
@@ -35,6 +36,9 @@ export function SearchScreen() {
     const category = categories.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
     navigate(
       category ? `/results?category=${category.id}` : `/results?q=${encodeURIComponent(trimmed)}`,
+      // Editing a query from Results (/search?q=...) replaces this Search entry,
+      // so Back goes to the previous results rather than back into Search.
+      { replace: editingQuery },
     );
   }
 
