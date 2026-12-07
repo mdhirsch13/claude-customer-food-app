@@ -13,9 +13,11 @@ interface DishCardProps {
   dish: DishSummary;
   /** Inside a restaurant the subtitle is the dish tagline; elsewhere the restaurant (SPEC §1). */
   subtitle?: 'restaurant' | 'tagline';
+  /** A fallback for the placeholder picture when the name doesn't say, e.g. the menu category. */
+  imageHint?: string;
 }
 
-export function DishCard({ dish, subtitle = 'restaurant' }: DishCardProps) {
+export function DishCard({ dish, subtitle = 'restaurant', imageHint }: DishCardProps) {
   const navigate = useNavigate();
   const unavailable = dish.isSoldOut || !dish.restaurant.isOpen;
   const href = `/dishes/${dish.id}`;
@@ -24,7 +26,12 @@ export function DishCard({ dish, subtitle = 'restaurant' }: DishCardProps) {
     <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
       {/* The whole card is one link; the + button sits outside it (no nested controls). */}
       <Link to={href} className={styles.link}>
-        <FoodImage src={dish.image.url} alt="" hint={dish.name} className={styles.image} />
+        <FoodImage
+          src={dish.image.url}
+          alt=""
+          hint={imageHint ? [dish.name, imageHint] : dish.name}
+          className={styles.image}
+        />
         <h3 className={styles.name}>{dish.name}</h3>
         <p className={styles.subtitle}>
           {subtitle === 'restaurant' ? dish.restaurant.name : dish.tagline}
@@ -53,15 +60,17 @@ export function DishCard({ dish, subtitle = 'restaurant' }: DishCardProps) {
 export function DishGrid({
   dishes,
   subtitle,
+  imageHint,
 }: {
   dishes: DishSummary[];
   subtitle?: DishCardProps['subtitle'];
+  imageHint?: string;
 }) {
   return (
     <ul className={styles.grid}>
       {dishes.map((dish) => (
         <li key={dish.id}>
-          <DishCard dish={dish} subtitle={subtitle} />
+          <DishCard dish={dish} subtitle={subtitle} imageHint={imageHint} />
         </li>
       ))}
     </ul>
