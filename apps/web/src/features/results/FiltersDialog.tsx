@@ -12,6 +12,7 @@ import { Chip } from '../../ui/Chip';
 import { Dialog } from '../../ui/Dialog';
 import { StarIcon } from '../../ui/icons';
 import styles from './FiltersDialog.module.css';
+import { RadioGroup } from '../../ui/RadioGroup';
 
 const OFFER_LABELS: Record<OfferKey, string> = {
   delivery: 'Delivery',
@@ -80,7 +81,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
 
       <fieldset className={styles.group}>
         <legend className={styles.legend}>Deliver time</legend>
-        <div className={styles.chips} role="radiogroup" aria-label="Maximum delivery time">
+        <RadioGroup className={styles.chips} aria-label="Maximum delivery time">
           {DELIVERY_TIME_OPTIONS.map((minutes) => {
             const selected = draft.maxDeliveryMinutes === minutes;
             return (
@@ -95,7 +96,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
               </Chip>
             );
           })}
-        </div>
+        </RadioGroup>
       </fieldset>
 
       <fieldset className={styles.group}>
@@ -117,7 +118,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
 
       <fieldset className={styles.group}>
         <legend className={styles.legend}>Rating</legend>
-        <div className={styles.chips} role="radiogroup" aria-label="Minimum rating">
+        <RadioGroup className={styles.chips} aria-label="Minimum rating">
           {[1, 2, 3, 4, 5].map((stars) => {
             const filled = draft.minRating !== null && stars <= draft.minRating;
             return (
@@ -134,7 +135,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
               </button>
             );
           })}
-        </div>
+        </RadioGroup>
       </fieldset>
 
       <div className={styles.footer}>

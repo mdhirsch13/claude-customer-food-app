@@ -9,6 +9,7 @@ import { DishGrid } from '../catalog/DishCard';
 import { HeroActions } from '../catalog/HeroActions';
 import { ImageCarousel } from './ImageCarousel';
 import styles from './RestaurantScreen.module.css';
+import { RadioGroup } from '../../ui/RadioGroup';
 
 /** Restaurant View (Step 4). The menu chips select which category's dishes show. */
 export function RestaurantScreen() {
@@ -70,7 +71,7 @@ export function RestaurantScreen() {
           </StatusPanel>
         ) : (
           <>
-            <div className={styles.chips} role="radiogroup" aria-label="Menu category">
+            <RadioGroup className={styles.chips} aria-label="Menu category">
               {menu.map((s) => (
                 <Chip
                   key={s.category.id}
@@ -86,7 +87,7 @@ export function RestaurantScreen() {
                   {s.category.name}
                 </Chip>
               ))}
-            </div>
+            </RadioGroup>
             <section aria-labelledby="menu-heading" className={styles.menu}>
               <h2 id="menu-heading" className={styles.menuTitle} aria-live="polite">
                 {section.category.name} ({section.dishes.length})

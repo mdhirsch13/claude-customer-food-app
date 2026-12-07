@@ -6,6 +6,7 @@ import { IconButton } from '../../ui/IconButton';
 import { CartButton } from '../catalog/CartButton';
 import { SideMenu } from './SideMenu';
 import styles from './HomeHeader.module.css';
+import { RadioGroup } from '../../ui/RadioGroup';
 
 export function HomeHeader() {
   const { address, select } = useSelectedAddress();
@@ -29,7 +30,7 @@ export function HomeHeader() {
       <SideMenu open={menuOpen} onOpenChange={setMenuOpen} />
 
       <Dialog open={addressOpen} onOpenChange={setAddressOpen} title="Deliver to" variant="sheet">
-        <div role="radiogroup" aria-label="Delivery address" className={styles.addressList}>
+        <RadioGroup aria-label="Delivery address" className={styles.addressList}>
           {ADDRESSES.map((a) => (
             <button
               key={a.id}
@@ -49,7 +50,7 @@ export function HomeHeader() {
               </span>
             </button>
           ))}
-        </div>
+        </RadioGroup>
       </Dialog>
     </header>
   );

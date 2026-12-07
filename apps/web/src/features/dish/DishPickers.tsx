@@ -2,6 +2,7 @@ import { formatCents, type DishOptionGroup, type DishSize } from '@food/shared';
 import { Chip } from '../../ui/Chip';
 import { toggleOption, type DishSelection } from './dishSelection';
 import styles from './DishScreen.module.css';
+import { RadioGroup } from '../../ui/RadioGroup';
 
 export function SizePicker({
   sizes,
@@ -17,7 +18,7 @@ export function SizePicker({
       <h2 id="size-label" className={styles.label}>
         Size:
       </h2>
-      <div role="radiogroup" aria-labelledby="size-label" className={styles.sizes}>
+      <RadioGroup aria-labelledby="size-label" className={styles.sizes}>
         {sizes.map((s) => (
           <button
             key={s.id}
@@ -31,7 +32,7 @@ export function SizePicker({
             {s.label}
           </button>
         ))}
-      </div>
+      </RadioGroup>
     </div>
   );
 }
@@ -54,6 +55,25 @@ export function OptionGroupPicker({
       ? `Optional · up to ${group.maxSelected}`
       : 'Optional';
 
+  const chips = group.options.map((o) => {
+    const isSelected = selected.includes(o.id);
+    return (
+      <Chip
+        key={o.id}
+        mode={group.selection === 'single' ? 'radio' : 'pressed'}
+        selected={isSelected}
+        disabled={!o.isAvailable || (atLimit && !isSelected)}
+        onClick={() => onChange(toggleOption(selection, group, o.id))}
+      >
+        {o.name}
+        {o.priceCents > 0 ? (
+          <span className={styles.optionPrice}>+{formatCents(o.priceCents)}</span>
+        ) : null}
+        {!o.isAvailable ? <span className={styles.optionPrice}>Unavailable</span> : null}
+      </Chip>
+    );
+  });
+
   return (
     <section className={styles.group}>
       <div className={styles.groupHeader}>
@@ -64,30 +84,15 @@ export function OptionGroupPicker({
           {hint}
         </span>
       </div>
-      <div
-        role={group.selection === 'single' ? 'radiogroup' : 'group'}
-        aria-labelledby={labelId}
-        className={styles.options}
-      >
-        {group.options.map((o) => {
-          const isSelected = selected.includes(o.id);
-          return (
-            <Chip
-              key={o.id}
-              mode={group.selection === 'single' ? 'radio' : 'pressed'}
-              selected={isSelected}
-              disabled={!o.isAvailable || (atLimit && !isSelected)}
-              onClick={() => onChange(toggleOption(selection, group, o.id))}
-            >
-              {o.name}
-              {o.priceCents > 0 ? (
-                <span className={styles.optionPrice}>+{formatCents(o.priceCents)}</span>
-              ) : null}
-              {!o.isAvailable ? <span className={styles.optionPrice}>Unavailable</span> : null}
-            </Chip>
-          );
-        })}
-      </div>
+      {group.selection === 'single' ? (
+        <RadioGroup aria-labelledby={labelId} className={styles.options}>
+          {chips}
+        </RadioGroup>
+      ) : (
+        <div role="group" aria-labelledby={labelId} className={styles.options}>
+          {chips}
+        </div>
+      )}
     </section>
   );
 }
