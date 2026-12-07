@@ -1,0 +1,61 @@
+import { useEffect, useRef } from 'react';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import styles from './AppShell.module.css';
+
+/** True when focus already sits inside the screen, e.g. Search autofocusing its input. */
+function screenHasFocus(main: HTMLElement): boolean {
+  const focused = document.activeElement;
+  return !!focused && focused !== document.body && main.contains(focused);
+}
+
+function focusHeading(main: HTMLElement): boolean {
+  const heading = main.querySelector<HTMLElement>('h1');
+  if (!heading) return false;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  return true;
+}
+
+/**
+ * Wraps every screen. On client-side navigation it moves focus to the new
+ * screen's <h1>, so screen-reader and keyboard users land at the top of the
+ * new content instead of on a link that no longer exists (SPEC §9). Screens
+ * still loading show a skeleton without an h1, so we wait for it to appear.
+ */
+export function AppShell() {
+  const { pathname } = useLocation();
+  const isFirstRender = useRef(true);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (isFirstRender.current || !main) {
+      isFirstRender.current = false;
+      return;
+    }
+    // A screen that already chose where focus goes wins.
+    if (screenHasFocus(main) || focusHeading(main)) return;
+
+    const observer = new MutationObserver(() => {
+      if (screenHasFocus(main) || focusHeading(main)) observer.disconnect();
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    const timer = setTimeout(() => observer.disconnect(), 10_000);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, [pathname]);
+
+  return (
+    <>
+      <a className={styles.skipLink} href="#main">
+        Skip to content
+      </a>
+      <main id="main" ref={mainRef} className={styles.main}>
+        <Outlet />
+      </main>
+      <ScrollRestoration />
+    </>
+  );
+}
