@@ -165,6 +165,7 @@ function CategoryPicker({
         <CategoryChips
           categories={categories}
           currentId={currentId}
+          layout="wrap"
           onNavigate={() => setOpen(false)}
         />
       </Dialog>

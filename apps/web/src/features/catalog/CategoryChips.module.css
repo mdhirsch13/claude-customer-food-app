@@ -60,3 +60,11 @@
   color: #fff;
   box-shadow: 0 10px 24px rgb(194 65 12 / 0.3);
 }
+
+/* Every chip at once, for places with room to spare, such as the category picker sheet. */
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
