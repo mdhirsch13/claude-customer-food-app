@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    // In development the API runs separately; in production it serves this app itself.
+    // In development the API runs as its own process, so Vite forwards these paths to it.
     proxy: { '/api': API_URL, '/images': API_URL },
   },
 });
