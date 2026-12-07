@@ -4,6 +4,7 @@ A mobile-first food ordering web app. It is a demo, so the restaurants, dishes a
 
 - **Front end:** React 19 + Vite SPA (`apps/web`)
 - **Back end:** Hono HTTP API on Node (`apps/server`)
+- **Database:** SQLite via better-sqlite3, created and seeded automatically
 - **Shared contract:** zod schemas and TypeScript types used by both sides (`packages/shared`)
 
 The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`Designs/`](Designs).
@@ -28,8 +29,23 @@ Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run
 
 | Process | URL | What it does |
 |---|---|---|
-| `api` | http://localhost:3001 | The API. |
+| `api` | http://localhost:3001 | The API. On first start it creates `apps/server/data/food.db` and fills it with seed data. |
 | `web` | http://localhost:5173 | The Vite dev server, with hot reload. It forwards `/api` and `/images` to the API. |
+
+### Production build
+
+```bash
+npm run build   # builds the web app into apps/web/dist
+npm start       # one process on http://localhost:3001 serves the API and the built app
+```
+
+### Reset the data
+
+```bash
+npm run db:reset
+```
+
+This deletes the database file's contents and reseeds it. The server also reseeds automatically if the schema version changes.
 
 ## Test and check
 
@@ -51,4 +67,6 @@ What the tests cover today:
 ## Troubleshooting
 
 - **`npm install` fails with `EBADENGINE`, or `npm run dev` says `Cannot find module ...concurrently...`.** Your Node is too old (for example Node 18). Install Node 24 LTS (on Windows: the installer from nodejs.org, or `nvm install 24` with nvm-windows), check `node -v`, then delete `node_modules` and run `npm install` again. `.npmrc` sets `engine-strict` so an old Node now stops the install up front.
+- **`npm install` fails building `better-sqlite3`.** Prebuilt binaries cover current Node versions on Windows, macOS and Linux. If you're on an unusual Node version, switch to Node 24 LTS (`nvm use`) and reinstall.
 - **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
+- **Photos show illustrated placeholders.** That's expected for now: real photos are tracked as an open question in the spec (D10). Every image falls back to an illustration if it is missing.
