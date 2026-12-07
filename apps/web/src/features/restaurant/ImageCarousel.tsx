@@ -25,7 +25,12 @@ export function ImageCarousel({
     const track = trackRef.current;
     if (!track) return;
     const target = Math.min(images.length - 1, Math.max(0, i));
-    track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+    // Jump instead of gliding for people who ask for less motion (SPEC §9).
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollTo({
+      left: target * track.clientWidth,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
   };
 
   return (
