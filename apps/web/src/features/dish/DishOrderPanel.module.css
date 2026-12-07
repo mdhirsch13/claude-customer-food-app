@@ -11,13 +11,14 @@
   background: var(--surface-2);
 }
 
+/* Desktop: still pinned to the bottom of the window, so Add to cart stays
+   in view however many options the dish has. */
 @media (min-width: 1024px) {
   .panel {
-    position: sticky;
-    top: var(--space-5);
-    bottom: auto;
-    margin: 0;
+    bottom: var(--space-5);
+    margin: var(--space-5) 0 0;
     border-radius: var(--radius-lg);
+    box-shadow: 0 8px 24px rgb(24 28 46 / 0.12);
   }
 }
 
