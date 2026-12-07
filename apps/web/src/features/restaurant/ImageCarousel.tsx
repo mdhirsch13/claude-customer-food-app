@@ -73,7 +73,11 @@ export function ImageCarousel({
             className={`${styles.arrow} ${styles.prev}`}
             aria-label="Previous photo"
             disabled={index === 0}
-            onClick={() => goTo(index - 1)}
+            onClick={() => {
+              // This button hides on the first photo, so keep focus on the photos.
+              if (index === 1) trackRef.current?.focus();
+              goTo(index - 1);
+            }}
           >
             <ChevronLeftIcon />
           </button>
@@ -82,7 +86,10 @@ export function ImageCarousel({
             className={`${styles.arrow} ${styles.next}`}
             aria-label="Next photo"
             disabled={index === images.length - 1}
-            onClick={() => goTo(index + 1)}
+            onClick={() => {
+              if (index === images.length - 2) trackRef.current?.focus();
+              goTo(index + 1);
+            }}
           >
             <ChevronRightIcon />
           </button>
