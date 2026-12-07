@@ -38,7 +38,12 @@ app.use(
 if (existsSync(config.webDistDir)) {
   const indexHtml = readFileSync(`${config.webDistDir}/index.html`, 'utf8');
   app.use('/*', serveStatic({ root: config.webDistDir }));
-  app.get('*', (c) => c.html(indexHtml));
+  // Only page navigations get index.html; a missing image or asset is a real 404.
+  app.get('*', (c) =>
+    c.req.path.startsWith('/images/') || /\.\w+$/.test(c.req.path)
+      ? c.notFound()
+      : c.html(indexHtml),
+  );
 }
 
 serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
