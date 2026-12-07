@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -9,5 +10,10 @@ export default defineConfig({
     port: 5173,
     // In development the API runs separately; in production it serves this app itself.
     proxy: { '/api': API_URL, '/images': API_URL },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 });
