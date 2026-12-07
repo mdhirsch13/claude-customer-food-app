@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 /**
  * Client state persisted to localStorage (SPEC §7), shared by every component
@@ -16,14 +16,21 @@ function subscribe(listener: () => void) {
   };
 }
 
-function read<T>(key: string, fallback: T, validate: (value: unknown) => value is T): T {
+function parse<T>(raw: string | null, fallback: T, validate: (value: unknown) => value is T): T {
+  if (raw === null) return fallback;
   try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return fallback;
     const parsed: unknown = JSON.parse(raw);
     return validate(parsed) ? parsed : fallback;
   } catch {
-    return fallback; // private mode, quota, or corrupted JSON: behave as empty
+    return fallback; // corrupted JSON: behave as empty
+  }
+}
+
+function readRaw(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null; // storage blocked (e.g. some private modes)
   }
 }
 
@@ -35,14 +42,15 @@ export function useLocalStorage<T>(
   // Cache the raw string so getSnapshot returns a stable value between renders.
   const raw = useSyncExternalStore(
     subscribe,
-    () => localStorage.getItem(key),
+    () => readRaw(key),
     () => null,
   );
-  const value = raw === null ? fallback : read(key, fallback, validate);
+  // Parse only when the stored string changes, so the value keeps its identity between renders.
+  const value = useMemo(() => parse(raw, fallback, validate), [raw, fallback, validate]);
 
   const setValue = useCallback(
     (next: T | ((prev: T) => T)) => {
-      const current = read(key, fallback, validate);
+      const current = parse(readRaw(key), fallback, validate);
       const resolved = typeof next === 'function' ? (next as (prev: T) => T)(current) : next;
       try {
         localStorage.setItem(key, JSON.stringify(resolved));
