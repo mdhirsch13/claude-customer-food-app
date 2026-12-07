@@ -136,14 +136,6 @@ export function createCatalogRepository(db: Db) {
         .all() as CategoryRow[];
     },
 
-    findCategoryByName(name: string): CategoryRow | undefined {
-      return db
-        .prepare(
-          'SELECT id, name, image_url FROM categories WHERE lower(name) = lower(?) OR id = lower(?)',
-        )
-        .get(name, name) as CategoryRow | undefined;
-    },
-
     findRestaurants(query: RestaurantQuery): RestaurantRow[] {
       const where: string[] = [];
       const params: unknown[] = [];
