@@ -24,14 +24,16 @@ const app = createApp(db, { photoUrl });
 
 // Photos are named after the dish or restaurant, so a replaced photo keeps its
 // URL (D10). Cache for an hour, not forever, so a new photo shows up the same day.
+// (serveStatic's onFound runs after the response is built, too late to add a header.)
+app.use('/images/*', async (c, next) => {
+  await next();
+  if (c.res.ok) c.header('Cache-Control', 'public, max-age=3600');
+});
 app.use(
   '/images/*',
   serveStatic({
     root: config.imagesDir,
     rewriteRequestPath: (path) => path.replace(/^\/images/, ''),
-    onFound: (_path, c) => {
-      c.header('Cache-Control', 'public, max-age=3600');
-    },
   }),
 );
 
