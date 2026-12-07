@@ -9,7 +9,13 @@ export function dishPriceLabel(dish: DishSummary): string {
   return dish.fromPrice ? `from ${formatCents(dish.minPriceCents)}` : formatCents(dish.priceCents);
 }
 
-export function DishCard({ dish }: { dish: DishSummary }) {
+interface DishCardProps {
+  dish: DishSummary;
+  /** Inside a restaurant the subtitle is the dish tagline; elsewhere the restaurant (SPEC §1). */
+  subtitle?: 'restaurant' | 'tagline';
+}
+
+export function DishCard({ dish, subtitle = 'restaurant' }: DishCardProps) {
   const navigate = useNavigate();
   const unavailable = dish.isSoldOut || !dish.restaurant.isOpen;
   const href = `/dishes/${dish.id}`;
@@ -20,7 +26,9 @@ export function DishCard({ dish }: { dish: DishSummary }) {
       <Link to={href} className={styles.link}>
         <FoodImage src={dish.image.url} alt="" hint={dish.name} className={styles.image} />
         <h3 className={styles.name}>{dish.name}</h3>
-        <p className={styles.subtitle}>{dish.restaurant.name}</p>
+        <p className={styles.subtitle}>
+          {subtitle === 'restaurant' ? dish.restaurant.name : dish.tagline}
+        </p>
         <p className={styles.price}>
           {dish.isSoldOut ? <span className={styles.soldOut}>Sold out</span> : dishPriceLabel(dish)}
         </p>
@@ -42,12 +50,18 @@ export function DishCard({ dish }: { dish: DishSummary }) {
 }
 
 /** Two columns on phones, three on tablets, four on desktop (D3). */
-export function DishGrid({ dishes }: { dishes: DishSummary[] }) {
+export function DishGrid({
+  dishes,
+  subtitle,
+}: {
+  dishes: DishSummary[];
+  subtitle?: DishCardProps['subtitle'];
+}) {
   return (
     <ul className={styles.grid}>
       {dishes.map((dish) => (
         <li key={dish.id}>
-          <DishCard dish={dish} />
+          <DishCard dish={dish} subtitle={subtitle} />
         </li>
       ))}
     </ul>
