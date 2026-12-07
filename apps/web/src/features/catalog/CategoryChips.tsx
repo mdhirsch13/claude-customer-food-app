@@ -3,31 +3,19 @@ import { Link } from 'react-router';
 import { FoodImage } from '../../ui/FoodImage';
 import styles from './CategoryChips.module.css';
 
-/** Horizontally scrolling category pills with a round photo, as on the Home mock. */
-export function CategoryChips({
-  categories,
-  selectedId = null,
-  includeAll = true,
-  onNavigate,
-}: {
-  categories: Category[];
-  selectedId?: string | null;
-  includeAll?: boolean;
-  /** Called when a chip is chosen, e.g. to close the sheet it sits in. */
-  onNavigate?: () => void;
-}) {
-  const items = [...(includeAll ? [{ id: null, name: 'All', imageUrl: null }] : []), ...categories];
+/** Horizontally scrolling category pills with a round photo, as on the Home mock. "All" is selected. */
+export function CategoryChips({ categories }: { categories: Category[] }) {
+  const items = [{ id: null, name: 'All', imageUrl: null }, ...categories];
   return (
     <ul className={styles.scroller}>
       {items.map((c) => {
-        const selected = c.id === selectedId;
+        const selected = c.id === null;
         return (
           <li key={c.id ?? 'all'}>
             <Link
               to={c.id ? `/results?category=${c.id}` : '/results'}
               className={[styles.chip, selected && styles.selected].filter(Boolean).join(' ')}
               aria-current={selected ? 'true' : undefined}
-              onClick={onNavigate}
             >
               <FoodImage src={c.imageUrl} alt="" hint={c.name} className={styles.avatar} />
               <span>{c.name}</span>

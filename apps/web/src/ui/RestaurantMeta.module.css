@@ -17,13 +17,3 @@
   width: 20px;
   height: 20px;
 }
-
-.sm {
-  font-size: var(--text-sm);
-  gap: var(--space-1) var(--space-4);
-}
-
-.sm .icon {
-  width: 18px;
-  height: 18px;
-}

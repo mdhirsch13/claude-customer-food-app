@@ -51,7 +51,7 @@ function CategoriesSection() {
       ) : isError ? (
         <ErrorState compact error={error} what="categories" onRetry={() => refetch()} />
       ) : (
-        <CategoryChips categories={data} selectedId={null} />
+        <CategoryChips categories={data} />
       )}
     </Section>
   );

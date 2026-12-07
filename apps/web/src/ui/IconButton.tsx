@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import styles from './IconButton.module.css';
 
-type Variant = 'soft' | 'dark' | 'floating' | 'brand';
+type Variant = 'soft' | 'dark';
 
 interface CommonProps {
   /** Required: the button has no visible text (SPEC §9). */

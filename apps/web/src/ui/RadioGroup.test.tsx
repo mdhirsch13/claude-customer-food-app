@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
-import { Chip } from './Chip';
 import { RadioGroup } from './RadioGroup';
 
 function Sizes() {
@@ -10,15 +9,16 @@ function Sizes() {
   return (
     <RadioGroup aria-label="Size" onValueChange={setValue}>
       {['S', 'M', 'L'].map((size) => (
-        <Chip
+        <button
           key={size}
-          mode="radio"
-          selected={size === value}
+          type="button"
+          role="radio"
+          aria-checked={size === value}
           data-value={size}
           onClick={() => setValue(size)}
         >
           {size}
-        </Chip>
+        </button>
       ))}
     </RadioGroup>
   );

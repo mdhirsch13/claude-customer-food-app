@@ -13,10 +13,7 @@ export function RestaurantCard({
 }) {
   const r = restaurant;
   return (
-    <Link
-      to={`/restaurants/${r.id}`}
-      className={[styles.card, !r.isOpen && styles.closed].filter(Boolean).join(' ')}
-    >
+    <Link to={`/restaurants/${r.id}`} className={styles.card}>
       <div className={styles.media}>
         <FoodImage
           src={r.image.url}
@@ -25,9 +22,6 @@ export function RestaurantCard({
           className={styles.image}
           priority={priority}
         />
-        {!r.isOpen ? (
-          <span className={styles.closedBadge}>Closed · Opens {r.opensAt ?? 'later'}</span>
-        ) : null}
       </div>
       <h3 className={styles.name}>{r.name}</h3>
       <p className={styles.cuisines}>{r.cuisines.join(' · ')}</p>
