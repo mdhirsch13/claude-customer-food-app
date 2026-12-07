@@ -25,7 +25,16 @@ export function DishScreen() {
       <div className={styles.errorScreen}>
         <HeroActions shareTitle="Dish" />
         <h1 className="visually-hidden">Dish</h1>
-        <ErrorState error={error} what="this dish" onRetry={() => refetch()} />
+        <ErrorState
+          error={error}
+          what="this dish"
+          onRetry={() => refetch()}
+          extraAction={
+            <Link to="/" className={styles.homeLink}>
+              Go home
+            </Link>
+          }
+        />
       </div>
     );
   }

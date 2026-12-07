@@ -179,3 +179,12 @@
   position: relative;
   padding-top: 96px;
 }
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
