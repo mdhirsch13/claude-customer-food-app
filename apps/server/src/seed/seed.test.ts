@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openDatabase } from '../db/connection';
+import { createSchema, isSchemaCurrent, openDatabase } from '../db/connection';
 import { menuPrice, seedDatabase } from './seed';
 
 describe('seed data', () => {
@@ -40,6 +40,16 @@ describe('seed data', () => {
     const before = count('SELECT COUNT(*) FROM dishes');
     seedDatabase(db);
     expect(count('SELECT COUNT(*) FROM dishes')).toBe(before);
+  });
+});
+
+describe('schema version', () => {
+  it('is only marked current once the seed data is in', () => {
+    const db = openDatabase(':memory:');
+    createSchema(db);
+    expect(isSchemaCurrent(db)).toBe(false);
+    seedDatabase(db);
+    expect(isSchemaCurrent(db)).toBe(true);
   });
 });
 
