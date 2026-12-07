@@ -109,7 +109,7 @@ export function ResultsScreen() {
                     q ? 'Dishes' : `Popular ${categoryInfo ? plural(categoryInfo.name) : 'Dishes'}`
                   }
                 >
-                  <DishGrid dishes={results.data.dishes.slice(0, 8)} />
+                  <DishGrid dishes={results.data.dishes} />
                 </Section>
               ) : null}
               {results.data.restaurants.length > 0 ? (
