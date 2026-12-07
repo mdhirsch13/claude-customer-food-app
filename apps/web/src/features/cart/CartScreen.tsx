@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
 import { useDocumentTitle } from '../../lib/hooks';
+import { ButtonLink } from '../../ui/ButtonLink';
 import { BagIcon } from '../../ui/icons';
 import { StatusPanel } from '../../ui/StatusPanel';
 import { ScreenHeader } from '../catalog/ScreenHeader';
@@ -14,11 +14,7 @@ export function CartScreen() {
       <StatusPanel
         icon={<BagIcon size={28} />}
         title="Your cart is empty"
-        actions={
-          <Link to="/" className={styles.browse}>
-            Browse restaurants
-          </Link>
-        }
+        actions={<ButtonLink to="/">Browse restaurants</ButtonLink>}
       >
         Add something tasty and it will show up here.
       </StatusPanel>
