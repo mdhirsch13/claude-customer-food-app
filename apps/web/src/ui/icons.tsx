@@ -63,9 +63,24 @@ export const CloseIcon = (p: IconProps) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Svg>
 );
-export const StarIcon = (p: IconProps) => (
+export const ClearIcon = (p: IconProps) => (
   <Svg {...p}>
-    <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3Z" />
+    <circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" />
+    <path d="m9 9 6 6m0-6-6 6" stroke="#fff" />
+  </Svg>
+);
+export const FilterIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 4v16M12 4v16M18 4v16" />
+    <path d="M4 8h4M10 15h4M16 10h4" strokeWidth={2.6} />
+  </Svg>
+);
+export const StarIcon = ({ filled = false, ...p }: IconProps & { filled?: boolean }) => (
+  <Svg {...p}>
+    <path
+      d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3Z"
+      fill={filled ? 'currentColor' : 'none'}
+    />
   </Svg>
 );
 export const TruckIcon = (p: IconProps) => (
@@ -79,6 +94,11 @@ export const ClockIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7v5l3 2" />
+  </Svg>
+);
+export const PlusIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M5 12h14" />
   </Svg>
 );
 export const AlertIcon = (p: IconProps) => (

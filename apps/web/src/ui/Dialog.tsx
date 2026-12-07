@@ -1,6 +1,7 @@
 /**
  * Accessible dialog built on Radix: focus trap, Escape to close, scroll lock
- * and focus returned to the trigger (SPEC §9). Two presentations:
+ * and focus returned to the trigger (SPEC §9). Three presentations:
+ * - 'center': a card in the middle (Filters, as in the mock)
  * - 'sheet':  slides up from the bottom on phones, centered on wider screens
  * - 'drawer': slides in from the left (side menu)
  */
@@ -14,7 +15,7 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  variant: 'sheet' | 'drawer';
+  variant: 'center' | 'sheet' | 'drawer';
   /** Where focus goes on open; by default, the first focusable element (Close). */
   onOpenAutoFocus?: (event: Event) => void;
   /** Where focus goes on close; by default, the element that opened the dialog. */

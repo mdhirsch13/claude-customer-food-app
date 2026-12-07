@@ -2,14 +2,18 @@ import type { ButtonHTMLAttributes } from 'react';
 import styles from './Button.module.css';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'text';
+  /** Full width. */
+  block?: boolean;
 }
 
-export function Button({ variant = 'primary', className, ...props }: ButtonProps) {
+export function Button({ variant = 'primary', block = false, className, ...props }: ButtonProps) {
   return (
     <button
       type="button"
-      className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
+      className={[styles.button, styles[variant], block && styles.block, className]
+        .filter(Boolean)
+        .join(' ')}
       {...props}
     />
   );
