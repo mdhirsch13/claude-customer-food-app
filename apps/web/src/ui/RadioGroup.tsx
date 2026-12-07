@@ -9,13 +9,20 @@ function radiosIn(group: HTMLElement): HTMLButtonElement[] {
   );
 }
 
+interface RadioGroupProps extends HTMLAttributes<HTMLDivElement> {
+  /** Called with the radio's data-value when the arrow keys, Home or End select it. */
+  onValueChange: (value: string) => void;
+}
+
 /**
  * A role="radiogroup" with the WAI-ARIA keyboard pattern: one Tab stop (the
  * checked radio, or the first one), and arrow keys, Home and End move to and
- * select another radio. Children are buttons with role="radio" and aria-checked,
- * such as <Chip mode="radio">; selecting one is done by clicking it.
+ * select another radio. Children are buttons with role="radio", aria-checked
+ * and data-value. Keyboard selection calls onValueChange instead of clicking,
+ * so a click handler can do more (such as close a sheet) without the arrow
+ * keys doing it too.
  */
-export function RadioGroup({ children, onKeyDown, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function RadioGroup({ children, onKeyDown, onValueChange, ...props }: RadioGroupProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   // Roving tabindex, refreshed after every render so it follows the selection.
@@ -47,7 +54,8 @@ export function RadioGroup({ children, onKeyDown, ...props }: HTMLAttributes<HTM
     event.preventDefault();
     const target = radios[next]!;
     target.focus();
-    if (target.getAttribute('aria-checked') !== 'true') target.click();
+    const value = target.dataset.value;
+    if (value !== undefined && target.getAttribute('aria-checked') !== 'true') onValueChange(value);
   }
 
   return (

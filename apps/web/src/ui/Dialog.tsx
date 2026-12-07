@@ -20,6 +20,8 @@ interface DialogProps {
   description?: string;
   variant?: 'center' | 'sheet' | 'drawer';
   footer?: ReactNode;
+  /** Where focus goes on open; by default, the first focusable element (Close). */
+  onOpenAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function Dialog({
   description,
   variant = 'center',
   footer,
+  onOpenAutoFocus,
   children,
 }: DialogProps) {
   return (
@@ -39,6 +42,7 @@ export function Dialog({
         <RadixDialog.Overlay className={styles.overlay} />
         <RadixDialog.Content
           className={[styles.content, styles[variant]].join(' ')}
+          onOpenAutoFocus={onOpenAutoFocus}
           // Radix warns unless a description exists or this is explicitly undefined.
           {...(description ? {} : { 'aria-describedby': undefined })}
         >

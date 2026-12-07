@@ -8,9 +8,15 @@ import { RadioGroup } from './RadioGroup';
 function Sizes() {
   const [value, setValue] = useState('M');
   return (
-    <RadioGroup aria-label="Size">
+    <RadioGroup aria-label="Size" onValueChange={setValue}>
       {['S', 'M', 'L'].map((size) => (
-        <Chip key={size} mode="radio" selected={size === value} onClick={() => setValue(size)}>
+        <Chip
+          key={size}
+          mode="radio"
+          selected={size === value}
+          data-value={size}
+          onClick={() => setValue(size)}
+        >
           {size}
         </Chip>
       ))}

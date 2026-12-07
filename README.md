@@ -63,7 +63,7 @@ What the tests cover today:
 
 - **`packages/shared`**: filters round-tripping through the URL, and query validation.
 - **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
-- **`apps/web`**: the time-of-day greeting, and arrow-key focus in the radio group (Testing Library, the way a user would use it).
+- **`apps/web`**: the time-of-day greeting, arrow-key focus in the radio group, and the address sheet keeping itself open while the arrow keys change the address (Testing Library, the way a user would use it).
 
 ## Troubleshooting
 
