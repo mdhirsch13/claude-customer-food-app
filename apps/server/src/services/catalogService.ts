@@ -240,10 +240,10 @@ export function createCatalogService(repo: CatalogRepository, photoUrl: PhotoUrl
         limit,
       });
 
-      const totalWithoutFilters = hasFilters
-        ? repo.findRestaurants({ text, categoryId }).slice(0, limit).length +
-          repo.findDishes({ text, categoryId, limit }).length
-        : restaurants.length + dishes.length;
+      // Counted without the limit: the empty state promises this many results.
+      const totalWithoutFilters =
+        repo.findRestaurants({ text, categoryId }).length +
+        repo.findDishes({ text, categoryId }).length;
 
       return {
         restaurants: restaurants.map(summarizeRestaurant),
