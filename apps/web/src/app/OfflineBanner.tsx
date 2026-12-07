@@ -18,11 +18,15 @@ export function OfflineBanner() {
     () => navigator.onLine,
     () => true,
   );
-  if (online) return null;
+  // The live region stays mounted, so screen readers announce the text when it appears.
   return (
-    <div className={styles.banner} role="status">
-      <OfflineIcon size={18} />
-      You're offline. Some info may be out of date.
+    <div className={online ? undefined : styles.banner} role="status">
+      {online ? null : (
+        <>
+          <OfflineIcon size={18} />
+          You're offline. Some info may be out of date.
+        </>
+      )}
     </div>
   );
 }
