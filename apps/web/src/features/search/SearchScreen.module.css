@@ -1,0 +1,167 @@
+.screen {
+  padding-bottom: var(--space-7);
+}
+
+.title {
+  font-size: var(--text-md);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0 var(--gutter);
+}
+
+@media (min-width: 1024px) {
+  .body {
+    max-width: 760px;
+  }
+}
+
+.form {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.fieldIcon {
+  position: absolute;
+  left: var(--space-5);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 62px;
+  padding: 0 56px 0 52px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-md); /* 16px stops iOS zooming on focus */
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+/* Hide the browser's own clear button; we draw one with a 44px target. */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--placeholder);
+}
+
+.live,
+.idle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.inlineNote {
+  color: var(--muted);
+}
+
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+}
+
+.keywords {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter) var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* With a mouse, a wheel can't scroll sideways: show a thin scrollbar to drag. */
+@media (hover: hover) and (pointer: fine) {
+  .keywords {
+    scrollbar-width: thin;
+    scrollbar-color: var(--placeholder) transparent;
+  }
+}
+
+.keyword {
+  position: relative;
+  flex: none;
+}
+
+.keywordChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 40px 0 var(--space-5);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.keywordChip:hover {
+  border-color: var(--muted);
+}
+
+.removeKeyword {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.removeKeyword:hover {
+  color: var(--ink);
+}
+
+.browse {
+  color: var(--muted);
+}
+
+.browse a {
+  color: var(--brand-strong);
+  font-weight: 700;
+  text-decoration: underline;
+}
