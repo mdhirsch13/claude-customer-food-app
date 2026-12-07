@@ -12,16 +12,24 @@ const EMOJI_BY_KEYWORD: [RegExp, string][] = [
   [/soda|lemonade|coffee|milkshake|drinks|cafe/i, '🥤'],
 ];
 
-function emojiFor(hint: string): string {
-  return EMOJI_BY_KEYWORD.find(([pattern]) => pattern.test(hint))?.[1] ?? '🍽️';
+/** The first hint that names a known food wins, so the most specific hint goes first. */
+function emojiFor(hints: string[]): string {
+  for (const hint of hints) {
+    const match = EMOJI_BY_KEYWORD.find(([pattern]) => pattern.test(hint));
+    if (match) return match[1];
+  }
+  return '🍽️';
 }
 
 interface FoodImageProps {
   /** Null when the photo isn't installed yet (D10): the placeholder shows at once. */
   src: string | null;
   alt: string;
-  /** What the picture shows, e.g. the dish name. Picks the placeholder illustration. */
-  hint: string;
+  /**
+   * What the picture shows, e.g. the dish name, or a restaurant's name and then
+   * its cuisines. Picks the placeholder illustration.
+   */
+  hint: string | string[];
   className?: string;
   /** Above-the-fold images load eagerly; everything else is lazy. */
   priority?: boolean;
@@ -41,7 +49,7 @@ export function FoodImage({ src, alt, hint, className, priority = false }: FoodI
           role={alt ? 'img' : undefined}
           aria-label={alt || undefined}
         >
-          <span aria-hidden="true">{emojiFor(hint)}</span>
+          <span aria-hidden="true">{emojiFor(typeof hint === 'string' ? [hint] : hint)}</span>
         </div>
       ) : (
         <img

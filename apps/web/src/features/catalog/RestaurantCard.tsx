@@ -18,7 +18,7 @@ export function RestaurantCard({
         <FoodImage
           src={r.image.url}
           alt=""
-          hint={r.name}
+          hint={[r.name, ...r.cuisines]}
           className={styles.image}
           priority={priority}
         />
