@@ -464,7 +464,7 @@ type Order = {
 
 ### Static
 
-`GET /images/*` serves bundled images with long cache headers. `GET /api/health` returns `{ ok: true }`.
+`GET /images/*` serves bundled images with cache headers. (2026-12-07: one hour rather than a year, because photo URLs are file names, not content hashes, and photos will be replaced while D10 is open.) `GET /api/health` returns `{ ok: true }`.
 
 ---
 

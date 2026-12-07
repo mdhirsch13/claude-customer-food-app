@@ -1,0 +1,60 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../app';
+import { openDatabase } from '../db/connection';
+import { seedDatabase } from '../seed/seed';
+import { installedPhotoUrl, mountStatic } from './static';
+
+const root = mkdtempSync(join(tmpdir(), 'food-static-'));
+const imagesDir = join(root, 'images');
+const webDistDir = join(root, 'dist');
+let app: ReturnType<typeof createApp>;
+
+beforeAll(() => {
+  mkdirSync(join(imagesDir, 'dishes'), { recursive: true });
+  writeFileSync(join(imagesDir, 'dishes', 'cobb-salad.webp'), 'photo');
+  mkdirSync(join(webDistDir, 'assets'), { recursive: true });
+  writeFileSync(join(webDistDir, 'index.html'), '<!doctype html><title>app</title>');
+  writeFileSync(join(webDistDir, 'assets', 'app.js'), 'console.log(1)');
+
+  const db = openDatabase(':memory:');
+  seedDatabase(db);
+  app = createApp(db);
+  mountStatic(app, { imagesDir, webDistDir });
+});
+
+describe('installedPhotoUrl', () => {
+  it('keeps the URL of a photo that exists and reports a missing one as null', () => {
+    const photoUrl = installedPhotoUrl(imagesDir);
+    expect(photoUrl('/images/dishes/cobb-salad.webp')).toBe('/images/dishes/cobb-salad.webp');
+    expect(photoUrl('/images/dishes/pad-thai.webp')).toBeNull();
+  });
+});
+
+describe('static files', () => {
+  it('serves photos with a one-hour cache', async () => {
+    const res = await app.request('/images/dishes/cobb-salad.webp');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600');
+  });
+
+  it('returns 404 for a missing photo or asset instead of the app page', async () => {
+    expect((await app.request('/images/dishes/pad-thai.webp')).status).toBe(404);
+    expect((await app.request('/assets/missing.js')).status).toBe(404);
+  });
+
+  it('serves built assets, and the app page for any other navigation', async () => {
+    expect(await (await app.request('/assets/app.js')).text()).toBe('console.log(1)');
+    const page = await app.request('/restaurants/rose-garden');
+    expect(page.headers.get('Content-Type')).toMatch(/text\/html/);
+    expect(await page.text()).toContain('<title>app</title>');
+  });
+
+  it('leaves unknown API paths to the API, as JSON', async () => {
+    const res = await app.request('/api/nope');
+    expect(res.status).toBe(404);
+    expect(res.headers.get('Content-Type')).toMatch(/application\/json/);
+  });
+});
