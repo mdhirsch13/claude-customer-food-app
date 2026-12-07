@@ -4,6 +4,7 @@ import { EMPTY_FILTERS } from '@food/shared';
 import { useCategories, useOpenRestaurants, usePopularDishes, useSearch } from '../../api/catalog';
 import { useDebouncedValue, useDocumentTitle } from '../../lib/hooks';
 import { useRecentKeywords } from '../../lib/recentKeywords';
+import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { ClearIcon, CloseIcon, SearchIcon } from '../../ui/icons';
 import { Section } from '../../ui/Section';
@@ -95,7 +96,7 @@ export function SearchScreen() {
 }
 
 function LiveSuggestions({ query, onSeeAll }: { query: string; onSeeAll: () => void }) {
-  const { data, isPending, isError, isFetching } = useSearch({
+  const { data, isPending, isError, isFetching, refetch } = useSearch({
     q: query,
     category: null,
     filters: EMPTY_FILTERS,
@@ -115,7 +116,10 @@ function LiveSuggestions({ query, onSeeAll }: { query: string; onSeeAll: () => v
         <SuggestionSkeleton />
       ) : isError ? (
         <p className={styles.inlineNote}>
-          Couldn't load suggestions. Press Enter to search anyway.
+          Couldn't load suggestions. Press Enter to search anyway.{' '}
+          <Button variant="text" onClick={() => refetch()}>
+            Try again
+          </Button>
         </p>
       ) : empty ? (
         <p className={styles.inlineNote}>No matches for “{query}”. Press Enter to search anyway.</p>
@@ -180,7 +184,12 @@ function IdleContent({
         {restaurants.isPending ? (
           <SuggestionSkeleton rows={3} />
         ) : restaurants.isError ? (
-          <p className={styles.inlineNote}>Couldn't load suggestions right now.</p>
+          <p className={styles.inlineNote}>
+            Couldn't load suggestions right now.{' '}
+            <Button variant="text" onClick={() => restaurants.refetch()}>
+              Try again
+            </Button>
+          </p>
         ) : (
           <SuggestionList restaurants={suggested} dishes={[]} />
         )}
@@ -188,7 +197,12 @@ function IdleContent({
 
       <Section id="popular" title="Popular Fast Food">
         {popular.isError ? (
-          <p className={styles.inlineNote}>Couldn't load popular dishes right now.</p>
+          <p className={styles.inlineNote}>
+            Couldn't load popular dishes right now.{' '}
+            <Button variant="text" onClick={() => popular.refetch()}>
+              Try again
+            </Button>
+          </p>
         ) : (
           <PopularRail dishes={popular.data} />
         )}
