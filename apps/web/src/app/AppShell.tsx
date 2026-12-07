@@ -24,15 +24,15 @@ function focusHeading(main: HTMLElement): boolean {
  */
 export function AppShell() {
   const { pathname } = useLocation();
-  const isFirstRender = useRef(true);
+  // Compare paths rather than counting renders: StrictMode runs this effect
+  // twice on mount, and that second run is still the initial load.
+  const previousPath = useRef(pathname);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const main = mainRef.current;
-    if (isFirstRender.current || !main) {
-      isFirstRender.current = false;
-      return;
-    }
+    if (previousPath.current === pathname || !main) return;
+    previousPath.current = pathname;
     // A screen that already chose where focus goes wins.
     if (screenHasFocus(main) || focusHeading(main)) return;
 
