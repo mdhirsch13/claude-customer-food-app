@@ -24,7 +24,8 @@ export function ImageCarousel({
   const goTo = (i: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    const target = Math.min(images.length - 1, Math.max(0, i));
+    track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
   };
 
   return (
@@ -32,6 +33,15 @@ export function ImageCarousel({
       <div
         ref={trackRef}
         className={styles.track}
+        // A tab stop so keyboard users can reach the photos and page with the arrow keys (SPEC §4).
+        tabIndex={0}
+        aria-label={`${label}, use the arrow keys to browse`}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') goTo(index + 1);
+          else if (e.key === 'ArrowLeft') goTo(index - 1);
+          else return;
+          e.preventDefault();
+        }}
         onScroll={(e) => {
           const el = e.currentTarget;
           setIndex(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)));
