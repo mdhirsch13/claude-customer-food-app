@@ -2,8 +2,9 @@ import { Hono } from 'hono';
 import { ApiError, errorResponse } from './http/errors';
 
 /**
- * Builds the API with its dependencies passed in, so tests can create an app
- * and call it with `app.request()`.
+ * Builds the API without starting a server, so tests can call it with
+ * `app.request()`. The catalog's dependencies (the database) are passed in
+ * here once they exist.
  */
 export function createApp() {
   const api = new Hono()
