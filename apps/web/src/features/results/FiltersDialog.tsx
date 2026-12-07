@@ -127,7 +127,7 @@ function FiltersForm({ initial, onApply }: Pick<FiltersDialogProps, 'initial' | 
       <fieldset className={styles.group}>
         <legend className={styles.legend}>Rating</legend>
         <RadioGroup
-          className={styles.chips}
+          className={styles.stars}
           aria-label="Minimum rating"
           onValueChange={(value) => update({ minRating: Number(value) })}
         >
