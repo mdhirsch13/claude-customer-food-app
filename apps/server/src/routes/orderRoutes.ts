@@ -43,7 +43,8 @@ export function orderRoutes(scope: ForRequest) {
       });
       const request = parseOrThrow(PlaceOrderRequest, json);
       const { services, scenario } = scope(c, request.items[0]);
-      failOrderIfAsked(scenario);
+      // A retry of an order that exists still gets it back: "Nothing was charged" would be untrue.
+      if (!services.orders.wasPlaced(clientId, key)) failOrderIfAsked(scenario);
       const { order, created } = services.orders.place(clientId, key, request);
       const body: OrderResponse = { order };
       // 200, not 201, when the key was already used: this is the order placed before.

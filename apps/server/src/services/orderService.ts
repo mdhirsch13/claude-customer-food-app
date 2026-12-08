@@ -141,6 +141,11 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
       return { order: toOrder(orders.get(clientId, id)!), created: true };
     },
 
+    /** True when this key already placed an order, so a retry returns it. */
+    wasPlaced(clientId: string, idempotencyKey: string): boolean {
+      return orders.findByIdempotencyKey(clientId, idempotencyKey) !== undefined;
+    },
+
     get(clientId: string, id: string): Order {
       const row = orders.get(clientId, id);
       if (!row) throw notFound('Order');
