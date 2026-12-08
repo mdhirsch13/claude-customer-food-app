@@ -1,4 +1,4 @@
-import type { QuoteRequest } from '@food/shared';
+import type { QuoteLine, QuoteRequest } from '@food/shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useCartQuote } from '../../api/cart';
@@ -7,7 +7,8 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import { BagIcon, ChevronRightIcon } from '../../ui/icons';
 import { StatusPanel } from '../../ui/StatusPanel';
 import { ScreenHeader } from '../catalog/ScreenHeader';
-import { cartReducer, itemCount, type Cart } from './cart';
+import { cartReducer, itemCount, lineKey, type Cart } from './cart';
+import { CartProblems } from './CartProblems';
 import { CartTotals } from './CartTotals';
 import { CartLineItem } from './CartLineItem';
 import { useCart } from './useCart';
@@ -41,6 +42,15 @@ export function CartScreen() {
   const count = itemCount(cart);
   const request = useMemo(() => quoteRequest(cart), [cart]);
   const quote = useCartQuote(request);
+  // Matched by dish and choices, so a quote for an older version of the cart
+  // (still on screen while the next one loads) lands on the right lines.
+  const quotedLines = useMemo(
+    () =>
+      new Map<string, QuoteLine>(
+        (quote.data?.lines ?? []).map((l) => [lineKey(l.dishId, l.sizeId, l.optionIds), l]),
+      ),
+    [quote.data],
+  );
 
   function setQuantity(key: string, name: string, quantity: number) {
     const action = { type: 'setQuantity', key, quantity } as const;
@@ -80,6 +90,7 @@ export function CartScreen() {
         </StatusPanel>
       ) : (
         <div className={styles.content}>
+          <CartProblems quote={quote.data} />
           <section aria-labelledby="cart-order-heading">
             <div className={styles.orderHeader}>
               <h2
@@ -100,6 +111,7 @@ export function CartScreen() {
                 <CartLineItem
                   key={line.key}
                   line={line}
+                  quoted={quotedLines.get(line.key)}
                   onQuantityChange={(quantity) =>
                     setQuantity(line.key, line.snapshot.name, quantity)
                   }

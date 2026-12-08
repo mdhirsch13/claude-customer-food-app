@@ -68,9 +68,35 @@ describe('CartScreen', () => {
       restaurant: { id: 'pansi', name: 'Pansi' },
       lines: [line('pizza', 'Pizza', 1200)],
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't confirm prices");
+    expect(await screen.findByText("Couldn't confirm prices")).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('$15.99')).toBeInTheDocument();
+  });
+
+  it('flags lines that changed or cannot be ordered, and restaurant-wide problems', async () => {
+    vi.mocked(fetch).mockImplementation(
+      quoteFetch({
+        prices: { pizza: 1300, soda: 250 },
+        problems: { soda: 'SOLD_OUT' },
+        isOpen: false,
+      }),
+    );
+    renderCart({
+      ...EMPTY_CART,
+      restaurant: { id: 'pansi', name: 'Pansi' },
+      lines: [line('pizza', 'Pizza', 1200), line('soda', 'Soda', 250)],
+    });
+    const alert = await screen.findByText(/Pansi is closed/);
+    expect(alert.closest('[role="alert"]')).toHaveTextContent(
+      "1 item in your cart can't be ordered. Remove it to continue.",
+    );
+    const order = screen.getByRole('region', { name: /Your order/ });
+    const [pizza, soda] = within(order).getAllByRole('listitem');
+    expect(pizza).toHaveTextContent('Was $12.00 now $13.00 each');
+    expect(pizza).toHaveTextContent('Price changed since you added it');
+    expect(soda).toHaveTextContent('Sold out. Remove it to continue.');
+    // Only what can be ordered is totalled: 13.00 + 2.99 delivery
+    expect(screen.getByText('$15.99')).toBeInTheDocument();
   });
 
   it('removes a line, keeps focus in the cart, and shows the empty state after the last one', async () => {
@@ -82,7 +108,8 @@ describe('CartScreen', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Remove Pizza' }));
     expect(screen.getByRole('heading', { name: /1 item$/ })).toHaveFocus();
-    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(1);
+    const order = screen.getByRole('region', { name: /Your order/ });
+    expect(within(order).getAllByRole('listitem')).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Remove Soda' }));
     expect(screen.getByRole('heading', { name: 'Your cart is empty' })).toBeInTheDocument();
