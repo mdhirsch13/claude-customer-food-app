@@ -36,6 +36,7 @@ export const ChevronRightIcon = (p: IconProps) => (
     <path d="m9 18 6-6-6-6" />
   </Svg>
 );
+export const ChevronLeftIcon = BackIcon;
 export const CaretDownIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M7 10h10l-5 6z" fill="currentColor" stroke="none" />
@@ -99,6 +100,18 @@ export const ClockIcon = (p: IconProps) => (
 export const PlusIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+export const MinusIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+export const MoreIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+    <circle cx="19" cy="12" r="1.6" fill="currentColor" />
   </Svg>
 );
 export const AlertIcon = (p: IconProps) => (
