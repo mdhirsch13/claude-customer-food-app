@@ -56,6 +56,10 @@ export default defineConfig({
         // site doesn't publish the code. Stack traces still name the original
         // file and line. Lighthouse's audit passes and notes a warning.
         sourcemapExcludeSources: true,
+        // A map can change while its script doesn't (an edited comment), so it
+        // gets its own content hash rather than the script's name: /assets is
+        // cached for a year. The script names its map, so its hash follows.
+        sourcemapFileNames: 'assets/[name]-[hash].js.map',
       },
     },
   },
