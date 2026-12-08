@@ -177,4 +177,13 @@ describe('useInlineCompletion', () => {
     const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
     expect(asked.some((url) => url.includes('b'.repeat(81)))).toBe(false);
   });
+
+  it('leaves Shift+→ and Shift+End to select, without filling in', async () => {
+    const user = userEvent.setup();
+    const { input } = renderField();
+    await user.type(input, 'b');
+    await screen.findByText('urger');
+    await user.keyboard('{Shift>}{ArrowRight}{End}{/Shift}');
+    expect(input).toHaveValue('b');
+  });
 });

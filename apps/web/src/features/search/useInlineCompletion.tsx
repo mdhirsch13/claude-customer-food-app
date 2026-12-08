@@ -83,11 +83,8 @@ export function useInlineCompletion({
     // letters still show meanwhile, because Android keyboards compose every
     // word as it's typed; text a CJK IME is building rarely starts a name.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (
-      (event.key === 'Tab' && !event.shiftKey) ||
-      event.key === 'ArrowRight' ||
-      event.key === 'End'
-    ) {
+    // With Shift these keys move focus back or extend a selection: leave them be.
+    if (!event.shiftKey && ['Tab', 'ArrowRight', 'End'].includes(event.key)) {
       event.preventDefault();
       accept();
     } else if (event.key === 'Escape') {
