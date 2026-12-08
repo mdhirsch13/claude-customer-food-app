@@ -1,0 +1,38 @@
+.addressList {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.addressOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line);
+  text-align: left;
+}
+
+.addressOption[aria-checked='true'] {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+
+.addressDetail {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+
+[aria-checked='true'] > .radio {
+  border: 7px solid var(--brand-strong);
+}

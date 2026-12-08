@@ -22,14 +22,42 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function apiGet<T extends z.ZodType>(
+export function apiGet<T extends z.ZodType>(
   path: string,
   schema: T,
   signal?: AbortSignal,
 ): Promise<z.infer<T>> {
+  return request(path, { signal, headers: { Accept: 'application/json' } }, schema);
+}
+
+/** POSTs a JSON body, e.g. the cart for a quote. */
+export function apiPost<T extends z.ZodType>(
+  path: string,
+  body: unknown,
+  schema: T,
+  signal?: AbortSignal,
+): Promise<z.infer<T>> {
+  return request(
+    path,
+    {
+      method: 'POST',
+      signal,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    schema,
+  );
+}
+
+async function request<T extends z.ZodType>(
+  path: string,
+  init: RequestInit,
+  schema: T,
+): Promise<z.infer<T>> {
+  const signal = init.signal;
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, { signal, headers: { Accept: 'application/json' } });
+    response = await fetch(`/api${path}`, init);
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiRequestError(0, 'NETWORK', "We couldn't reach the server. Check your connection.");

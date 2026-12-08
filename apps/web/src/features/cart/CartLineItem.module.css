@@ -63,3 +63,35 @@
 .price {
   font-weight: 700;
 }
+
+/* A line the server says can't be ordered: picture dimmed, text greyed
+   (not faded, so it keeps 4.5:1 contrast), with the reason. */
+.blocked .image {
+  opacity: 0.5;
+}
+
+.blocked .name,
+.blocked .price {
+  color: var(--muted);
+}
+
+.problem {
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.oldPrice {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.newPrice {
+  color: var(--brand-strong);
+}
+
+.changed {
+  color: var(--brand-strong);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
