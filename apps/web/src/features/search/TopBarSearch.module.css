@@ -45,6 +45,14 @@
   appearance: none;
 }
 
+/* WebKit pads a search field's text inside its decoration; without these the
+   inline completion laid over it would sit a few pixels off. */
+.input,
+.input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .clear {
   position: absolute;
   right: 0;
