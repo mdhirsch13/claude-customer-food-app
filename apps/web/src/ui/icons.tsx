@@ -125,3 +125,8 @@ export const OfflineIcon = (p: IconProps) => (
     <path d="M2 8.5a15 15 0 0 1 4.3-2.7M9.8 4.7A15 15 0 0 1 22 8.5M5 12a10 10 0 0 1 3.3-2M12.6 9.1A10 10 0 0 1 19 12M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18" />
   </Svg>
 );
+export const TrashIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+  </Svg>
+);
