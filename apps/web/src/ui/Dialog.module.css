@@ -108,6 +108,56 @@
   }
 }
 
+/* Closing plays the opening in reverse, a little faster and easing in (SPEC §11).
+   Radix keeps the dialog mounted until the animation ends; it only notices
+   one whose name differs from the opening's, hence the -out keyframes. */
+.overlay[data-state='closed'] {
+  animation: fade-out 200ms var(--ease-in) both;
+}
+
+.center[data-state='closed'] {
+  animation: pop-out 200ms var(--ease-in) both;
+}
+
+.sheet[data-state='closed'] {
+  animation: slide-down 240ms var(--ease-in) both;
+}
+
+@media (min-width: 641px) {
+  .sheet[data-state='closed'] {
+    animation: pop-out 200ms var(--ease-in) both;
+  }
+}
+
+.drawer[data-state='closed'] {
+  animation: slide-left 240ms var(--ease-in) both;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+
+@keyframes slide-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slide-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 .description {
   color: var(--ink-2);
   line-height: 1.6;
