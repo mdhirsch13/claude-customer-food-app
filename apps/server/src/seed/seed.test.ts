@@ -55,12 +55,29 @@ describe('seed data', () => {
     }
   });
 
-  it('tops the carousel up to three dishes and never repeats one', () => {
+  it('never repeats a dish in a carousel', () => {
     for (const r of restaurants) {
       const slugs = carouselDishes(r);
       expect(new Set(slugs).size, r.id).toBe(slugs.length);
-      expect(slugs.length, r.id).toBe(Math.min(Math.max(r.categories.length, 3), r.dishes.length));
     }
+  });
+
+  it("picks each category's popular dish, then tops up to three from the menu", () => {
+    const menu = ['margherita-pizza', 'pepperoni-pizza', 'fresh-lemonade', 'fountain-soda'];
+    expect(
+      carouselDishes({
+        categories: ['pizza', 'drinks'],
+        dishes: menu,
+        popular: ['pepperoni-pizza'],
+      }),
+    ).toEqual(['pepperoni-pizza', 'fresh-lemonade', 'margherita-pizza']);
+  });
+
+  it("falls back to a category's first dish when none there is popular", () => {
+    const menu = ['caesar-salad', 'greek-salad', 'cheesecake', 'brownie-sundae', 'iced-coffee'];
+    expect(
+      carouselDishes({ categories: ['salad', 'dessert', 'drinks'], dishes: menu, popular: [] }),
+    ).toEqual(['caesar-salad', 'cheesecake', 'iced-coffee']);
   });
 
   it('is idempotent: seeding twice gives the same data', () => {
