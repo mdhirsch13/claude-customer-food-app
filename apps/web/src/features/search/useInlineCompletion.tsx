@@ -29,6 +29,8 @@ export function useInlineCompletion({
   const query = useDebouncedValue(text, 100);
   const { data: suggestions } = useTypeahead(query);
   const [focused, setFocused] = useState(false);
+  // An IME (pinyin, kana...) is building a character: leave its keys alone.
+  const [composing, setComposing] = useState(false);
   const [caretAtEnd, setCaretAtEnd] = useState(true);
   const [fits, setFits] = useState(true);
   // The text the completion was turned off for, by Escape or a deletion.
@@ -39,12 +41,19 @@ export function useInlineCompletion({
     setPreviousText(text);
     setCaretAtEnd(true);
     // Deleting means the person is editing what they typed: don't complete it back.
-    setDismissedFor(text.length < previousText.length ? text : null);
+    const deleted = text.length < previousText.length && previousText.startsWith(text);
+    setDismissedFor(deleted ? text : null);
   }
 
   useLayoutEffect(() => {
     const input = inputRef.current;
-    if (input) setFits(input.scrollWidth <= input.clientWidth);
+    if (!input) return;
+    const measure = () => setFits(input.scrollWidth <= input.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(input);
+    return () => observer.disconnect();
   }, [text, inputRef]);
 
   const lower = text.toLowerCase();
@@ -52,7 +61,13 @@ export function useInlineCompletion({
   // stretched to a longer one ("Pizza Palace").
   const isWholeName = suggestions?.some((s) => s.text.toLowerCase() === lower) ?? false;
   const completion =
-    focused && caretAtEnd && fits && !isWholeName && text.trim() !== '' && dismissedFor !== text
+    focused &&
+    !composing &&
+    caretAtEnd &&
+    fits &&
+    !isWholeName &&
+    text.trim() !== '' &&
+    dismissedFor !== text
       ? (suggestions?.find(
           (s) => s.text.length > text.length && s.text.toLowerCase().startsWith(lower),
         )?.text ?? null)
@@ -71,6 +86,7 @@ export function useInlineCompletion({
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (!completion || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (
       (event.key === 'Tab' && !event.shiftKey) ||
       event.key === 'ArrowRight' ||
@@ -107,7 +123,7 @@ export function useInlineCompletion({
         </span>
       ) : null}
       <span className="visually-hidden" role="status">
-        {completion ? `Suggestion: ${completion}. Press Enter to search it.` : ''}
+        {completion ? `Suggestion: ${completion}` : ''}
       </span>
     </>
   );
@@ -118,7 +134,10 @@ export function useInlineCompletion({
     textToSearch: completion ?? text,
     ghost,
     inputProps: {
+      'aria-autocomplete': 'inline' as const,
       onKeyDown,
+      onCompositionStart: () => setComposing(true),
+      onCompositionEnd: () => setComposing(false),
       onSelect: syncCaret,
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),

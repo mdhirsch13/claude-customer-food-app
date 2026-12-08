@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -66,7 +66,8 @@ describe('useInlineCompletion', () => {
     const { input } = renderField();
     await user.type(input, 'b');
     expect(await screen.findByText('urger')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Suggestion: Burger.');
+    expect(input).toHaveAttribute('aria-autocomplete', 'inline');
+    expect(screen.getByRole('status')).toHaveTextContent('Suggestion: Burger');
   });
 
   it('keeps completing from what it already has as more is typed', async () => {
@@ -143,5 +144,28 @@ describe('useInlineCompletion', () => {
     expect(await screen.findByText('urger')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Elsewhere' }));
     expect(ghostText()).toBeNull();
+  });
+
+  it('replacing the text with a shorter word still completes it', async () => {
+    const user = userEvent.setup();
+    const { input } = renderField();
+    await user.type(input, 'pizza');
+    await user.tripleClick(input);
+    await user.keyboard('b');
+    expect(input).toHaveValue('b');
+    expect(await screen.findByText('urger')).toBeInTheDocument();
+  });
+
+  it('stays out of the way while an IME is composing', async () => {
+    const user = userEvent.setup();
+    const { input } = renderField();
+    await user.type(input, 'b');
+    await screen.findByText('urger');
+    fireEvent.compositionStart(input);
+    expect(ghostText()).toBeNull();
+    fireEvent.keyDown(input, { key: 'Tab', keyCode: 229 });
+    expect(input).toHaveValue('b');
+    fireEvent.compositionEnd(input);
+    expect(await screen.findByText('urger')).toBeInTheDocument();
   });
 });
