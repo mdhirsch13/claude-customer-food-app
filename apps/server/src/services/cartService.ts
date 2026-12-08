@@ -67,7 +67,14 @@ const PROBLEM_CODES: Record<LineProblem, ErrorCode> = {
   OPTION_UNAVAILABLE: 'OPTION_UNAVAILABLE',
 };
 
-function problemMessage(line: QuoteLine): string {
+/** The first chosen option that still exists but can't be had, if any. */
+function unavailableOptionName(entry: DishCatalog | undefined, optionIds: number[]) {
+  return optionIds
+    .map((id) => entry?.optionsById.get(id))
+    .find((o) => o !== undefined && !bool(o.is_available))?.name;
+}
+
+function problemMessage(line: QuoteLine, entry: DishCatalog | undefined): string {
   switch (line.problem) {
     case 'NOT_FOUND':
       return 'An item in your cart is no longer on the menu. Remove it to continue.';
@@ -75,8 +82,12 @@ function problemMessage(line: QuoteLine): string {
       return `${line.name} is sold out. Remove it to continue.`;
     case 'SIZE_UNAVAILABLE':
       return `The size you picked for ${line.name} is no longer available. Remove it and add it again.`;
-    default:
-      return `Some choices for ${line.name} are no longer available. Remove it and add it again.`;
+    default: {
+      const option = unavailableOptionName(entry, line.optionIds);
+      return option
+        ? `${option} is no longer available for ${line.name}. Remove it and add it again.`
+        : `Some choices for ${line.name} are no longer available. Remove it and add it again.`;
+    }
   }
 }
 
@@ -163,7 +174,7 @@ export function createCartService(repo: CatalogRepository, photoUrl: PhotoUrl) {
         if (line.problem) {
           problems.push({
             code: PROBLEM_CODES[line.problem],
-            message: problemMessage(line),
+            message: problemMessage(line, dishes.get(line.dishId)),
             lineIndex,
           });
         }
