@@ -48,8 +48,9 @@ export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: st
   // The build writes .br and .gz copies of text files (the precompress plugin in apps/web/vite.config.ts).
   app.use('/*', serveStatic({ root: dirs.webDistDir, precompressed: true }));
   // Only page navigations get index.html; a missing image or asset is a real 404.
+  // Anything under /assets is a 404 too, or the page would get the asset's year-long cache.
   app.get('*', (c) =>
-    c.req.path.startsWith('/images/') || /\.\w+$/.test(c.req.path)
+    /^\/(?:images|assets)\//.test(c.req.path) || /\.\w+$/.test(c.req.path)
       ? c.notFound()
       : c.html(indexHtml),
   );

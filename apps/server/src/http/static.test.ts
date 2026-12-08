@@ -44,6 +44,12 @@ describe('static files', () => {
   it('returns 404 for a missing photo or asset instead of the app page', async () => {
     expect((await app.request('/images/dishes/pad-thai.webp')).status).toBe(404);
     expect((await app.request('/assets/missing.js')).status).toBe(404);
+    // Without an extension too, so the page never picks up the assets' year-long cache.
+    for (const path of ['/assets/', '/assets/missing']) {
+      const res = await app.request(path);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('Cache-Control')).toBeNull();
+    }
   });
 
   it('lets browsers keep hashed assets for a year, but always revalidate the app page', async () => {
