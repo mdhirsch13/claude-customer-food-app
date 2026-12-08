@@ -37,4 +37,4 @@ Notes for Claude Code (and anyone else) working in this repo. The product and ar
 - One feature branch per change, off `main`. Open one PR at a time, made of small commits (one step or fix each), each one non-breaking.
 - Every PR with a visible change includes screenshots or GIFs. They live on the orphan branch `pr-media` and are linked from the PR body.
 - Each PR gets an independent review. Every fix for a review comment gets a reply under that comment naming the fixing commit.
-- Commit with the GitHub noreply address, not a personal email.
+- Commit with your GitHub noreply address (GitHub → Settings → Emails → "Keep my email addresses private"), never a personal email, because the repo is public. Claude Code commits as `Claude <noreply@anthropic.com>`.
