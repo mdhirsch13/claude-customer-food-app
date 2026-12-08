@@ -93,6 +93,7 @@ describe('Demo Mode scenarios', () => {
     expect(res.status).toBe(500);
     expect(ApiErrorBody.parse(await res.json()).error.code).toBe('SIMULATED_FAILURE');
     expect((await get('/api/restaurants/pansi-restaurant', 'catalog_error')).status).toBe(500);
+    expect((await get('/api/typeahead?q=b', 'catalog_error')).status).toBe(500);
     expect((await quote([lemonade], 'catalog_error')).canPlaceOrder).toBe(true);
   });
 
@@ -154,7 +155,7 @@ describe('Demo Mode scenarios', () => {
     const withOption = await quote([pizza], 'option_unavailable');
     expect(withOption.lines[0]!.problem).toBe('OPTION_UNAVAILABLE');
     expect(withOption.problems[0]!.message).toBe(
-      'Classic is no longer available for Margherita. Remove it and add it again.',
+      'Crust: Classic is no longer available for Margherita. Remove it and add it again.',
     );
     const sizeOnly = await quote([{ ...pizza, optionIds: [] }], 'option_unavailable');
     expect(sizeOnly.lines[0]!.problem).toBe('SIZE_UNAVAILABLE');

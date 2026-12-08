@@ -9,27 +9,31 @@
   pointer-events: none;
 }
 
-.actions > button {
+/* The Back button and the ⋯ menu; the gap between them lets taps through to the hero. */
+.actions > :not(p) {
   pointer-events: auto;
 }
 
+/* Just under ⋯, where the menu was: the person is looking there, and it stays
+   clear of the Dish order panel and the cart bar, which would cover a toast at
+   the bottom (this layer is z-index 2). Taps pass through to the hero. */
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: #fff;
-  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
   animation: toast-in var(--duration-base) var(--ease-out);
 }
 
-/* Its own keyframes: rise-in lives in global.css, so a module can't name it,
-   and it would drop the translateX(-50%) that centres the toast. */
+/* Its own keyframes: rise-in lives in global.css, so a module can't name it. */
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(12px * var(--motion)));
+    transform: translateY(calc(-8px * var(--motion)));
   }
 }

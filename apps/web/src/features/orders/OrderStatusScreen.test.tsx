@@ -54,7 +54,7 @@ describe('OrderStatusScreen', () => {
     expect(steps.map((s) => s.hasAttribute('data-underway'))).toEqual([false, false, true, false]);
     expect(steps.map((s) => s.hasAttribute('data-leads-on'))).toEqual([false, true, false, false]);
 
-    expect(screen.getByText('16″, Classic')).toBeInTheDocument();
+    expect(screen.getByText('16″, Crust: Classic')).toBeInTheDocument();
     expect(screen.getAllByText('$45.98')).toHaveLength(2); // the line, and the subtotal
     expect(screen.getByText('$48.97')).toBeInTheDocument();
     expect(screen.getByText(/Delivery to Home/)).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe('OrderStatusScreen', () => {
           sizeId: 15,
           optionIds: [73],
           quantity: 2,
-          snapshot: { name: 'Margherita', sizeLabel: '16″', optionNames: ['Classic'] },
+          snapshot: { name: 'Margherita', sizeLabel: '16″', optionNames: ['Crust: Classic'] },
         },
       ],
     });

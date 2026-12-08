@@ -14,6 +14,8 @@ import {
   type RestaurantSummary,
   type SearchQuery,
   type SearchResponse,
+  type TypeaheadQuery,
+  type TypeaheadResponse,
 } from '@food/shared';
 import type {
   CatalogRepository,
@@ -232,6 +234,25 @@ export function createCatalogService(repo: CatalogRepository, photoUrl: PhotoUrl
         dishes: summarizeDishes(dishes),
         totalWithoutFilters,
       };
+    },
+
+    /**
+     * Completions for the search field (D17): names that start with what was
+     * typed; the client shows the first one inline. A name used twice (say a
+     * category and a dish) is offered once, as the higher-ranked kind.
+     */
+    typeahead({ q, limit }: TypeaheadQuery): TypeaheadResponse {
+      const seen = new Set<string>();
+      const suggestions = repo
+        .findNamesStartingWith(q, limit * 3)
+        .filter((row) => {
+          const key = row.text.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+        .slice(0, limit);
+      return { suggestions };
     },
   };
 }

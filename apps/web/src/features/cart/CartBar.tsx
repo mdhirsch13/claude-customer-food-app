@@ -1,5 +1,6 @@
 import { formatCents } from '@food/shared';
 import { Link, useMatches } from 'react-router';
+import { useOverlayLink } from '../../app/overlay';
 import { BagIcon, ChevronRightIcon } from '../../ui/icons';
 import { estimatedSubtotalCents, itemCount } from './cart';
 import { useCartFeedback } from './cartFeedback';
@@ -21,12 +22,13 @@ export function CartBar() {
   const sheetOpen = useCartFeedback() !== null;
   const showOnRoute = useRouteShowsCartBar();
   const count = itemCount(cart);
+  const overlayLink = useOverlayLink();
   if (!showOnRoute || count === 0 || sheetOpen) return null;
 
   const summary = `${count} ${count === 1 ? 'item' : 'items'} · ${formatCents(estimatedSubtotalCents(cart))}`;
   return (
     <div className={styles.dock}>
-      <Link to="/cart" className={styles.bar}>
+      <Link to="/cart" className={styles.bar} {...overlayLink}>
         <BagIcon size={20} />
         <span className={styles.summary}>{summary}</span>
         <span className={styles.action}>
