@@ -631,6 +631,8 @@ All durations and easing curves live in `tokens.css` (and a matching TS constant
 
 > **2026-12-08 (M5 part 2):** no `motion` library was added, so the "Motion `layoutId`, spring" and "TS constant for Motion" above no longer apply. The card-to-dish expand is a View Transition that eases out over 320ms, durations and easing live only in `tokens.css`, and reduced motion now gives 150ms fades. See "How the motion is built" in the decision log.
 
+> **2026-12-08 (perf, PR #22):** on phones, Home's header (menu, Deliver to, cart) is drawn at once, outside the cascade; only the greeting, search box and sections below it cascade in. When everything on the first frame started at opacity 0, Chrome could record no first contentful paint, and Lighthouse's mobile run failed with NO_FCP. Rule: never fade in everything on a screen's first frame; keep something contentful, such as the header, outside the cascade.
+
 ---
 
 ## 12. Seed data
