@@ -1,6 +1,6 @@
 import type { Order } from '@food/shared';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useOverlayNavigate } from '../../app/overlay';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import type { NewLine } from '../cart/cart';
 import { useCart } from '../cart/useCart';
@@ -34,7 +34,8 @@ export function orderLines(order: Order): NewLine[] {
 export function useOrderAgain(order: Order) {
   const { cart, dispatch } = useCart();
   const [, setFulfillment] = useFulfillment();
-  const navigate = useNavigate();
+  // On desktop the cart opens as a drawer over Orders (SPEC §10).
+  const navigate = useOverlayNavigate();
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
 

@@ -1,8 +1,8 @@
 import type { DishSummary } from '@food/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { dishQuery } from '../../api/catalog';
+import { useOverlayNavigate } from '../../app/overlay';
 import { cartAddAction, defaultSelection, missingRequiredGroups } from '../dish/dishSelection';
 import { showCartFeedback } from './cartFeedback';
 import { useAddToCart } from './useAddToCart';
@@ -15,7 +15,8 @@ import { useAddToCart } from './useAddToCart';
  */
 export function useQuickAdd() {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  // On desktop the details open as a modal over this screen (SPEC §10).
+  const navigate = useOverlayNavigate();
   const { add, confirmDialog } = useAddToCart();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
