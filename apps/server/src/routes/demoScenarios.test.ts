@@ -1,6 +1,7 @@
 import {
   ApiErrorBody,
   DishResponse,
+  OrderResponse,
   QuoteResponse,
   RestaurantResponse,
   RestaurantsResponse,
@@ -178,6 +179,19 @@ describe('Demo Mode scenarios', () => {
       message: "We couldn't place your order. Nothing was charged.",
     });
     expect(orderCount()).toBe(before);
+  });
+
+  it('server_error: a retry of an order that was placed still returns it', async () => {
+    const { totalCents } = await quote([lemonade], null);
+    const body = { ...cart([lemonade]), addressLabel: 'Home', expectedTotalCents: totalCents };
+    const headers = { 'X-Client-Id': randomUUID(), 'Idempotency-Key': randomUUID() };
+    const first = await post('/api/orders', body, headers);
+    expect(first.status).toBe(201);
+    const retry = await post('/api/orders', body, { ...headers, ...demo('server_error') });
+    expect(retry.status).toBe(200);
+    expect(OrderResponse.parse(await retry.json()).order.id).toBe(
+      OrderResponse.parse(await first.json()).order.id,
+    );
   });
 
   it('delays responses by an allowed latency, and ignores any other', async () => {
