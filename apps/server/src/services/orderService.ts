@@ -1,0 +1,155 @@
+/**
+ * Placing and reading orders (SPEC §1, §6). An order is priced again with the
+ * cart quote, so the server, not the device, decides what is charged.
+ */
+import type { Order, PlaceOrderRequest } from '@food/shared';
+import { randomUUID } from 'node:crypto';
+import type { CatalogRepository } from '../db/repositories/catalogRepository';
+import type { OrderRow, OrdersRepository } from '../db/repositories/ordersRepository';
+import { ApiError, notFound } from '../http/errors';
+import type { CartService } from './cartService';
+import { orderProgress } from './orderTimeline';
+import { groupBy, type PhotoUrl } from './rows';
+
+export interface OrderServiceDeps {
+  orders: OrdersRepository;
+  catalog: CatalogRepository;
+  cart: CartService;
+  photoUrl: PhotoUrl;
+  now: () => Date;
+}
+
+export function createOrderService({ orders, catalog, cart, photoUrl, now }: OrderServiceDeps) {
+  /** Builds API orders from rows, loading items for all of them at once. */
+  function toOrders(rows: OrderRow[]): Order[] {
+    const items = orders.listItems(rows.map((r) => r.id));
+    const optionsByItem = groupBy(
+      orders.listItemOptions(items.map((i) => i.id)),
+      (o) => o.order_item_id,
+    );
+    const itemsByOrder = groupBy(items, (i) => i.order_id);
+    const time = now();
+    return rows.map((row) => ({
+      id: row.id,
+      shortCode: `#${row.id.slice(0, 4).toUpperCase()}`,
+      restaurant: {
+        id: row.restaurant_id,
+        name: row.restaurant_name,
+        imageUrl: row.restaurant_image_url ? photoUrl(row.restaurant_image_url) : null,
+      },
+      fulfillment: row.fulfillment,
+      addressLabel: row.address_label,
+      items: (itemsByOrder.get(row.id) ?? []).map((item) => {
+        const options = optionsByItem.get(item.id) ?? [];
+        return {
+          dishId: item.dish_id,
+          sizeId: item.size_id,
+          optionIds: options.map((o) => o.option_id),
+          name: item.dish_name,
+          sizeLabel: item.size_label,
+          optionNames: options.map((o) => o.option_name),
+          unitPriceCents: item.unit_price_cents,
+          quantity: item.quantity,
+        };
+      }),
+      subtotalCents: row.subtotal_cents,
+      deliveryFeeCents: row.delivery_fee_cents,
+      totalCents: row.total_cents,
+      placedAt: row.placed_at,
+      ...orderProgress(
+        { placedAt: row.placed_at, fulfillment: row.fulfillment, cancelAtStep: row.cancel_at_step },
+        time,
+      ),
+    }));
+  }
+
+  function toOrder(row: OrderRow): Order {
+    return toOrders([row])[0]!;
+  }
+
+  return {
+    /**
+     * Places the order, or returns the one already placed with this key, so a
+     * retry after a lost response never creates a second order. Reads and
+     * writes are synchronous (better-sqlite3), so two requests can't interleave.
+     */
+    place(
+      clientId: string,
+      idempotencyKey: string,
+      request: PlaceOrderRequest,
+    ): { order: Order; created: boolean } {
+      const existing = orders.findByIdempotencyKey(clientId, idempotencyKey);
+      if (existing) return { order: toOrder(existing), created: false };
+
+      const dishIds = [...new Set(request.items.map((i) => i.dishId))];
+      if (catalog.getDishes(dishIds).some((d) => d.restaurant_id !== request.restaurantId)) {
+        throw new ApiError(
+          422,
+          'MIXED_RESTAURANTS',
+          'An order can only hold items from one restaurant.',
+        );
+      }
+      if (request.fulfillment === 'delivery' && request.addressLabel === null) {
+        throw new ApiError(422, 'VALIDATION', 'Choose a delivery address.');
+      }
+
+      const quote = cart.quote(request);
+      const [problem] = quote.problems;
+      if (problem) {
+        throw new ApiError(409, problem.code, problem.message, { problems: quote.problems });
+      }
+      if (quote.totalCents !== request.expectedTotalCents) {
+        throw new ApiError(
+          409,
+          'PRICE_CHANGED',
+          'Prices have changed since you opened your cart. Check the new total.',
+          { totalCents: quote.totalCents },
+        );
+      }
+
+      const optionsById = new Map(
+        catalog.getOptions(request.items.flatMap((i) => i.optionIds)).map((o) => [o.id, o]),
+      );
+      const id = randomUUID();
+      orders.insert({
+        id,
+        clientId,
+        idempotencyKey,
+        restaurantId: request.restaurantId,
+        fulfillment: request.fulfillment,
+        addressLabel: request.fulfillment === 'delivery' ? request.addressLabel : null,
+        subtotalCents: quote.subtotalCents,
+        deliveryFeeCents: quote.deliveryFeeCents,
+        totalCents: quote.totalCents,
+        placedAt: now().toISOString(),
+        cancelAtStep: null,
+        items: quote.lines.map((line) => ({
+          dishId: line.dishId,
+          sizeId: line.sizeId,
+          name: line.name,
+          sizeLabel: line.sizeLabel,
+          unitPriceCents: line.unitPriceCents,
+          quantity: line.quantity,
+          options: line.optionIds.map((optionId) => {
+            const option = optionsById.get(optionId)!;
+            return { id: option.id, name: option.name, priceCents: option.price_cents };
+          }),
+        })),
+      });
+      return { order: toOrder(orders.get(clientId, id)!), created: true };
+    },
+
+    get(clientId: string, id: string): Order {
+      const row = orders.get(clientId, id);
+      if (!row) throw notFound('Order');
+      return toOrder(row);
+    },
+
+    /** Newest first. */
+    list(clientId: string): Order[] {
+      return toOrders(orders.list(clientId));
+    },
+  };
+}
+
+export type OrderService = ReturnType<typeof createOrderService>;
