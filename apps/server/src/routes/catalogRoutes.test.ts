@@ -94,7 +94,7 @@ describe('GET /api/dishes/:id', () => {
     expect(dish.sizes).toEqual([]);
     expect(dish.defaultSizeId).toBeNull();
     expect(dish.optionGroups.map((g) => g.name)).toEqual(['Doneness', 'Extras']);
-    expect(dish.ingredients.find((i) => i.id === 'cheese')?.isAllergen).toBe(true);
+    expect(dish.ingredients.find((i) => i.id === 'milk')?.isAllergen).toBe(true);
     expect(dish.canQuickAdd).toBe(true);
   });
 
