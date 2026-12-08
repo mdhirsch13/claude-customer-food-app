@@ -8,6 +8,14 @@
   margin: 0 auto;
   padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
   animation: settle var(--duration-base) var(--ease-out) both;
+  /* Its own layer in a view transition, kept above the dish picture (global.css). */
+  view-transition-name: cart-bar;
+}
+
+/* Brought back by a page change (a dish's Back): already in place, so no
+   fade-in under the picture. See global.css. */
+.steady {
+  animation: none;
 }
 
 @keyframes settle {

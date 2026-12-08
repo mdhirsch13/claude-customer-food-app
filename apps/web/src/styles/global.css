@@ -133,6 +133,26 @@ img {
   animation-duration: var(--duration-base);
 }
 
+/* The cart pill stays on top while a dish picture moves under it: without its
+   own layer it would be flattened into the page, which the picture covers. */
+::view-transition-group(cart-bar) {
+  z-index: 1;
+}
+
+/* Coming back to a page that has it, the pill is simply there again, solid
+   from the first frame, rather than fading in while the picture shows through. */
+::view-transition-new(cart-bar):only-child {
+  animation: none;
+}
+
+/* The dish's order panel is taller than the pill, so fading out with the page
+   it showed as an orange band above the pill. Going Back it leaves at once,
+   and the pill is the only thing at the bottom from the first frame. */
+::view-transition-old(dish-order-panel):only-child {
+  animation: none;
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*) {
     animation: none;
