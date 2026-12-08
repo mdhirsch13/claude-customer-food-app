@@ -221,6 +221,8 @@ describe('Place order', () => {
 
     expect(await screen.findByText("We're not sure your order went through.")).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('food.cart')!)).toMatchObject({ lines: [{}] });
+    // One button, which checks: nothing on screen offers to place the order a second time.
+    expect(screen.queryByRole('button', { name: /^Place order/ })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Check again' }));
 
     expect(await screen.findByText('Status page')).toBeInTheDocument();

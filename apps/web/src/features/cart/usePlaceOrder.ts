@@ -14,6 +14,8 @@ export interface PlaceOrderFailure {
    * the same key: the order may exist, and the key finds it instead of placing another.
    */
   retry: string | null;
+  /** The order may exist: the main button checks for it rather than offering to place it. */
+  unsure?: boolean;
 }
 
 function describeFailure(error: unknown): PlaceOrderFailure {
@@ -26,6 +28,7 @@ function describeFailure(error: unknown): PlaceOrderFailure {
       return {
         message: "We're not sure your order went through.",
         retry: 'Check again',
+        unsure: true,
       };
     }
     if (error.code === 'PRICE_CHANGED') {
