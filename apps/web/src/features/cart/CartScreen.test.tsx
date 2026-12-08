@@ -99,6 +99,41 @@ describe('CartScreen', () => {
     expect(screen.getByText('$15.99')).toBeInTheDocument();
   });
 
+  it('switches to pickup, which drops the delivery fee, and shows what the restaurant offers', async () => {
+    vi.mocked(fetch).mockImplementation(
+      quoteFetch({ prices: { pizza: 1300 }, offersPickup: true }),
+    );
+    const user = userEvent.setup();
+    renderCart({
+      ...EMPTY_CART,
+      restaurant: { id: 'pansi', name: 'Pansi' },
+      lines: [line('pizza', 'Pizza', 1200)],
+    });
+    expect(await screen.findByText('$15.99')).toBeInTheDocument();
+    expect(screen.getByText('Pay on delivery')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Pick up' }));
+    // Subtotal and total both $13.00 once the pickup quote is in.
+    await vi.waitFor(() =>
+      expect(screen.getAllByText('$13.00', { selector: 'dd' })).toHaveLength(2),
+    );
+    expect(screen.queryByText('Delivery fee')).not.toBeInTheDocument();
+    expect(screen.getByText('Pick up from')).toBeInTheDocument();
+    expect(localStorage.getItem('food.fulfillment.v1')).toBe('"pickup"');
+  });
+
+  it("can't switch to pickup where the restaurant doesn't offer it", async () => {
+    vi.mocked(fetch).mockImplementation(
+      quoteFetch({ prices: { pizza: 1300 }, offersPickup: false }),
+    );
+    renderCart({
+      ...EMPTY_CART,
+      restaurant: { id: 'pansi', name: 'Pansi' },
+      lines: [line('pizza', 'Pizza', 1200)],
+    });
+    expect(await screen.findByRole('radio', { name: /Pick up\s*Not offered/ })).toBeDisabled();
+  });
+
   it('removes a line, keeps focus in the cart, and shows the empty state after the last one', async () => {
     const user = userEvent.setup();
     renderCart({

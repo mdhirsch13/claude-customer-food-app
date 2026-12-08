@@ -1,4 +1,4 @@
-import type { QuoteLine, QuoteRequest } from '@food/shared';
+import type { Fulfillment, QuoteLine, QuoteRequest } from '@food/shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useCartQuote } from '../../api/cart';
@@ -10,16 +10,18 @@ import { ScreenHeader } from '../catalog/ScreenHeader';
 import { cartReducer, itemCount, lineKey, type Cart } from './cart';
 import { CartProblems } from './CartProblems';
 import { CartTotals } from './CartTotals';
+import { CheckoutOptions } from './CheckoutOptions';
+import { useFulfillment } from './useFulfillment';
 import { CartLineItem } from './CartLineItem';
 import { useCart } from './useCart';
 import styles from './CartScreen.module.css';
 
 /** What the server needs to price the cart: dishes and choices, never prices. */
-function quoteRequest(cart: Cart): QuoteRequest | null {
+function quoteRequest(cart: Cart, fulfillment: Fulfillment): QuoteRequest | null {
   if (!cart.restaurant || cart.lines.length === 0) return null;
   return {
     restaurantId: cart.restaurant.id,
-    fulfillment: 'delivery',
+    fulfillment,
     items: cart.lines.map(({ dishId, sizeId, optionIds, quantity }) => ({
       dishId,
       sizeId,
@@ -40,7 +42,8 @@ export function CartScreen() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const count = itemCount(cart);
-  const request = useMemo(() => quoteRequest(cart), [cart]);
+  const [fulfillment, setFulfillment] = useFulfillment();
+  const request = useMemo(() => quoteRequest(cart, fulfillment), [cart, fulfillment]);
   const quote = useCartQuote(request);
   // Matched by dish and choices, so a quote for an older version of the cart
   // (still on screen while the next one loads) lands on the right lines.
@@ -120,8 +123,15 @@ export function CartScreen() {
               ))}
             </ul>
           </section>
+          <CheckoutOptions
+            fulfillment={fulfillment}
+            onFulfillmentChange={setFulfillment}
+            restaurant={quote.data?.restaurant}
+            restaurantName={cart.restaurant.name}
+          />
           <CartTotals
             quote={quote.data}
+            fulfillment={fulfillment}
             updating={quote.isFetching}
             failed={quote.isError}
             onRetry={() => void quote.refetch()}
