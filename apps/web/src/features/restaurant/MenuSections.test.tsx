@@ -108,4 +108,19 @@ describe('MenuSections', () => {
     await scrollTo({ burger: -700, pizza: 80, drinks: 500 });
     expect(current()).toBe('Pizza');
   });
+
+  it('lets the highlight follow when focus moves on to another section', async () => {
+    const user = userEvent.setup();
+    const chips = renderMenu();
+    await user.click(chips.getByRole('link', { name: 'Pizza' }));
+    await scrollTo({ burger: -700, pizza: 80, drinks: 700 });
+    // Tabbing within the chosen section keeps it.
+    act(() => screen.getAllByRole('link', { name: /Margherita/ })[0]!.focus());
+    await scrollTo({ burger: -1400, pizza: -620, drinks: 60 });
+    expect(current()).toBe('Pizza');
+    // Focus in the next section (as Tab scrolls the page to it) lets the scroll-spy take over.
+    act(() => screen.getAllByRole('link', { name: /Lemonade/ })[0]!.focus());
+    await scrollTo({ burger: -1400, pizza: -620, drinks: 60 });
+    expect(current()).toBe('Drinks');
+  });
 });
