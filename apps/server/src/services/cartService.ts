@@ -19,7 +19,7 @@ import type {
   OptionRow,
   SizeRow,
 } from '../db/repositories/catalogRepository';
-import { notFound } from '../http/errors';
+import { notFound } from './errors';
 import { bool, groupBy, type PhotoUrl } from './rows';
 
 interface DishCatalog {
