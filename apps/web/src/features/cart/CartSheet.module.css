@@ -17,7 +17,7 @@
   animation: slide-up var(--duration-slide) var(--ease-out) both;
 }
 
-/* Closing slides back down (SPEC §11: 240ms ease-in out); reduced motion makes it a fade. */
+/* Closing slides back down (SPEC §11: 200ms ease-in out, like the dialogs); reduced motion makes it a fade. */
 .leaving {
   pointer-events: none;
   animation: slide-down var(--duration-exit) var(--ease-in) both;
