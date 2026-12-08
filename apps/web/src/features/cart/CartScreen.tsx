@@ -1,20 +1,36 @@
-import { formatCents } from '@food/shared';
-import { useRef, useState } from 'react';
+import type { QuoteRequest } from '@food/shared';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useCartQuote } from '../../api/cart';
 import { useDocumentTitle } from '../../lib/hooks';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { BagIcon, ChevronRightIcon } from '../../ui/icons';
 import { StatusPanel } from '../../ui/StatusPanel';
 import { ScreenHeader } from '../catalog/ScreenHeader';
-import { cartReducer, estimatedSubtotalCents, itemCount } from './cart';
+import { cartReducer, itemCount, type Cart } from './cart';
+import { CartTotals } from './CartTotals';
 import { CartLineItem } from './CartLineItem';
 import { useCart } from './useCart';
 import styles from './CartScreen.module.css';
 
+/** What the server needs to price the cart: dishes and choices, never prices. */
+function quoteRequest(cart: Cart): QuoteRequest | null {
+  if (!cart.restaurant || cart.lines.length === 0) return null;
+  return {
+    restaurantId: cart.restaurant.id,
+    fulfillment: 'delivery',
+    items: cart.lines.map(({ dishId, sizeId, optionIds, quantity }) => ({
+      dishId,
+      sizeId,
+      optionIds,
+      quantity,
+    })),
+  };
+}
+
 /**
- * The cart's lines, from the snapshot saved when each dish was added, so the
- * screen renders instantly. The subtotal is an estimate: the server prices
- * the order (SPEC §1).
+ * The cart and checkout. Lines render at once from the snapshot saved when
+ * each dish was added; the totals come from the server's quote (SPEC §1, §8).
  */
 export function CartScreen() {
   useDocumentTitle('Cart');
@@ -23,13 +39,18 @@ export function CartScreen() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const count = itemCount(cart);
+  const request = useMemo(() => quoteRequest(cart), [cart]);
+  const quote = useCartQuote(request);
 
   function setQuantity(key: string, name: string, quantity: number) {
     const action = { type: 'setQuantity', key, quantity } as const;
     const next = cartReducer(cart, action);
     dispatch(action);
     // One message with context, rather than a bare number from each stepper.
-    setAnnouncement(`${name}, ${quantity}. Subtotal ${formatCents(estimatedSubtotalCents(next))}`);
+    const items = itemCount(next);
+    setAnnouncement(
+      `${name}, ${quantity}. ${items} ${items === 1 ? 'item' : 'items'} in your cart`,
+    );
   }
 
   function remove(key: string, name: string) {
@@ -87,13 +108,12 @@ export function CartScreen() {
               ))}
             </ul>
           </section>
-          <div className={styles.subtotal}>
-            <p className={styles.subtotalRow}>
-              <span>Subtotal (estimated)</span>
-              <span>{formatCents(estimatedSubtotalCents(cart))}</span>
-            </p>
-            <p className={styles.note}>Prices and delivery fee are confirmed at checkout.</p>
-          </div>
+          <CartTotals
+            quote={quote.data}
+            updating={quote.isFetching}
+            failed={quote.isError}
+            onRetry={() => void quote.refetch()}
+          />
         </div>
       )}
       <p className="visually-hidden" role="status">
