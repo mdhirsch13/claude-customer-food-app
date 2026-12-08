@@ -308,6 +308,15 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       ingredients: ['sausage', 'tomato', 'pickles', 'peppers', 'onion', 'salt', 'bun!'],
     },
     {
+      slug: 'seattle-dog',
+      name: 'Seattle Dog',
+      tagline: 'Cream cheese, grilled onions',
+      description:
+        'Split and griddled all-beef frank with cream cheese, sweet grilled onions and sliced jalapeños on a toasted bun.',
+      priceCents: 749,
+      ingredients: ['sausage', 'cheese!', 'onion', 'peppers', 'bun!'],
+    },
+    {
       slug: 'bratwurst',
       name: 'Beer Bratwurst',
       tagline: 'Sauerkraut, grain mustard',
@@ -748,6 +757,7 @@ export const restaurants: SeedRestaurant[] = [
     isOpen: true,
     categories: ['hot-dog', 'drinks'],
     dishes: [
+      'seattle-dog',
       'classic-hot-dog',
       'chili-cheese-dog',
       'chicago-dog',
@@ -755,7 +765,7 @@ export const restaurants: SeedRestaurant[] = [
       'fresh-lemonade',
       'fountain-soda',
     ],
-    popular: ['chili-cheese-dog', 'chicago-dog'],
+    popular: ['seattle-dog', 'chili-cheese-dog', 'chicago-dog'],
   },
   {
     id: 'slice-republic',
