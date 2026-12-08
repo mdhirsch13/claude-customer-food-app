@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PANSI } from './helpers';
+import { PANSI, quickAdd } from './helpers';
 
 /*
  * The server's Content Security Policy (apps/server/src/http/hardening.ts)
@@ -42,8 +42,7 @@ test('the main screens load without any Content Security Policy violation', asyn
   await page.keyboard.press('Escape');
 
   // The cart and an order (POSTs to the API).
-  await page.goto(PANSI);
-  await page.getByRole('button', { name: 'Add Margherita to cart' }).click();
+  await quickAdd(page, PANSI, 'Margherita');
   await page.goto('/cart');
   await page.getByRole('button', { name: /Place order/ }).click();
   await expect(page).toHaveURL(/\/orders\/[^/]+$/);
