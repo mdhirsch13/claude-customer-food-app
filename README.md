@@ -7,7 +7,7 @@ A mobile-first food ordering web app: browse restaurants and dishes, search and 
 - **Database:** SQLite via better-sqlite3, created and seeded automatically
 - **Shared contract:** zod schemas and TypeScript types used by both sides (`packages/shared`)
 
-The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`Designs/`](Designs).
+The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`designs/`](designs).
 
 ## What you can do
 

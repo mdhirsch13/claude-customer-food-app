@@ -151,7 +151,7 @@ What was considered and not built (inline critical CSS, `zod/mini`, prerendering
 
 ## 2. Design review
 
-**Source:** the 6 PNG frames and the overall flow in `Designs/`. The Figma link could not be read by automated tools (Figma blocks crawlers), so this review is from the PNGs. Anything only visible in Figma (exact type scale, spacing tokens, component variants) is approximated below and should be checked against Figma once.
+**Source:** the 6 PNG frames and the overall flow in `designs/`. The Figma link could not be read by automated tools (Figma blocks crawlers), so this review is from the PNGs. Anything only visible in Figma (exact type scale, spacing tokens, component variants) is approximated below and should be checked against Figma once.
 
 ### Frames and flow
 
@@ -230,7 +230,7 @@ Where I'd push back on the usual shape of a "TS monorepo":
 │   └── shared/           zod schemas + inferred TS types for every API request/response, money helpers
 ├── docs/
 │   └── SPEC.md           this file, with the decision log
-└── Designs/
+└── designs/
 ```
 
 Dependency rule: `web → shared`, `server → shared`, never `web ↔ server`. Inside the server: `routes → services → db`. Routes do HTTP only (parse, call a service, shape the response), services hold rules and never see HTTP, repositories hold SQL and nothing else.
