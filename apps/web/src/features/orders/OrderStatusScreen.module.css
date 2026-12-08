@@ -1,0 +1,148 @@
+.title {
+  font-size: var(--text-md);
+}
+
+/* On wide screens, a centered 640px column, as the cart (SPEC §10). */
+.screen {
+  max-width: calc(640px + 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0 var(--gutter) var(--space-6);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.headline {
+  font-size: var(--text-xl);
+}
+
+.detail {
+  color: var(--ink-2);
+}
+
+.reconnecting {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.cardTitle {
+  font-size: var(--text-md);
+}
+
+/* Inline link, padded to a 44px target. */
+.restaurant {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.fulfillment {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-block: 1px solid var(--line);
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.quantity {
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itemName {
+  font-weight: 700;
+}
+
+.choices {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.row dt {
+  color: var(--muted);
+}
+
+.row dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.total {
+  font-size: var(--text-lg);
+}
+
+.total dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.home {
+  align-self: stretch;
+  text-align: center;
+}
