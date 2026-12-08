@@ -1,5 +1,7 @@
 /** Route map (SPEC §4). Screens are URL-driven so Back, deep links and filters all work. */
 import { createBrowserRouter } from 'react-router';
+import { queryClient } from '../api/queryClient';
+import { dishLoader } from '../features/dish/openDish';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { AppShell } from './AppShell';
 import { RouteError } from './RouteError';
@@ -59,7 +61,12 @@ export const routes = [
           { path: '/results', handle: browse, lazy: screens.results },
           { path: '/categories', handle: browse, lazy: screens.categories },
           { path: '/restaurants/:restaurantId', handle: browse, lazy: screens.restaurant },
-          { path: '/dishes/:dishId', lazy: screens.dish },
+          {
+            path: '/dishes/:dishId',
+            // Waits briefly for the dish, so the page opens with its content (SPEC §11).
+            loader: dishLoader(queryClient),
+            lazy: screens.dish,
+          },
           { path: '/cart', lazy: screens.cart },
           { path: '/orders', lazy: screens.orders },
           { path: '/orders/:orderId', lazy: screens.orderStatus },

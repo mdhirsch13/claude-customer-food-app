@@ -4,6 +4,7 @@ import { FoodImage } from '../../ui/FoodImage';
 import { StarIcon } from '../../ui/icons';
 import { LoadingRegion, Skeleton } from '../../ui/Skeleton';
 import { dishPriceLabel } from '../catalog/DishCard';
+import { DishLink } from '../dish/DishLink';
 import styles from './SearchSuggestions.module.css';
 
 /** Compact rows for restaurants and dishes, as in the mock's "Suggested Restaurants". */
@@ -39,7 +40,7 @@ export function SuggestionList({
       ))}
       {dishes.map((d) => (
         <li key={d.id}>
-          <Link to={`/dishes/${d.id}`} className={styles.row}>
+          <DishLink dishId={d.id} className={styles.row}>
             <FoodImage src={d.image.url} alt="" hint={d.name} className={styles.thumb} />
             <span className={styles.text}>
               <span className={styles.name}>{d.name}</span>
@@ -47,7 +48,7 @@ export function SuggestionList({
                 {d.restaurant.name} · {d.isSoldOut ? 'Sold out' : dishPriceLabel(d)}
               </span>
             </span>
-          </Link>
+          </DishLink>
         </li>
       ))}
     </ul>
@@ -79,11 +80,11 @@ export function PopularRail({ dishes }: { dishes: DishSummary[] | undefined }) {
       {dishes
         ? dishes.map((d) => (
             <li key={d.id}>
-              <Link to={`/dishes/${d.id}`} className={styles.railCard}>
+              <DishLink dishId={d.id} className={styles.railCard}>
                 <FoodImage src={d.image.url} alt="" hint={d.name} className={styles.railImage} />
                 <span className={styles.railName}>{d.name}</span>
                 <span className={styles.railRestaurant}>{d.restaurant.name}</span>
-              </Link>
+              </DishLink>
             </li>
           ))
         : [0, 1, 2].map((i) => (
