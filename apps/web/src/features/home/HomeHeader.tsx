@@ -14,7 +14,7 @@ export function HomeHeader() {
   const addressButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} phone-only`}>
       <IconButton label="Open menu" onClick={() => setMenuOpen(true)}>
         <MenuIcon />
       </IconButton>

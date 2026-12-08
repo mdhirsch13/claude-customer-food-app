@@ -27,8 +27,9 @@ export function HomeScreen() {
       <h1 className={styles.greeting}>
         Hey Viome, <strong>{greetingFor(new Date())}!</strong>
       </h1>
-      {/* Looks like a field, behaves like a link: the real input lives on /search. */}
-      <Link to="/search" className={styles.search}>
+      {/* Looks like a field, behaves like a link: the real input lives on /search.
+          On desktop the top bar's search field replaces it. */}
+      <Link to="/search" className={`${styles.search} phone-only`}>
         <SearchIcon className={styles.searchIcon} />
         <span>Search dishes, restaurants</span>
       </Link>

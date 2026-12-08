@@ -1,0 +1,68 @@
+import { useRef, useState } from 'react';
+import { Link, NavLink } from 'react-router';
+import { useSelectedAddress } from '../lib/addresses';
+import { AddressSheet } from '../features/address/AddressSheet';
+import { CartButton } from '../features/cart/CartButton';
+import { SideMenu } from '../features/home/SideMenu';
+import { IconButton } from '../ui/IconButton';
+import { CaretDownIcon, MenuIcon } from '../ui/icons';
+import styles from './TopBar.module.css';
+
+/**
+ * The persistent desktop top bar (SPEC §10, D11): menu, logo, address, inline
+ * Orders and Cart. It shows from 1024px; narrower screens hide it with
+ * CSS and keep each screen's own header.
+ */
+export function TopBar() {
+  const { address } = useSelectedAddress();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [addressOpen, setAddressOpen] = useState(false);
+  const addressButtonRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <header className={styles.bar}>
+      <div className={styles.inner}>
+        <IconButton label="Open menu" onClick={() => setMenuOpen(true)}>
+          <MenuIcon />
+        </IconButton>
+        <Link to="/" className={styles.logo}>
+          <img src="/favicon.svg" alt="" width={32} height={32} />
+          <span>Food App</span>
+          <span className="visually-hidden">, home</span>
+        </Link>
+        <button
+          ref={addressButtonRef}
+          type="button"
+          className={styles.address}
+          onClick={() => setAddressOpen(true)}
+        >
+          <span className={styles.deliverTo}>Deliver to</span>
+          <span className={styles.addressLabel}>
+            {address.label} <CaretDownIcon size={16} />
+          </span>
+          <span className="visually-hidden">, change delivery address</span>
+        </button>
+        <div className={styles.spacer} />
+        <NavLink to="/orders" className={styles.orders}>
+          Orders
+        </NavLink>
+        <CartButton />
+      </div>
+
+      <SideMenu
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        addressLabel={address.label}
+        onChangeAddress={() => {
+          setMenuOpen(false);
+          setAddressOpen(true);
+        }}
+      />
+      <AddressSheet
+        open={addressOpen}
+        onOpenChange={setAddressOpen}
+        returnFocusRef={addressButtonRef}
+      />
+    </header>
+  );
+}

@@ -6,6 +6,7 @@ import { CartSheet } from '../features/cart/CartSheet';
 import { DemoModeSheet } from '../features/demo/DemoModeSheet';
 import { DemoPill } from '../features/demo/DemoPill';
 import { OfflineBanner } from './OfflineBanner';
+import { TopBar } from './TopBar';
 import styles from './AppShell.module.css';
 
 /** True when focus already sits inside the screen, e.g. Search autofocusing its input. */
@@ -23,6 +24,30 @@ function focusHeading(main: HTMLElement): boolean {
 }
 
 /**
+ * Publishes the height of the sticky top (desktop top bar plus any banner) as
+ * --sticky-top, so things that stick inside a screen sit just below it. On a
+ * phone the wrapper has no box of its own, so the height is 0.
+ */
+function useStickyTop() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      const sticky = getComputedStyle(element).position === 'sticky';
+      root.style.setProperty('--sticky-top', `${sticky ? element.offsetHeight : 0}px`);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--sticky-top');
+    };
+  }, []);
+  return ref;
+}
+
+/**
  * Wraps every screen. On client-side navigation it moves focus to the new
  * screen's <h1>, so screen-reader and keyboard users land at the top of the
  * new content instead of on a link that no longer exists (SPEC §9). Screens
@@ -34,6 +59,7 @@ export function AppShell() {
   // twice on mount, and that second run is still the initial load.
   const previousPath = useRef(pathname);
   const mainRef = useRef<HTMLElement>(null);
+  const topRef = useStickyTop();
 
   useEffect(() => {
     const main = mainRef.current;
@@ -58,8 +84,12 @@ export function AppShell() {
       <a className={styles.skipLink} href="#main">
         Skip to content
       </a>
-      <OfflineBanner />
-      <CartResetNotice />
+      {/* On desktop these stick together at the top, so the banners never cover the bar. */}
+      <div ref={topRef} className={styles.top}>
+        <OfflineBanner />
+        <CartResetNotice />
+        <TopBar />
+      </div>
       <DemoPill />
       <main id="main" ref={mainRef} className={styles.main}>
         <Outlet />
