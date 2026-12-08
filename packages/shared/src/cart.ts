@@ -63,7 +63,7 @@ export const QuoteResponse = z.object({
   lines: z.array(QuoteLine),
   /** Lines without a problem only. */
   subtotalCents: z.number().int().nonnegative(),
-  /** 0 for pickup. */
+  /** 0 for pickup, and when no line can be ordered. */
   deliveryFeeCents: z.number().int().nonnegative(),
   totalCents: z.number().int().nonnegative(),
   restaurant: z.object({
