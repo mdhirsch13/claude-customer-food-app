@@ -146,4 +146,24 @@ describe('MenuSections', () => {
     expect(window.scrollTo).not.toHaveBeenCalled();
     expect(current()).toBe('Burger');
   });
+
+  it('lines a linked section up again when the layout above it changes', () => {
+    let resized = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    renderMenu('/#menu-drinks');
+    // Late fonts or photos make the page above 22px shorter.
+    sectionTops = { burger: 120, pizza: 878, drinks: 1478 };
+    resized();
+    expect(window.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 1466 }));
+    vi.unstubAllGlobals();
+  });
 });

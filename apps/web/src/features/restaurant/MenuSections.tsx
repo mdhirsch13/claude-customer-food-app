@@ -117,6 +117,16 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     pinnedRef.current = linkedId;
     setCurrentId(linkedId);
     scrollBelowChips(section, nav, 'auto');
+    // Fonts, photos and styles can still change the layout above the section after
+    // this first jump: line it up again until the person scrolls or moves on.
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (pinnedRef.current === linkedId) scrollBelowChips(section, nav, 'auto');
+      else observer.disconnect();
+    });
+    observer.observe(nav);
+    observer.observe(document.body);
+    return () => observer.disconnect();
   }, [linkedId]);
 
   // Keep the highlighted chip in view inside the sideways-scrolling row.
