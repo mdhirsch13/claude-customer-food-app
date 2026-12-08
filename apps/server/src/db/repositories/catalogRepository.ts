@@ -236,6 +236,14 @@ export function createCatalogRepository(db: Db) {
       return db.prepare(`${DISH_SELECT} WHERE d.id = ?`).get(id) as DishRow | undefined;
     },
 
+    /** Dishes by id, in no particular order; unknown ids are left out. */
+    getDishes(ids: string[]): DishRow[] {
+      if (ids.length === 0) return [];
+      return db
+        .prepare(`${DISH_SELECT} WHERE d.id IN (${placeholders(ids.length)})`)
+        .all(...ids) as DishRow[];
+    },
+
     listSizes(dishIds: string[]): SizeRow[] {
       if (dishIds.length === 0) return [];
       return db

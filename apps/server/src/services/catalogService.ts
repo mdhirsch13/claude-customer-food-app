@@ -23,25 +23,7 @@ import type {
   RestaurantRow,
   SizeRow,
 } from '../db/repositories/catalogRepository';
-
-const bool = (value: number) => value === 1;
-
-/**
- * Maps a stored image path to the URL clients should load, or null when the
- * photo isn't installed yet (D10), so clients draw a placeholder without a 404.
- */
-export type PhotoUrl = (path: string) => string | null;
-const allPhotos: PhotoUrl = (path) => path;
-
-function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
-  const map = new Map<K, T[]>();
-  for (const item of items) {
-    const list = map.get(key(item));
-    if (list) list.push(item);
-    else map.set(key(item), [item]);
-  }
-  return map;
-}
+import { allPhotos, bool, groupBy, type PhotoUrl } from './rows';
 
 export function toRestaurantSummary(row: RestaurantRow, photoUrl: PhotoUrl): RestaurantSummary {
   return {

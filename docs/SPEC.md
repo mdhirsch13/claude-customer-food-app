@@ -48,6 +48,7 @@ New questions go here first, then move to the decision log once answered.
 | D8 | **Dishes can have add-on options.** | 2026-12-07 | Option groups per dish, e.g. "Extras" (multi-select, "Bacon +$2.00") or "Spice level" (single-select, one default). Shown on the dish screen under Size. Quick add (D4) includes default options; a dish whose required group has no default opens details instead. Cart lines are identified by dish + size + options. Tables in [§5](#5-data-model). Built in M3. |
 | D9 | **Royalty-free food photos, bundled in the repo.** | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
 | D11 | **Build the desktop top bar (§10) in M5.** | 2026-12-07 | At 1024px and wider, §10's persistent top bar (logo, address, inline search with a suggestions popover, Orders, Cart) is built in M5, once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. |
+| D12 | **Make the "Start a new order?" buttons the same size, with Keep as the primary (M5).** | 2026-12-08 | In the D1 dialog, **Keep current cart** becomes the filled primary button, since it is the safe default and already has focus. **Start new order** becomes the outlined secondary. Both get the same height and type style. Today the primary variant is 62px and uppercase while the secondary is 44px in sentence case, so the button that clears the cart is the loudest one. Asked by Maxwell after M3 part 2; built in M5 with the rest of the polish. |
 
 ### Decided defaults (go ahead unless overruled)
 
@@ -86,6 +87,7 @@ New questions go here first, then move to the decision log once answered.
 | The Filter mock shows "Restaurant View" behind the sheet, but the arrow comes from the Results filter icon. | Filters are available on the Results screen only. On the Restaurant screen, the menu chips are the filter. | The mock's backdrop looks like a copy-paste leftover. |
 | Results section names and the filtered empty state (added 2026-12-07, M2 part 4). The rows above say "Open Restaurants" and always show category chips when empty. | The restaurant section is titled **Restaurants**, because search and category results list closed restaurants too (see "Closed restaurants"). When filters are on and clearing them would bring results back, the empty state shows **Clear filters** and drops the category chips; otherwise it shows the category chips as with no filters. | The heading stays literally true, and each empty state offers the one next step that works. |
 | Where the cart state lives (added 2026-12-08, M3 part 1). §3 and §7 say `CartContext` with `useReducer`. | The same pure reducer runs over the shared localStorage store (`useLocalStorage`, built on `useSyncExternalStore`) through a `useCart()` hook, with no context provider. The stored cart is checked with a zod schema and has a `version`; anything else is discarded. | One copy of the cart for every screen and browser tab, with no provider to mount, and the reducer stays easy to unit-test. |
+| What a cart quote line says (added 2026-12-08, M3 part 3). §6's quote line has no options and no option problem. | Each quote line also echoes `optionIds` and the current `optionNames`, and `problem` can be `OPTION_UNAVAILABLE` (an option was removed, is unavailable, or the choices break the group's rules). The restaurant block adds `opensAt`, and each problem adds `lineIndex` (null for the restaurant). Lines with a problem count 0 toward the subtotal, and no delivery fee is charged when no line can be ordered. Cart limits (20 of a line, 50 lines) live in `@food/shared`, so the device cart and the API agree. | The cart shows options on every line, so the quote must name them for the client to refresh names and flag a stale option, not just a stale dish. `opensAt` lets the closed banner say when it reopens (§8.1). |
 | "See All" on categories and restaurants. | Categories → **All categories** grid screen. Open Restaurants → Results with no category and no query (all open restaurants, filterable). | Reuses existing screens. |
 | Hamburger menu on Home. | Side drawer: Orders, Delivery address, Demo Mode (D6), About this demo. | The icon needs to do something. These are the only extra destinations. |
 | "Deliver to: Viome Lab office ▾". | Opens a sheet with 3 seeded addresses (Viome Lab office, Home, Gym), selection persisted client-side and used at checkout. No address entry form. | Makes the control real without building address management. |
@@ -412,19 +414,26 @@ Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3
 
 `POST /api/cart/quote`. Stateless: the server prices the client's cart without storing it.
 
+> **2026-12-08:** updated to match the contract as built in `packages/shared/src/cart.ts` (M3 part 3): lines echo `optionIds` and the current `optionNames`, `problem` can be `OPTION_UNAVAILABLE`, the restaurant block adds `opensAt`, and each problem carries `lineIndex`. Lines with a problem count 0, and there is no delivery fee when no line can be ordered. The zod schemas are the source of truth.
+
 ```ts
 // request
 { restaurantId: string; fulfillment: 'delivery' | 'pickup';
   items: { dishId: string; sizeId: number | null; optionIds: number[]; quantity: number }[] }   // 1..50 lines, qty 1..20
 
 // response 200
-{ lines: { dishId; sizeId; name; sizeLabel: string | null; imageUrl;
-           unitPriceCents; quantity; lineTotalCents;
-           problem: null | 'SOLD_OUT' | 'SIZE_UNAVAILABLE' | 'NOT_FOUND' }[];
-  subtotalCents; deliveryFeeCents; totalCents;
-  restaurant: { id; name; isOpen; offersDelivery; offersPickup };
-  canPlaceOrder: boolean;
-  problems: { code: ApiError['error']['code']; message: string }[] }
+{ lines: { dishId; sizeId; optionIds: number[];
+           name; sizeLabel: string | null; optionNames: string[]; imageUrl;
+           unitPriceCents; quantity;
+           lineTotalCents;                    // 0 when the line has a problem
+           problem: null | 'SOLD_OUT' | 'SIZE_UNAVAILABLE' | 'OPTION_UNAVAILABLE' | 'NOT_FOUND' }[];
+  subtotalCents;                              // lines without a problem only
+  deliveryFeeCents;                           // 0 for pickup, or when no line can be ordered
+  totalCents;
+  restaurant: { id; name; isOpen; opensAt: string | null; offersDelivery; offersPickup };
+  canPlaceOrder: boolean;                     // true when problems is empty
+  problems: { code: ApiError['error']['code']; message: string;
+              lineIndex: number | null }[] }  // null: about the restaurant, not a line
 ```
 
 ### Orders
@@ -550,7 +559,7 @@ Decided in D6. The reviewers have no kitchen, payment provider or flaky network 
 | Price changes between quote and submit | Client sends `expectedTotalCents`; mismatch → 409 `PRICE_CHANGED`; client re-quotes and asks to confirm |
 | Double tap on Place order | Button disabled while submitting; same idempotency key returns the existing order |
 | Response lost after the order was created | Retry with the same idempotency key returns the original order (200) |
-| Cart contains a dish, size or option that no longer exists | Quote marks the line `NOT_FOUND`; customer removes it |
+| Cart contains a dish, size or option that no longer exists | Quote marks the line `NOT_FOUND` (dish), `SIZE_UNAVAILABLE` or `OPTION_UNAVAILABLE`; customer removes it (2026-12-08: size and option problems added in M3 part 3) |
 | Cart saved in localStorage from an older app version | Cart storage has a `version`; unknown versions are discarded with a one-time toast "Your cart was reset" |
 | Quantity edited to 0 or above 20 | Stepper bounds; server rejects with 422 `VALIDATION` |
 | Opening an order that belongs to another browser | 404 (indistinguishable from not found) |
