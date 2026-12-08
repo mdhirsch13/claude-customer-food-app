@@ -7,13 +7,14 @@ import { pizza } from '../../test/fixtures';
 import { DishGrid } from '../catalog/DishCard';
 import type { Cart } from './cart';
 
-function renderGrid(dish = pizza) {
+function renderGrid(...dishes: (typeof pizza)[]) {
+  if (dishes.length === 0) dishes = [pizza];
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
         <Routes>
-          <Route path="/" element={<DishGrid dishes={[dish]} />} />
+          <Route path="/" element={<DishGrid dishes={dishes} />} />
           <Route path="/dishes/:id" element={<h1>Dish details</h1>} />
         </Routes>
       </MemoryRouter>
@@ -48,5 +49,25 @@ describe('quick add', () => {
     expect(screen.getByRole('heading', { name: 'Dish details' })).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(storedCart()).toBeNull();
+  });
+
+  it('asks before a second restaurant even when both adds are loading (D1)', async () => {
+    const burger = {
+      ...pizza,
+      id: 'b',
+      name: 'Burger',
+      restaurant: { ...pizza.restaurant, id: 's', name: 'S' },
+    };
+    // Both dishes load slowly, so both taps happen before either add lands.
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return Response.json({ dish: String(input).includes('/b') ? burger : pizza });
+    });
+    const user = userEvent.setup();
+    renderGrid(pizza, burger);
+    await user.click(screen.getByRole('button', { name: 'Add Pizza to cart' }));
+    await user.click(screen.getByRole('button', { name: 'Add Burger to cart' }));
+    expect(await screen.findByRole('alertdialog', { name: 'Start a new order?' })).toBeVisible();
+    expect(storedCart()?.lines.map((line) => line.dishId)).toEqual(['p']);
   });
 });
