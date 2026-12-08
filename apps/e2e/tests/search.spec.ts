@@ -40,3 +40,17 @@ test('a suggestion opens its page', async ({ page }) => {
   await page.getByRole('link', { name: /Margherita.*Pansi Restaurant/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Margherita' })).toBeVisible();
 });
+
+test('typing in the top bar search keeps the page where it was scrolled', async ({ page }) => {
+  test.skip(!isDesktop(page), 'The top bar search is desktop only (D11).');
+  await page.goto('/restaurants/burger-bistro');
+  await expect(page.getByRole('heading', { level: 2, name: /^Drinks \(/ })).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1200);
+
+  const field = page.getByRole('banner').getByRole('searchbox');
+  await field.click();
+  await field.pressSequentially('burger', { delay: 30 });
+  await expect(field).toHaveValue('burger');
+  expect(await page.evaluate(() => window.scrollY)).toBe(1200);
+});
