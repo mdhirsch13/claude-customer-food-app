@@ -31,6 +31,13 @@ export function dismissCartFeedback(id: number) {
   notify();
 }
 
+/** Hides whatever the sheet shows, e.g. when the customer moves to another screen. */
+export function clearCartFeedback() {
+  if (current === null) return;
+  current = null;
+  notify();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);

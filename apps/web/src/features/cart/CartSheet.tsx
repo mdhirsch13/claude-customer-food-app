@@ -5,7 +5,7 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import { FoodImage } from '../../ui/FoodImage';
 import { CloseIcon } from '../../ui/icons';
 import { estimatedSubtotalCents, itemCount } from './cart';
-import { dismissCartFeedback, useCartFeedback } from './cartFeedback';
+import { clearCartFeedback, dismissCartFeedback, useCartFeedback } from './cartFeedback';
 import { useCart } from './useCart';
 import styles from './CartSheet.module.css';
 
@@ -39,6 +39,10 @@ export function CartSheet() {
     const timer = setTimeout(() => dismissCartFeedback(id), SHEET_MS);
     return () => clearTimeout(timer);
   }, [autoHide, id]);
+
+  // The sheet is about the screen the add happened on; a failure shouldn't
+  // follow the customer to the next one and hide its cart bar.
+  useEffect(() => clearCartFeedback(), [pathname]);
 
   const visible = feedback !== null && pathname !== '/cart';
 
