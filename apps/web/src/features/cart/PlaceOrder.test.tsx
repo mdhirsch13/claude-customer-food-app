@@ -110,6 +110,26 @@ describe('Place order', () => {
     expect(JSON.parse(localStorage.getItem('food.cart')!)).toMatchObject({ lines: [] });
   });
 
+  it('empties the cart even when the customer left it while the order was on its way', async () => {
+    const user = userEvent.setup();
+    let answer!: () => void;
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    serve([placed]);
+    const fetchPlaced = vi.mocked(globalThis.fetch).getMockImplementation()!;
+    vi.mocked(globalThis.fetch).mockImplementation(async (input, init) => {
+      if (String(input).endsWith('/orders')) await answered;
+      return fetchPlaced(input, init);
+    });
+    renderCheckout();
+    await user.click(await placeButton());
+
+    cleanup(); // the customer goes Back before the answer comes
+    answer();
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('food.cart')!)).toMatchObject({ lines: [] }),
+    );
+  });
+
   it('shows the total on the button and stays disabled until the quote allows it', async () => {
     serve([]);
     renderCheckout();
