@@ -188,3 +188,8 @@
   color: var(--brand-strong);
   font-weight: 700;
 }
+
+/* In the desktop modal (SPEC §10) the card sizes to its content, not the window. */
+:global([data-overlay]) .screen {
+  min-height: 0;
+}

@@ -3,6 +3,7 @@
  * against the catalog as it is now and says what stops it being ordered.
  * Stateless: nothing is stored.
  */
+import { choiceLabel } from '@food/shared';
 import type {
   ErrorCode,
   LineProblem,
@@ -18,7 +19,7 @@ import type {
   OptionRow,
   SizeRow,
 } from '../db/repositories/catalogRepository';
-import { notFound } from '../http/errors';
+import { notFound } from './errors';
 import { bool, groupBy, type PhotoUrl } from './rows';
 
 interface DishCatalog {
@@ -65,11 +66,18 @@ const PROBLEM_CODES: Record<LineProblem, ErrorCode> = {
   OPTION_UNAVAILABLE: 'OPTION_UNAVAILABLE',
 };
 
+/** How a chosen option reads off the dish page ("Doneness: Medium", "Bacon"). */
+function optionLabel(entry: DishCatalog | undefined, option: OptionRow): string {
+  const group = entry?.groups.find((g) => g.id === option.group_id);
+  return group ? choiceLabel(group, option.name) : option.name;
+}
+
 /** The first chosen option that still exists but can't be had, if any. */
 function unavailableOptionName(entry: DishCatalog | undefined, optionIds: number[]) {
-  return optionIds
+  const option = optionIds
     .map((id) => entry?.optionsById.get(id))
-    .find((o) => o !== undefined && !bool(o.is_available))?.name;
+    .find((o) => o !== undefined && !bool(o.is_available));
+  return option ? optionLabel(entry, option) : undefined;
 }
 
 function problemMessage(line: QuoteLine, entry: DishCatalog | undefined): string {
@@ -131,7 +139,7 @@ export function createCartService(repo: CatalogRepository, photoUrl: PhotoUrl) {
       optionIds: item.optionIds,
       name: entry?.dish.name ?? 'Unavailable item',
       sizeLabel: size?.label ?? null,
-      optionNames: options.map((o) => o.name),
+      optionNames: options.map((o) => optionLabel(entry, o)),
       imageUrl: entry ? photoUrl(entry.dish.image_url) : null,
       unitPriceCents,
       quantity: item.quantity,

@@ -12,6 +12,7 @@ mkdirSync(dirname(config.databaseFile), { recursive: true });
 const db = openDatabase(config.databaseFile);
 if (!isSchemaCurrent(db, SEED_VERSION)) {
   // First run, or the schema or menu data changed: build the demo data so `npm run dev` just works.
+  // This drops every table, orders included (README, "Reset the data").
   seedDatabase(db);
   console.log(`Seeded a fresh database at ${config.databaseFile}`);
 }

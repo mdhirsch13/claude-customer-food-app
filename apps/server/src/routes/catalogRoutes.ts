@@ -11,11 +11,14 @@ import {
   type RestaurantResponse,
   type RestaurantsResponse,
   type SearchResponse,
+  TypeaheadQuery,
+  type TypeaheadResponse,
 } from '@food/shared';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { failCatalogIfAsked, type ForRequest } from '../http/demo';
-import { notFound, parseOrThrow } from '../http/errors';
+import { parseOrThrow } from '../http/errors';
+import { notFound } from '../services/errors';
 
 const RestaurantsQuery = FilterQuery.extend({
   category: z.string().max(40).optional(),
@@ -85,6 +88,14 @@ export function catalogRoutes(scope: ForRequest) {
     .get('/search', (c) => {
       const catalog = catalogFor(scope, c);
       const body: SearchResponse = catalog.search(parseOrThrow(SearchQuery, c.req.query()));
+      return c.json(body);
+    })
+
+    .get('/typeahead', (c) => {
+      const catalog = catalogFor(scope, c);
+      const body: TypeaheadResponse = catalog.typeahead(
+        parseOrThrow(TypeaheadQuery, c.req.query()),
+      );
       return c.json(body);
     });
 }

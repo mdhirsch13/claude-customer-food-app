@@ -114,6 +114,12 @@ export const MoreIcon = (p: IconProps) => (
     <circle cx="19" cy="12" r="1.6" fill="currentColor" />
   </Svg>
 );
+/** Box with an arrow leaving it, the share glyph phones use. */
+export const ShareIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3v12M8 7l4-4 4 4M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2" />
+  </Svg>
+);
 export const AlertIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />
