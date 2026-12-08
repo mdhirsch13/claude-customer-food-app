@@ -25,7 +25,7 @@ test('typing a letter completes it inline, and Enter searches the completion (D1
     ? page.getByRole('banner').getByRole('searchbox')
     : page.getByRole('searchbox');
   await field.pressSequentially('b');
-  await expect(page.getByText('Suggestion: Burger.')).toBeAttached();
+  await expect(page.getByText('Suggestion: Burger')).toBeAttached();
   await field.press('Enter');
   // "Burger" is a category name, so it opens that category.
   await expect(page).toHaveURL(/\/results\?category=burger/);
