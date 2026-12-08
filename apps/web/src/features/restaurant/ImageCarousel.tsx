@@ -1,6 +1,6 @@
 import type { Image } from '@food/shared';
-import { useRef, useState } from 'react';
-import { FoodImage } from '../../ui/FoodImage';
+import { type CSSProperties, useRef, useState } from 'react';
+import { FoodImage, photoCardCopy } from '../../ui/FoodImage';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../ui/icons';
 import styles from './ImageCarousel.module.css';
 
@@ -59,12 +59,14 @@ export function ImageCarousel({
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${images.length}`}
+            style={i === 0 ? undefined : backdrop(img.url)}
           >
             <FoodImage
               src={img.url}
               alt={img.alt}
               hint={i === 0 ? hint : img.alt}
-              className={styles.image}
+              // Dish photos are square: on a wide carousel they sit whole on a backdrop instead of being cropped.
+              className={i === 0 ? styles.image : `${styles.image} ${styles.dish}`}
               priority={i === 0}
             />
           </div>
@@ -107,4 +109,13 @@ export function ImageCarousel({
       ) : null}
     </section>
   );
+}
+
+/**
+ * A dish slide's backdrop on wide screens: its own photo's small copy, blurred
+ * (see .dish in the CSS), so the sides take each restaurant's colours.
+ */
+function backdrop(url: string | null): CSSProperties | undefined {
+  const copy = url ? photoCardCopy(url) : null;
+  return copy ? ({ '--backdrop': `url("${copy}")` } as CSSProperties) : undefined;
 }

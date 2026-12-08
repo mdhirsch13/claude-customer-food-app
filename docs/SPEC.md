@@ -1,6 +1,6 @@
 # Customer Food App: Specification
 
-Status: Milestone 1, D1 to D9 and D11 decided · Last updated 2026-12-07
+Status: D1 to D16 decided, none open · Last updated 2026-12-08
 
 This document is the single source of truth for what we are building and why. Code should follow it; when the code needs to diverge, update this file in the same change.
 
@@ -32,7 +32,7 @@ New questions go here first, then move to the decision log once answered.
 
 | # | Question | Proposed default | Why |
 |---|----------|------------------|-----|
-| D10 | **How do the D9 photos get into the repo?** The cloud environment the app is built in can't reach Unsplash, Pexels or Openverse (its network policy blocks them), so it can't download the photos itself. | Maxwell downloads the photos, one per file name listed in `apps/server/public/images/README.md` (added with the photos milestone), from Unsplash/Pexels, and drops them into that folder. A `sharp` script then resizes them. Until then, every image shows an illustrated placeholder, so nothing is blocked. Alternative: allow those hosts in the environment's network policy, and Claude fetches them. | Keeps D9 without waiting on it. The image fallback is needed for broken images anyway. |
+| | _None open. D10 was answered by D14._ | | |
 
 ### Decision log
 
@@ -46,10 +46,13 @@ New questions go here first, then move to the decision log once answered.
 | D6 | **Demo Mode control panel, covering the order edge cases.** | 2026-12-07 | Full scenario list in [§8.1](#81-demo-mode-and-edge-cases). |
 | D7 | ~~AI-generated images instead of stock photos.~~ Superseded by D9. | 2026-12-07 | AI generation was chosen first, but no image model is available in the build environment, so D9 reverts to the original proposal. |
 | D8 | **Dishes can have add-on options.** | 2026-12-07 | Option groups per dish, e.g. "Extras" (multi-select, "Bacon +$2.00") or "Spice level" (single-select, one default). Shown on the dish screen under Size. Quick add (D4) includes default options; a dish whose required group has no default opens details instead. Cart lines are identified by dish + size + options. Tables in [§5](#5-data-model). Built in M3. |
-| D9 | **Royalty-free food photos, bundled in the repo.** | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
+| D9 | ~~**Royalty-free food photos, bundled in the repo.**~~ Superseded by D14. | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
 | D11 | **Build the desktop top bar (§10) in M5.** | 2026-12-07 | At 1024px and wider, §10's persistent top bar (logo, address, inline search with a suggestions popover, Orders, Cart) is built in M5, once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. |
 | D12 | **Make the "Start a new order?" buttons the same size, with Keep as the primary (M5).** | 2026-12-08 | In the D1 dialog, **Keep current cart** becomes the filled primary button, since it is the safe default and already has focus. **Start new order** becomes the outlined secondary. Both get the same height and type style. Today the primary variant is 62px and uppercase while the secondary is 44px in sentence case, so the button that clears the cart is the loudest one. Asked by Maxwell after M3 part 2; built in M5 with the rest of the polish. |
 | D13 | **Animate the order step that is underway (M5).** | 2026-12-08 | On the order status tracker, the next step not yet reached (Preparing after Confirmed, then On the way or Ready for pickup) shows an in-progress animation, such as a pulsing ring on its circle and a line filling toward it, so the customer can see work is happening between steps. Done steps stay ticked; the animation stops on a terminal status. With reduced motion it is a static highlighted ring instead. Asked by Maxwell after M4 part 2; built in M5 with the rest of the motion work. |
+| D14 | **Ship AI-generated menu photos.** | 2026-12-07 | Supersedes D9 and closes D10. Google Antigravity (gemini-3.1-flash-image) generated all eight category images and four restaurant interiors. OpenAI image generation in Codex supplied the other ten interiors and all 33 dish photos. See the image credits for file attribution. |
+| D15 | **Give each restaurant its own dish photos, in its own style.** | 2026-12-08 | With one shared photo per dish, every restaurant's menu looked like the same kitchen. Each restaurant gets its own photo of every dish it sells (`dishes/<restaurant>/<slug>.webp`), styled after its dining room: alike within a restaurant, different between restaurants. The shared per-dish photos were then removed, and a seed test checks that every dish on every menu has its own. Asked by Maxwell after D14. Dog Days Stand also gets a Seattle Dog, shown in its carousel. |
+| D16 | **Give every dish a unique name, and list allergens as the allergen.** | 2026-12-08 | No two restaurants share a dish name, so a search result, cart line or order names one restaurant's dish: one restaurant keeps each recipe's name and the others get their own (`dishNames` in the seed data); a restaurant whose photo differs from the recipe gets its own description (`dishDescriptions`). An ingredient that carries a major allergen is listed as that allergen (Wheat, Milk, Egg, Peanut, Sesame and so on), not as the food (Bun, Dough, Cheese). Asked by Maxwell after D15. |
 
 ### Decided defaults (go ahead unless overruled)
 
@@ -491,7 +494,7 @@ type Order = {
 
 ### Static
 
-`GET /images/*` serves bundled images with cache headers. (2026-12-07: one hour rather than a year, because photo URLs are file names, not content hashes, and photos will be replaced while D10 is open.) `GET /api/health` returns `{ ok: true }`.
+`GET /images/*` serves bundled images with cache headers. The API names each photo with a version from its content (`?v=<hash>`), so a replaced photo gets a new URL: versioned URLs are cached for a year (immutable), and a bare URL for an hour. (2026-12-08: before, every URL was cached for an hour, so a re-shot photo didn't show until the cached copy expired.) `GET /api/health` returns `{ ok: true }`.
 
 ---
 
@@ -641,8 +644,8 @@ Fictional, generated once and committed as TypeScript fixtures in `apps/server/s
 
 - **8 categories:** Burger, Pizza, Hot Dog, Sandwich, Chicken, Salad, Dessert, Drinks.
 - **~14 restaurants** reusing the mock's names (Rose Garden Restaurant, Burger Bistro, Tasty Treat Gallery, Pansi Restaurant, American Spicy Burger Shop, Cafenio Coffee Club, Kaji Firm Kitchen, Kabab Restaurant, Uttora Coffee House...), with varied ratings (3.8 to 4.9), fees (Free to $3.99), times (10 to 45 min), price levels and offer flags so every filter combination has results, and one closed restaurant.
-- **~8 to 10 dishes per restaurant**, realistic prices, 3 to 6 ingredients each, sizes only on pizzas (10″/14″/16″) and fountain sodas (S/M/L) per D5, a few option groups on burgers and pizzas (D8), a handful marked popular, **one sold out**.
-- **Images (D9):** one royalty-free hero photo per restaurant, one per distinct dish (shared across restaurants where the dish is the same kind), one icon per category. A restaurant's carousel is its hero plus photos of 2 to 4 of its dishes. Converted to WebP at 400w and 800w.
+- **~8 to 10 dishes per restaurant**, realistic prices, a name unique across restaurants (D16), up to 7 ingredients each with allergens named as the allergen, sizes only on pizzas (10″/14″/16″) and fountain sodas (S/M/L) per D5, a few option groups on burgers and pizzas (D8), a handful marked popular, **one sold out**.
+- **Images (D14):** one AI-generated photo per restaurant (1600×900), one per dish per restaurant (1200×1200, in that restaurant's style, D15), one per category (512×512), credited in `apps/server/public/images/CREDITS.md`. A restaurant's carousel is its photo plus photos of 2 to 4 of its dishes, one from each category it offers and never two from one (asked by Maxwell, 2026-12-08). Dish and restaurant photos also ship as card-size copies (600px and 800px wide), made with `npm run photos:copies`, so cards and thumbnails don't decode the full photo (asked by Maxwell, 2026-12-08, for smoother transitions in mobile Safari).
 - **3 delivery addresses** (client-side constant).
 
 ---

@@ -116,6 +116,7 @@ export function CartSheet() {
                 alt=""
                 hint={feedback.item.name}
                 className={styles.image}
+                sizes="56px"
               />
             ) : null}
             <div className={styles.text}>

@@ -37,7 +37,7 @@ export function CartLineItem({
   const priceChanged = price !== savedPrice;
   return (
     <li className={[styles.line, problem && styles.blocked].filter(Boolean).join(' ')}>
-      <FoodImage src={imageUrl} alt="" hint={name} className={styles.image} />
+      <FoodImage src={imageUrl} alt="" hint={name} className={styles.image} sizes="88px" />
       <div className={styles.body}>
         <div className={styles.top}>
           <h3 className={styles.name}>{name}</h3>

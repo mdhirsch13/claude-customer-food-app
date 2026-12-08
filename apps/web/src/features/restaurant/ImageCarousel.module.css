@@ -36,6 +36,31 @@
   height: clamp(260px, 42vh, 360px);
 }
 
+/*
+ * At desktop widths the carousel is about 3:1, so cover would cut the top and
+ * bottom off a square dish photo and enlarge it past its 1200px source. Show the
+ * whole photo instead, its sides faded into a blurred copy of the same photo, so
+ * the backdrop takes each restaurant's colours (D15). --backdrop is set per slide.
+ */
+@media (min-width: 1024px) {
+  .image.dish::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: var(--backdrop, none) center / cover;
+    filter: blur(32px) brightness(0.85);
+  }
+
+  .image.dish img {
+    position: relative;
+    display: block;
+    width: auto;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent);
+  }
+}
+
 .dots {
   position: absolute;
   left: 50%;
