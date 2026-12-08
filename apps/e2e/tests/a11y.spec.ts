@@ -175,6 +175,13 @@ test.describe('no axe violations in dialogs and overlays', () => {
     await expectNoViolations(page);
   });
 
+  test('⋯ menu on a dish', async ({ page }) => {
+    await open(page, DISH, 'Margherita');
+    await page.getByRole('button', { name: 'More actions for Margherita' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Share' })).toBeFocused();
+    await expectNoViolations(page);
+  });
+
   test('offline banner and Demo pill', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() =>

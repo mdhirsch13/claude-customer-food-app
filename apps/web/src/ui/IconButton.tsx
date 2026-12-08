@@ -1,4 +1,4 @@
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import styles from './IconButton.module.css';
 
@@ -48,7 +48,7 @@ export function IconButton({
   children,
   className,
   ...props
-}: CommonProps & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: CommonProps & ComponentPropsWithRef<'button'>) {
   return (
     <button
       type="button"

@@ -8,6 +8,7 @@ import {
 } from '@food/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
+import { MAX_BODY_BYTES } from '../http/hardening';
 import { openDatabase } from '../db/connection';
 import { seedDatabase } from '../seed/seed';
 
@@ -68,7 +69,7 @@ describe('POST /api/cart/quote', () => {
     expect(body.lines[0]).toMatchObject({
       name: 'Margherita',
       sizeLabel: '16″',
-      optionNames: ['Classic', 'Olives', 'Extra mozzarella'],
+      optionNames: ['Crust: Classic', 'Olives', 'Extra mozzarella'],
       unitPriceCents: 2649,
       lineTotalCents: 5298,
       problem: null,
@@ -233,5 +234,11 @@ describe('POST /api/cart/quote', () => {
       await quote({ ...pansi([pizza()]), restaurantId: 'nope' }, 404),
     );
     expect(unknown.error.code).toBe('NOT_FOUND');
+  });
+
+  it('refuses a body far bigger than any cart, before reading it as JSON', async () => {
+    const huge = JSON.stringify({ ...pansi([pizza()]), padding: 'x'.repeat(MAX_BODY_BYTES) });
+    const error = ApiErrorBody.parse(await quote(huge, 413));
+    expect(error.error.code).toBe('VALIDATION');
   });
 });

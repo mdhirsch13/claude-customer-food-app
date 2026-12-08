@@ -2,7 +2,7 @@
  * Pure helpers for the dish screen's size/option choices. The server stays
  * the authority on price at checkout (SPEC §1); this is only for display.
  */
-import type { DishDetail, DishOptionGroup } from '@food/shared';
+import { choiceLabel, type DishDetail, type DishOptionGroup } from '@food/shared';
 import type { CartAction } from '../cart/cart';
 
 export interface DishSelection {
@@ -60,17 +60,16 @@ export function unitPriceCents(dish: DishDetail, selection: DishSelection): numb
   return base + extras;
 }
 
-/** The chosen size label and option names, e.g. for a cart line. */
+/** The chosen size label and option labels ("Crust: Classic", "Bacon"), e.g. for a cart line. */
 export function selectionLabels(
   dish: DishDetail,
   selection: DishSelection,
 ): { sizeLabel: string | null; optionNames: string[] } {
   const size = dish.sizes.find((s) => s.id === selection.sizeId);
   const chosen = new Set(Object.values(selection.options).flat());
-  const optionNames = dish.optionGroups
-    .flatMap((g) => g.options)
-    .filter((o) => chosen.has(o.id))
-    .map((o) => o.name);
+  const optionNames = dish.optionGroups.flatMap((g) =>
+    g.options.filter((o) => chosen.has(o.id)).map((o) => choiceLabel(g, o.name)),
+  );
   return { sizeLabel: size?.label ?? null, optionNames };
 }
 
