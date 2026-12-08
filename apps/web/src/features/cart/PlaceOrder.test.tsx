@@ -1,6 +1,6 @@
 import type { PlaceOrderRequest, QuoteRequest } from '@food/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -81,7 +81,10 @@ function renderCheckout() {
 
 const placeButton = () => screen.findByRole('button', { name: /^Place order · / });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  sessionStorage.clear();
+});
 
 describe('Place order', () => {
   it('sends the quoted total, then empties the cart and opens the status page', async () => {
@@ -165,5 +168,24 @@ describe('Place order', () => {
 
     await user.click(screen.getByRole('button', { name: 'Increase Pizza' }));
     await waitFor(() => expect(screen.queryByText(message)).not.toBeInTheDocument());
+  });
+
+  it('keeps the key for a lost response after the cart is opened again', async () => {
+    const user = userEvent.setup();
+    const offline = () => {
+      throw new TypeError('Failed to fetch');
+    };
+    const { orders } = serve([offline, placed]);
+    renderCheckout();
+    await user.click(await placeButton());
+    expect(await screen.findByText("You're offline. Your cart is saved.")).toBeInTheDocument();
+
+    cleanup(); // the customer reloads, or leaves the cart and comes back
+    renderCheckout();
+    await user.click(await placeButton());
+
+    expect(await screen.findByText('Status page')).toBeInTheDocument();
+    expect(orders.map((o) => o.key)).toEqual([orders[0]!.key, orders[0]!.key]);
+    expect(sessionStorage.getItem('food.orderAttempt.v1')).toBeNull();
   });
 });

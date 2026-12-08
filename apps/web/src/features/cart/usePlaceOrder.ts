@@ -1,6 +1,5 @@
 import type { Order, PlaceOrderRequest } from '@food/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiRequestError } from '../../api/client';
 import { orderKeys, placeOrder } from '../../api/orders';
@@ -34,6 +33,34 @@ function describeFailure(error: unknown): PlaceOrderFailure {
   return { message: "We couldn't place your order. Nothing was charged.", canRetry: true };
 }
 
+/** The last attempt's body and key, per tab, so a reload can't lose the key. */
+const ATTEMPT_KEY = 'food.orderAttempt.v1';
+interface Attempt {
+  body: string;
+  key: string;
+}
+
+function readAttempt(): Attempt | null {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(ATTEMPT_KEY) ?? 'null');
+    const attempt = saved as Partial<Attempt> | null;
+    return typeof attempt?.body === 'string' && typeof attempt.key === 'string'
+      ? { body: attempt.body, key: attempt.key }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeAttempt(attempt: Attempt | null) {
+  try {
+    if (attempt) sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify(attempt));
+    else sessionStorage.removeItem(ATTEMPT_KEY);
+  } catch {
+    // Storage blocked: the key then lasts only for this request.
+  }
+}
+
 /**
  * Places the order (SPEC §1, §6). One idempotency key per checkout attempt:
  * the same order sent again (a retry after a timeout or a 503) reuses it, so
@@ -44,14 +71,13 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { dispatch } = useCart();
-  const attempt = useRef<{ body: string; key: string } | null>(null);
 
   const mutation = useMutation<Order, unknown, { body: PlaceOrderRequest; key: string }>({
     mutationFn: ({ body, key }) => placeOrder(body, key),
     onSuccess: (order) => {
       queryClient.setQueryData(orderKeys.detail(order.id), order);
       void queryClient.invalidateQueries({ queryKey: orderKeys.all, exact: true });
-      attempt.current = null;
+      writeAttempt(null);
       // Replace the cart in history, so Back from the status page doesn't open an empty cart.
       navigate(`/orders/${order.id}`, { replace: true });
       dispatch({ type: 'clear' });
@@ -67,8 +93,14 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
   function submit(body: PlaceOrderRequest) {
     if (mutation.isPending) return; // a second tap while the first is on its way
     const json = JSON.stringify(body);
-    if (attempt.current?.body !== json) attempt.current = { body: json, key: randomUuid() };
-    mutation.mutate({ body, key: attempt.current.key });
+    // Kept in sessionStorage, not in memory: if the response was lost, a retry after a
+    // reload or a trip away from the cart still finds the order instead of placing another.
+    let attempt = readAttempt();
+    if (attempt?.body !== json) {
+      attempt = { body: json, key: randomUuid() };
+      writeAttempt(attempt);
+    }
+    mutation.mutate({ body, key: attempt.key });
   }
 
   return {
