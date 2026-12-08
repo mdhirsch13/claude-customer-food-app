@@ -132,7 +132,10 @@ export function CartScreen() {
                 tabIndex={-1}
                 className={styles.orderTitle}
               >
-                Your order · {count} {count === 1 ? 'item' : 'items'}
+                Your order<span className={styles.separator}> · </span>
+                <span className={styles.count}>
+                  {count} {count === 1 ? 'item' : 'items'}
+                </span>
               </h2>
               <Link
                 to={`/restaurants/${cart.restaurant.id}`}
