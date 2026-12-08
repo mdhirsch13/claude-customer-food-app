@@ -1,12 +1,10 @@
 import type { Order } from '@food/shared';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button } from '../../ui/Button';
-import { Dialog } from '../../ui/Dialog';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import type { NewLine } from '../cart/cart';
 import { useCart } from '../cart/useCart';
 import { useFulfillment } from '../cart/useFulfillment';
-import styles from './useOrderAgain.module.css';
 
 /**
  * The order's items as cart lines. The prices are the ones paid then: the
@@ -39,7 +37,6 @@ export function useOrderAgain(order: Order) {
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
-  const keepButtonRef = useRef<HTMLButtonElement>(null);
 
   function refill() {
     setAsking(false);
@@ -61,7 +58,7 @@ export function useOrderAgain(order: Order) {
   }
 
   const confirmDialog = (
-    <Dialog
+    <ConfirmDialog
       open={asking}
       onOpenChange={setAsking}
       title="Replace your cart?"
@@ -71,23 +68,10 @@ export function useOrderAgain(order: Order) {
           replace them.
         </>
       }
-      alert
-      variant="center"
-      onOpenAutoFocus={(event) => {
-        // The safe choice gets focus, so Enter doesn't clear the cart (D1).
-        event.preventDefault();
-        keepButtonRef.current?.focus();
-      }}
-    >
-      <div className={styles.actions}>
-        <Button block onClick={refill}>
-          Replace cart
-        </Button>
-        <Button ref={keepButtonRef} variant="secondary" block onClick={() => setAsking(false)}>
-          Keep current cart
-        </Button>
-      </div>
-    </Dialog>
+      keepLabel="Keep current cart"
+      confirmLabel="Replace cart"
+      onConfirm={refill}
+    />
   );
 
   return {

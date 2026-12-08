@@ -29,7 +29,38 @@
   background: var(--brand);
 }
 
+/* D13: the line from the last done step toward the one underway fills, again
+   and again. An orange copy of the line grows over the grey one with a
+   transform, so the browser doesn't repaint it on every frame. */
+.step[data-leads-on]:not(:last-child)::after {
+  background: var(--line);
+}
+
+.step[data-leads-on]:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 13px;
+  z-index: 1;
+  width: 2px;
+  height: calc(100% - 28px);
+  background: var(--brand);
+  transform-origin: top;
+  animation: fill-line 1.6s var(--ease-out) infinite;
+}
+
+@keyframes fill-line {
+  0% {
+    transform: scaleY(0);
+  }
+  70%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
 .dot {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
@@ -52,6 +83,52 @@
 .step[data-cancelled] .dot {
   border-color: var(--danger);
   background: var(--danger);
+}
+
+/* D13: the step underway has an orange ring that pulses outward. */
+.step[data-underway] {
+  color: var(--ink);
+}
+
+.step[data-underway] .dot {
+  border-color: var(--brand-strong);
+}
+
+/* The pulse is a ring of its own, scaled and faded, so it stays off the main thread. */
+.step[data-underway] .dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: pulse-ring 1.6s var(--ease-out) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Reduced motion: a still ring instead (D13). Set here because the global
+   rule would otherwise loop these animations every millisecond. */
+@media (prefers-reduced-motion: reduce) {
+  .step[data-leads-on]:not(:last-child)::before,
+  .step[data-underway] .dot::after {
+    display: none;
+  }
+
+  .step[data-underway] .dot {
+    box-shadow: 0 0 0 4px var(--brand-soft);
+  }
 }
 
 .step[aria-current='step'] .label {
