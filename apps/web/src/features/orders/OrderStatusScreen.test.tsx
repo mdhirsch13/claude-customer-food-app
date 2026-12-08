@@ -72,7 +72,12 @@ describe('OrderStatusScreen', () => {
 
   it('Order again fills the cart with the order and opens it', async () => {
     const user = userEvent.setup();
-    renderStatus(() => Response.json({ order: fakeOrder('cancelled') }));
+    localStorage.setItem('food.fulfillment.v1', JSON.stringify('delivery'));
+    renderStatus(() =>
+      Response.json({
+        order: fakeOrder('cancelled', { fulfillment: 'pickup', addressLabel: null }),
+      }),
+    );
     await user.click(await screen.findByRole('button', { name: 'Order again' }));
 
     expect(await screen.findByText('Cart')).toBeInTheDocument();
@@ -88,6 +93,7 @@ describe('OrderStatusScreen', () => {
         },
       ],
     });
+    expect(localStorage.getItem('food.fulfillment.v1')).toBe('"pickup"');
   });
 
   it('Order again asks before replacing a cart that has items, and Keep is the default', async () => {

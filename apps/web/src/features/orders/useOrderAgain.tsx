@@ -5,6 +5,7 @@ import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import type { NewLine } from '../cart/cart';
 import { useCart } from '../cart/useCart';
+import { useFulfillment } from '../cart/useFulfillment';
 import styles from './useOrderAgain.module.css';
 
 /**
@@ -34,6 +35,7 @@ export function orderLines(order: Order): NewLine[] {
  */
 export function useOrderAgain(order: Order) {
   const { cart, dispatch } = useCart();
+  const [, setFulfillment] = useFulfillment();
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -47,7 +49,10 @@ export function useOrderAgain(order: Order) {
       lines: orderLines(order),
     });
     setFailed(!saved);
-    if (saved) navigate('/cart');
+    if (!saved) return;
+    // Received the same way too; the cart switches to Delivery if pickup is no longer offered.
+    setFulfillment(order.fulfillment);
+    navigate('/cart');
   }
 
   function orderAgain() {
