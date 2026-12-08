@@ -20,7 +20,7 @@ export const SCENARIOS: { id: DemoScenario; label: string; note: string }[] = [
   {
     id: 'option_unavailable',
     label: 'Choice unavailable',
-    note: "A size or option you picked for the first item can't be had.",
+    note: "A size or option you picked can't be had, on the first item that has one.",
   },
   {
     id: 'delivery_unavailable',

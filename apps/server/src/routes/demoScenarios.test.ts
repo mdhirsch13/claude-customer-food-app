@@ -150,7 +150,7 @@ describe('Demo Mode scenarios', () => {
     expect(placed.status).toBe(201);
   });
 
-  it("option_unavailable: the first line's first option, or else its size, is unavailable", async () => {
+  it('option_unavailable: the first option in the cart, or else the first size, is unavailable', async () => {
     const withOption = await quote([pizza], 'option_unavailable');
     expect(withOption.lines[0]!.problem).toBe('OPTION_UNAVAILABLE');
     expect(withOption.problems[0]!.message).toBe(
@@ -158,6 +158,11 @@ describe('Demo Mode scenarios', () => {
     );
     const sizeOnly = await quote([{ ...pizza, optionIds: [] }], 'option_unavailable');
     expect(sizeOnly.lines[0]!.problem).toBe('SIZE_UNAVAILABLE');
+
+    // A first line with no choices is skipped, so the scenario still shows.
+    const afterPlain = await quote([lemonade, pizza], 'option_unavailable');
+    expect(afterPlain.lines.map((l) => l.problem)).toEqual([null, 'OPTION_UNAVAILABLE']);
+    expect(afterPlain.problems[0]!.lineIndex).toBe(1);
   });
 
   it('delivery_unavailable: the restaurant offers pickup only', async () => {
