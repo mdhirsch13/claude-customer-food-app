@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_CART, type Cart } from './cart';
 import { showCartFeedback } from './cartFeedback';
@@ -83,5 +83,30 @@ describe('CartSheet', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save your cart");
     act(() => screen.getByRole('button', { name: 'Close' }).click());
     expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
+  });
+
+  it('still goes away after View cart, once the cart screen is open', () => {
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="*" element={null} />
+        </Routes>
+        <CartSheet />
+      </MemoryRouter>,
+    );
+    act(() =>
+      showCartFeedback({
+        status: 'added',
+        message: 'Added Pizza to cart. 2 items, $24.00',
+        item: { name: 'Pizza', imageUrl: null },
+      }),
+    );
+    const viewCart = screen.getByRole('link', { name: 'View cart' });
+    act(() => viewCart.focus());
+    act(() => viewCart.click());
+    expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(SHEET_MS));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });
