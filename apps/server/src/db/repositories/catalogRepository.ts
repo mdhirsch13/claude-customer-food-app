@@ -292,8 +292,9 @@ export function createCatalogRepository(db: Db) {
     },
 
     /**
-     * Names that start with the prefix (ignoring case): categories in menu
-     * order, then restaurants best rated first, then dishes popular first.
+     * Names that start with the prefix (ignoring case): a name equal to it
+     * first, then categories in menu order, restaurants best rated first and
+     * dishes popular first.
      * Duplicates are left in; the service removes them.
      */
     findNamesStartingWith(prefix: string, limit: number): NameRow[] {
@@ -308,10 +309,10 @@ export function createCatalogRepository(db: Db) {
              UNION ALL
              SELECT name, 'dish', 2, -(is_popular * 10 + rating) FROM dishes WHERE name LIKE ? ESCAPE '\\'
            )
-           ORDER BY rank, score, length(text), text
+           ORDER BY lower(text) = lower(?) DESC, rank, score, length(text), text
            LIMIT ?`,
         )
-        .all(pattern, pattern, pattern, limit) as NameRow[];
+        .all(pattern, pattern, pattern, prefix, limit) as NameRow[];
     },
 
     listIngredients(dishId: string): IngredientRow[] {
