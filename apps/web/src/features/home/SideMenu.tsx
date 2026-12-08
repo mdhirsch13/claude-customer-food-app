@@ -1,8 +1,9 @@
+import { Link } from 'react-router';
 import { Dialog } from '../../ui/Dialog';
 import { ChevronRightIcon } from '../../ui/icons';
 import styles from './SideMenu.module.css';
 
-/** Side drawer from the Home menu button (SPEC §1). Orders and Demo Mode join it in M4. */
+/** Side drawer from the Home menu button (SPEC §1). Demo Mode joins it in M4 part 4. */
 export function SideMenu({
   open,
   onOpenChange,
@@ -18,6 +19,15 @@ export function SideMenu({
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Menu" variant="drawer">
       <ul className={styles.items}>
+        <li>
+          <Link to="/orders" className={styles.item}>
+            <span>
+              Orders
+              <span className={styles.detail}>Track and see past orders</span>
+            </span>
+            <ChevronRightIcon />
+          </Link>
+        </li>
         <li>
           <button type="button" className={styles.item} onClick={onChangeAddress}>
             <span>

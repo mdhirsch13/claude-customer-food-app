@@ -49,4 +49,10 @@ describe('HomeHeader side menu', () => {
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveFocus();
   });
+
+  it('links to Orders', async () => {
+    renderHeader();
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.getByRole('link', { name: /Orders/ })).toHaveAttribute('href', '/orders');
+  });
 });

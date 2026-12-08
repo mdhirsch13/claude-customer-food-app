@@ -48,6 +48,7 @@ describe('OrderStatusScreen', () => {
     expect(screen.getAllByText('$45.98')).toHaveLength(2); // the line, and the subtotal
     expect(screen.getByText('$48.97')).toBeInTheDocument();
     expect(screen.getByText(/Delivery to Home/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See all orders' })).toHaveAttribute('href', '/orders');
 
     // Orders are scoped to this browser's id.
     const headers = new Headers(fetchMock.mock.calls[0]![1]!.headers);
@@ -69,7 +70,10 @@ describe('OrderStatusScreen', () => {
     expect(
       await screen.findByRole('heading', { name: "We couldn't find this order" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'See your orders' })).toHaveAttribute(
+      'href',
+      '/orders',
+    );
   });
 });
 
