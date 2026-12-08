@@ -132,6 +132,7 @@ function DishSkeleton() {
     <>
       {preview ? (
         <div className={styles.hero}>
+          <HeroActions />
           <FoodImage
             src={preview.imageUrl}
             alt=""
