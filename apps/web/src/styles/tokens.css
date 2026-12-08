@@ -13,7 +13,7 @@
   /* Neutrals */
   --ink: #181c2e;
   --ink-2: #32343e;
-  --muted: #6b7085; /* 4.9:1 on white; replaces the mock's #a0a5ba (D2) */
+  --muted: #63687c; /* 5.5:1 on white, 5.0:1 on --surface-2; replaces the mock's #a0a5ba (D2) */
   --surface: #ffffff;
   --surface-2: #f0f5fa;
   --surface-3: #e9edf3;

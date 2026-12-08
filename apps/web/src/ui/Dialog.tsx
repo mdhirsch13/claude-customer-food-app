@@ -6,7 +6,7 @@
  * - 'drawer': slides in from the left (side menu)
  */
 import * as RadixDialog from '@radix-ui/react-dialog';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { CloseIcon } from './icons';
 import { IconButton } from './IconButton';
 import styles from './Dialog.module.css';
@@ -38,14 +38,35 @@ export function Dialog({
   onCloseAutoFocus,
   children,
 }: DialogProps) {
+  // Radix only returns focus to a Radix trigger. These dialogs open from plain
+  // buttons, so remember whatever had focus and go back to it on close.
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  function handleOpenAutoFocus(event: Event) {
+    const focused = document.activeElement;
+    openerRef.current =
+      focused instanceof HTMLElement && focused !== document.body ? focused : null;
+    onOpenAutoFocus?.(event);
+  }
+
+  function handleCloseAutoFocus(event: Event) {
+    onCloseAutoFocus?.(event);
+    if (event.defaultPrevented) return;
+    const opener = openerRef.current;
+    if (opener?.isConnected) {
+      event.preventDefault();
+      opener.focus({ preventScroll: true });
+    }
+  }
+
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className={styles.overlay} />
         <RadixDialog.Content
           className={[styles.content, styles[variant]].join(' ')}
-          onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={onCloseAutoFocus}
+          onOpenAutoFocus={handleOpenAutoFocus}
+          onCloseAutoFocus={handleCloseAutoFocus}
           role={alert ? 'alertdialog' : 'dialog'}
           // Radix warns unless a description exists or this is explicitly undefined.
           {...(description ? {} : { 'aria-describedby': undefined })}
