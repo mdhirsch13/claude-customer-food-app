@@ -1,10 +1,10 @@
 import { formatCents, type DishDetail } from '@food/shared';
 import { useEffect, useState } from 'react';
 import { Button } from '../../ui/Button';
-import { MinusIcon, PlusIcon } from '../../ui/icons';
+import { QuantityStepper } from '../../ui/QuantityStepper';
+import { MAX_QUANTITY } from '../cart/cart';
 import { useAddToCart } from '../cart/useAddToCart';
 import {
-  MAX_QUANTITY,
   missingRequiredGroups,
   selectionLabels,
   totalPriceCents,
@@ -79,27 +79,12 @@ export function DishOrderPanel({
           <span className="visually-hidden">Total </span>
           {formatCents(totalPriceCents(dish, selection))}
         </p>
-        <div className={styles.stepper} role="group" aria-label="Quantity">
-          <button
-            type="button"
-            aria-label="Decrease quantity"
-            disabled={selection.quantity <= 1}
-            onClick={() => setQuantity(selection.quantity - 1)}
-          >
-            <MinusIcon size={16} strokeWidth={2.4} />
-          </button>
-          <output aria-live="polite" aria-label={`Quantity ${selection.quantity}`}>
-            {selection.quantity}
-          </output>
-          <button
-            type="button"
-            aria-label="Increase quantity"
-            disabled={selection.quantity >= MAX_QUANTITY}
-            onClick={() => setQuantity(selection.quantity + 1)}
-          >
-            <PlusIcon size={16} strokeWidth={2.4} />
-          </button>
-        </div>
+        <QuantityStepper
+          value={selection.quantity}
+          max={MAX_QUANTITY}
+          onChange={setQuantity}
+          announce
+        />
       </div>
       <Button block disabled={blocker !== null} onClick={addToCart}>
         {blocker ?? (added ? 'Added to cart' : 'Add to cart')}

@@ -4,11 +4,12 @@
  * display only; the server prices the order (SPEC §1).
  */
 import { z } from 'zod';
-import { MAX_QUANTITY } from '../dish/dishSelection';
 
 /** Bump when the stored shape changes; carts saved under another version are dropped. */
 export const CART_VERSION = 1;
 export const MAX_LINES = 50;
+/** Most of one line (dish, size and options) in the cart. */
+export const MAX_QUANTITY = 20;
 
 const CartLine = z.object({
   /** Same dish, size and options share a key, so adding them again merges the lines. */

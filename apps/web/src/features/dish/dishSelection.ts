@@ -11,8 +11,6 @@ export interface DishSelection {
   quantity: number;
 }
 
-export const MAX_QUANTITY = 20;
-
 /** Defaults: default size, default available options, quantity 1 (D4). */
 export function defaultSelection(dish: DishDetail): DishSelection {
   const options: Record<number, number[]> = {};
