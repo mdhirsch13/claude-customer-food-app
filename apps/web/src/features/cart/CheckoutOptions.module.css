@@ -40,6 +40,11 @@
   font-weight: 400;
 }
 
+.notice {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
 .row {
   display: flex;
   align-items: center;
