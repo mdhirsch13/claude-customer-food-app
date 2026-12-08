@@ -49,3 +49,15 @@ test('on a phone the top bar is not there at all, so a restaurant loads no categ
   await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0);
   expect(categoryRequests).toEqual([]);
 });
+
+test('the side menu closes when its Orders link opens Orders, and focus moves to the heading', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Open menu' }).filter({ visible: true }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await menu.getByRole('link', { name: /Orders/ }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: 'Orders' })).toBeFocused();
+});
