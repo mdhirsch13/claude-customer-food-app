@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { PANSI } from './helpers';
+import { isDesktop, PANSI, quickAdd } from './helpers';
 
 /*
  * Opening a dish the first time used to switch to a skeleton, which the view
@@ -71,4 +71,39 @@ test('a deep link to a dish shows the page at once, without waiting for the dish
   expect(
     await page.evaluate(() => (window as unknown as { sawSkeleton: boolean }).sawSkeleton),
   ).toBe(true);
+});
+
+test('Back from a dish brings the cart pill back solid, without fading it in again', async ({
+  page,
+}) => {
+  test.skip(isDesktop(page), 'The pill is the phone layout');
+  await quickAdd(page, PANSI, 'Margherita');
+  await page.keyboard.press('Escape');
+  const pill = page.getByRole('link', { name: /1 item.*View cart/ });
+  await expect(pill).toBeVisible();
+
+  await page.getByRole('link', { name: /^Margherita/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Margherita' })).toBeVisible();
+  await expect(pill).toBeHidden();
+
+  // Track the pill's opacity on every frame from the moment it is back.
+  await page.evaluate(() => {
+    const w = window as unknown as { pillOpacities: number[] };
+    w.pillOpacities = [];
+    const sample = () => {
+      const dock = document.querySelector('a[href="/cart"]')?.parentElement;
+      if (dock) w.pillOpacities.push(Number(getComputedStyle(dock).opacity));
+      if (w.pillOpacities.length < 60) requestAnimationFrame(sample);
+    };
+    sample();
+  });
+  await page.goBack();
+  await expect(pill).toBeVisible();
+  await page.waitForFunction(
+    () => (window as unknown as { pillOpacities: number[] }).pillOpacities.length >= 60,
+  );
+  const opacities = await page.evaluate(
+    () => (window as unknown as { pillOpacities: number[] }).pillOpacities,
+  );
+  expect(Math.min(...opacities)).toBe(1);
 });
