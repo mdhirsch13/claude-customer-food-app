@@ -37,9 +37,18 @@ test('changing the quantity in the cart updates the total', async ({ page }) => 
   await quickAdd(page, PANSI, 'Margherita');
   await page.goto('/cart');
   const total = page.getByRole('button', { name: /Place order/ });
-  await expect(total).toBeEnabled();
+  // While the cart is re-quoted the button reads plain "Place order"; only a
+  // settled quote shows its total.
+  const withTotal = /^Place order · \$\d/;
+  await expect(total).toHaveText(withTotal);
   const before = await total.textContent();
   await page.getByRole('button', { name: 'Increase Margherita' }).first().click();
-  await expect(total).not.toHaveText(before ?? '');
+  // Both at once, so the in-between "Place order" can't satisfy the second.
+  await expect
+    .poll(async () => {
+      const text = (await total.textContent()) ?? '';
+      return withTotal.test(text) && text !== before;
+    })
+    .toBe(true);
   await expect(total).toBeEnabled();
 });
