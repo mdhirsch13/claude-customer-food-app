@@ -47,6 +47,7 @@ New questions go here first, then move to the decision log once answered.
 | D7 | ~~AI-generated images instead of stock photos.~~ Superseded by D9. | 2026-12-07 | AI generation was chosen first, but no image model is available in the build environment, so D9 reverts to the original proposal. |
 | D8 | **Dishes can have add-on options.** | 2026-12-07 | Option groups per dish, e.g. "Extras" (multi-select, "Bacon +$2.00") or "Spice level" (single-select, one default). Shown on the dish screen under Size. Quick add (D4) includes default options; a dish whose required group has no default opens details instead. Cart lines are identified by dish + size + options. Tables in [§5](#5-data-model). Built in M3. |
 | D9 | ~~**Royalty-free food photos, bundled in the repo.**~~ Superseded by D14. | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
+| D10 | ~~**Get the D9 photos from the stock photo sites.**~~ Superseded by D14. | 2026-12-07 | The cloud build environment could not reach Unsplash, Pexels or Openverse, so D9's photos could not be fetched there. Until a photo source was settled, the app showed illustrated placeholders. D14 then replaced stock photos with AI-generated ones. |
 | D11 | **Build the desktop top bar (§10) in M5.** | 2026-12-07 | At 1024px and wider, §10's persistent top bar (logo, address, inline search with a suggestions popover, Orders, Cart) is built in M5, once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. |
 | D12 | **Make the "Start a new order?" buttons the same size, with Keep as the primary (M5).** | 2026-12-08 | In the D1 dialog, **Keep current cart** becomes the filled primary button, since it is the safe default and already has focus. **Start new order** becomes the outlined secondary. Both get the same height and type style. Today the primary variant is 62px and uppercase while the secondary is 44px in sentence case, so the button that clears the cart is the loudest one. Asked by Maxwell after M3 part 2; built in M5 with the rest of the polish. |
 | D13 | **Animate the order step that is underway (M5).** | 2026-12-08 | On the order status tracker, the next step not yet reached (Preparing after Confirmed, then On the way or Ready for pickup) shows an in-progress animation, such as a pulsing ring on its circle and a line filling toward it, so the customer can see work is happening between steps. Done steps stay ticked; the animation stops on a terminal status. With reduced motion it is a static highlighted ring instead. Asked by Maxwell after M4 part 2; built in M5 with the rest of the motion work. |
@@ -118,6 +119,32 @@ New questions go here first, then move to the decision log once answered.
 | Currency and money. | USD, stored as integer cents, formatted with `Intl.NumberFormat`. | Avoids floating-point money bugs. |
 | Delivery fee "Free". | Restaurants have `delivery_fee_cents`; 0 renders as "Free". Pickup has no fee. | Design shows "Free", and the data allows variety. |
 
+
+### Where the build differs from this document, and which way is better (2026-12-08)
+
+After the codebase review, Maxwell asked for each place where the code differs from the body of this document to be weighed rather than silently patched. In every case the built approach is the better one, so the body now follows the code, and the rows above keep the reasoning. Smaller divergences are weighed only in their Decided defaults rows above: options on quote and order lines, the 8s wait on every order, Order again on every finished order, and the menu button in the desktop top bar.
+
+| Topic | This document first said | Built | Why the built way wins |
+|-------|--------------------------|-------|------------------------|
+| Cart state | `CartContext` with `useReducer` | `useCart()`: the same pure reducer over a versioned localStorage store (`useSyncExternalStore`) | One cart for every screen and browser tab, no provider to mount, and invalid stored data is discarded by a schema rather than trusted. |
+| Motion | The `motion` library | View Transitions through React Router, plus CSS keyframes and a `--motion` token | No dependency, works with route changes, and reduced motion is one token. Browsers without View Transitions simply navigate. |
+| Demo scenarios | Apply to the **next** request | Apply to every request while they are on | A reviewer can repeat a failure as often as they like, and the pill always shows what is on. |
+| Delivery unavailable | Place order asks to confirm pickup | Switches to Pick up with a notice; the button shows the pickup total | One notice instead of a dialog in the middle of checkout; the notice, next to the Delivery / Pick up choice, is the confirmation. The total on the button changes only when delivery has a fee, so at a restaurant with free delivery the button looks the same: a follow-up in [§14](#14-future-improvements) names the mode on the button. |
+| Sold out on submit | 409 with `details.dishIds` | 409 with `details.problems`, each naming its `lineIndex` | One cart can hold the same dish twice with different options, so a dish id cannot say which line is wrong. |
+| Server errors | Services throw HTTP errors | Services throw `ServiceError` with a code; `http/errors.ts` maps codes to statuses | The rules can be tested and reused without HTTP, and every status lives in one table. |
+
+### Performance pass (2026-12-08)
+
+After M5, Maxwell's Lighthouse run led to five small PRs (#21 to #25), built without new runtime dependencies:
+
+- **Caching and compression:** files under `/assets` carry a content hash and are cached for a year; the app page is `no-cache`. The build writes Brotli and gzip copies, and the server sends the smallest one the browser accepts.
+- **First paint on phones:** Home's header is not part of the fade-in cascade, so the first frame always paints something (a screen that starts fully transparent gives Lighthouse no First Contentful Paint).
+- **Route splitting:** every screen but Home is a lazy chunk, fetched while the browser is idle. A failed chunk (offline, or an old tab after a deploy) shows a `RouteError` screen with Reload inside the app shell, not a stack trace.
+- **Opening a dish:** `DishLink` prefetches the dish's data and decodes its picture when a mouse rests on it for 80 ms, or at once on a press or keyboard focus (a finger's touch doesn't count as a hover), and the dish route waits up to 400 ms for its data so the view transition lands on the real page rather than a skeleton.
+- **Source maps:** published without source text, under hashed names, and only when `APP_ENV` is not `production`.
+
+What was considered and not built (inline critical CSS, `zod/mini`, prerendering Home) is in [§14](#14-future-improvements).
+
 ---
 
 ## 2. Design review
@@ -173,28 +200,34 @@ Where I'd push back on the usual shape of a "TS monorepo":
 
 ### Layout
 
+> **2026-12-08:** updated to the layout as built, including the ⋯ menu, security headers and desktop overlays from the codebase review. There are no ADRs (decisions go in the [decision log](#decision-log)), no migrations (the database is rebuilt from seed when the schema or menu data changes, §12), and three route files grouped by area rather than one per resource.
+
 ```
 .
 ├── apps/
 │   ├── web/              React SPA (Vite)
 │   │   └── src/
-│   │       ├── app/          router, providers, layout shell
-│   │       ├── features/     home/, search/, results/, restaurant/, dish/, cart/, orders/
+│   │       ├── app/          router, layout shell, desktop overlays, offline banner, top bar
+│   │       ├── features/     home/, search/, results/, categories/, catalog/, restaurant/, dish/,
+│   │       │                 cart/, orders/, address/, demo/, not-found/
 │   │       │                 each: screen components + hooks + feature-local components
-│   │       ├── ui/           design-system primitives: Button, Chip, IconButton, Sheet, Dialog, Skeleton, ...
+│   │       ├── ui/           design-system primitives: Button, Chip, IconButton, Dialog, Menu, Skeleton, ...
 │   │       ├── api/          typed fetch client + TanStack Query hooks
+│   │       ├── lib/          small hooks and helpers (localStorage store, recent searches, addresses)
 │   │       └── styles/       tokens.css (colours, spacing, radii, motion), global.css
+│   ├── e2e/              Playwright flows and axe scans, phone and desktop
 │   └── server/           HTTP API (Hono on Node)
 │       └── src/
-│           ├── routes/       one file per resource: restaurants, dishes, search, cart, orders
-│           ├── services/     business rules: pricing, order validation, status timeline
-│           ├── db/           connection, schema.sql, migrations, repositories (SQL lives here)
+│           ├── routes/       catalog, cart and orders: parse input, call a service, shape the response
+│           ├── services/     business rules: search, pricing, order validation, status timeline, Demo Mode overlays
+│           ├── db/           connection, schema.sql, repositories (SQL lives here)
+│           ├── http/         errors and status codes, Demo Mode headers, security headers, static files
+│           ├── photos/       card-size photo copies (sharp, run by hand)
 │           └── seed/         seed data + seed script
 ├── packages/
 │   └── shared/           zod schemas + inferred TS types for every API request/response, money helpers
 ├── docs/
-│   ├── SPEC.md
-│   └── decisions/        short ADRs if a decision changes after this spec
+│   └── SPEC.md           this file, with the decision log
 └── Designs/
 ```
 
@@ -208,31 +241,47 @@ Dependency rule: `web → shared`, `server → shared`, never `web ↔ server`. 
 | Package manager | **npm workspaces** | Ships with Node; no extra tool for reviewers to install. (pnpm is faster but adds a step.) |
 | Language | **TypeScript, `strict`** | Shared types across the wire. |
 | Front end | **React 19 + Vite** | Most widely-read stack, fast dev server, no framework magic. |
-| Routing | **React Router** (data router from `createBrowserRouter`, without loaders) | URL-driven screens, so back button, deep links and filters-in-URL work. The data router is needed for `<ScrollRestoration>`; data loading stays in TanStack Query. |
+| Routing | **React Router** (data router from `createBrowserRouter`; each screen but Home is a lazy chunk; one loader) | URL-driven screens, so back button, deep links and filters-in-URL work. The data router is needed for `<ScrollRestoration>` and lazy routes; data loading stays in TanStack Query. (2026-12-08: the dish route has a loader that waits up to 400ms for the dish, through the same query cache, so the card-to-dish transition captures the page with its content; see "Performance pass" at the end of [§1](#1-gaps-and-decisions).) |
 | Server state | **TanStack Query** | Caching, deduping, retries, loading/error states and polling (order status) without hand-rolled effects. |
-| Client state | **React context + `useReducer`** for the cart, persisted to localStorage. No state library. | The only shared client state is the cart and a few preferences. A reducer is easy to unit-test and read. (Zustand would be fine too, but isn't needed.) |
+| Client state | **A pure reducer over a shared localStorage store** (`useLocalStorage` on `useSyncExternalStore`) through a `useCart()` hook. No context provider, no state library. (2026-12-08: was "React context + `useReducer`"; changed in M3 part 1, see the log.) | The only shared client state is the cart and a few preferences. A reducer is easy to unit-test and read. (Zustand would be fine too, but isn't needed.) |
 | Styling | **CSS Modules + CSS custom properties** (design tokens) | Zero runtime, no dependency (built into Vite), styles sit next to components, tokens make D2/D3 changes one-line. (Tailwind is quicker to write but makes markup harder to skim for reviewers unfamiliar with it.) |
-| Motion | **Motion** (`motion`, formerly Framer Motion) | The designs call for a shared-element "expand from center" transition and an eased bottom sheet. Motion's `layoutId` and spring/ease presets do this in a few lines and respect `prefers-reduced-motion`. (The native View Transitions API is an option but cross-browser behaviour on iOS Safari is less predictable for the expand-from-card effect.) |
-| Accessible primitives | **Radix UI** (`@radix-ui/react-dialog` only, maybe `react-radio-group`) | Focus trap, scroll lock, Escape handling, and ARIA for the filter dialog, cart sheet and confirm dialog are easy to get subtly wrong by hand. |
+| Motion | ~~**Motion** (`motion`, formerly Framer Motion)~~ **View Transitions + CSS keyframes**, no library (2026-12-08, M5 part 2: see "How the motion is built" in the log). Original reasoning kept below. | The designs call for a shared-element "expand from center" transition and an eased bottom sheet. Motion's `layoutId` and spring/ease presets do this in a few lines and respect `prefers-reduced-motion`. (The native View Transitions API is an option but cross-browser behaviour on iOS Safari is less predictable for the expand-from-card effect.) |
+| Accessible primitives | **Radix UI** (`@radix-ui/react-dialog` only; the radio group and the ⋯ menu are hand-built) | Focus trap, scroll lock, Escape handling, and ARIA for the filter dialog, cart sheet and confirm dialog are easy to get subtly wrong by hand. |
 | HTTP server | **Hono** on `@hono/node-server` | Small, TypeScript-first, web-standard `Request`/`Response`, and `app.request()` lets tests hit routes without opening a port. (Express is more familiar but untyped. Fastify is excellent but heavier than needed.) |
 | Validation | **zod** (in `packages/shared`) | One schema = runtime validation on the server + static types on the client. |
 | Database | **SQLite via `better-sqlite3`** | Synchronous, fast, mature, prebuilt binaries for Windows/macOS/Linux. The built-in `node:sqlite` would remove the dependency, but it is not yet stable in Node 24 LTS (it reaches stable in Node 27), so it would print experimental warnings. Worth revisiting later. |
-| Tests | **Vitest** (unit + API), **Testing Library** (components), **Playwright** (a few mobile-viewport end-to-end flows) | Vitest shares Vite's config. Playwright gives a reviewer-runnable proof that the main flows work on a phone-sized screen. |
+| Tests | **Vitest** (unit + API), **Testing Library** (components), **Playwright** with axe (end-to-end flows and accessibility scans, at phone and desktop width) | Vitest shares Vite's config. Playwright gives a reviewer-runnable proof that the main flows work on a phone-sized screen. |
 | Lint/format | ESLint (typescript-eslint) + Prettier | Standard; keeps diffs clean. |
 | Dev runner | **`concurrently`** (dev dependency) | One `npm run dev` starts API and web together, on Windows too. |
-| Image pipeline | **`sharp`** (dev dependency, script only) | Crops and converts the downloaded source photos (D9) to WebP at two widths. Runs once by hand, never at runtime. |
+| Image pipeline | **`sharp`** (dev dependency, script only) | Makes the card-size copies of the AI-generated photos (D14, D15): `npm run photos:copies`. Runs by hand, never at runtime; a test fails when a copy is out of date. (Was: crop and convert stock photos, D9.) |
 
 In production mode (`npm run build && npm start`), the server serves the built SPA and the API from one port, so the app runs as a single process. The Vite dev server proxies `/api` to the API in development.
+
+### Configuration
+
+All settings are environment variables with working defaults, so `npm install && npm run dev` needs none.
+
+| Variable | Read by | Default | Purpose |
+|----------|---------|---------|---------|
+| `PORT` | server | `3001` | Port the API (and, in production, the built app) listens on. |
+| `DATABASE_FILE` | server | `apps/server/data/food.db` | SQLite file; `:memory:` for the e2e run. |
+| `DEMO_MODE` | server | on | Set to `false`, `0`, `off` or `no` to ignore the `X-Demo-*` headers. |
+| `API_URL` | web dev server | `http://localhost:3001` | Where Vite proxies `/api` in development. |
+| `APP_ENV` | web build | unset | `production` builds publish no source maps. |
+| `PLAYWRIGHT_CHROMIUM_PATH` | e2e | unset | Use an installed Chromium instead of Playwright's own. |
+| `CI` | e2e | unset | Set by CI: forbids `test.only`, retries a failed test once, and always starts a fresh server. |
+| `AXE_DETAIL` | e2e | unset | Adds axe's message (such as the contrast it measured) to each element in a failed accessibility scan. |
 
 ### Request flow example: Place order
 
 ```
 CartScreen → usePlaceOrder() (TanStack mutation)
   → POST /api/orders  {restaurantId, fulfillment, items[], expectedTotalCents}  headers: X-Client-Id, Idempotency-Key
-    → routes/orders.ts      parse with PlaceOrderRequest (zod) → 422 on invalid
-    → services/orders.ts    load dishes/sizes/restaurant, check open, sold out, price → 409 with code on failure
-                            compute totals → insert order + items in one transaction
-    → db/ordersRepo.ts      SQL
+    → routes/orderRoutes.ts         parse with PlaceOrderRequest (zod) → 422 on invalid
+    → services/orderService.ts      price with the cart quote: open, sold out, options, total → ServiceError
+                                    (http/errors.ts maps its code to 409, 404 or 422)
+                                    insert order + items in one transaction
+    → db/repositories/ordersRepository.ts   SQL
   ← 201 Order
 → clear cart → navigate /orders/:id
 ```
@@ -515,7 +564,7 @@ type Order = {
 | Search and results | Server | Query cache keyed by `{q, category, filters}` | `keepPreviousData` so the grid doesn't flash while filters change. |
 | Cart prices and availability | Server (authoritative) | `POST /cart/quote` result | Refetched on cart open and on cart change (debounced). |
 | Orders and status | Server | Query cache; status page polls every 5s while `isActive` | Polling stops at terminal status and when the tab is hidden. |
-| **Cart contents** (restaurantId, lines: dishId, sizeId, optionIds, qty, plus display snapshot). Two adds with the same dish, size and options merge into one line; anything different is a new line. | Client | `CartContext` (`useReducer`) persisted to localStorage | Snapshot (name, image, price) is for instant rendering only; never used for the charged total. |
+| **Cart contents** (restaurantId, lines: dishId, sizeId, optionIds, qty, plus display snapshot). Two adds with the same dish, size and options merge into one line; anything different is a new line. | Client | `useCart()`: a pure reducer over a versioned localStorage store, shared by every screen and tab (see Decided defaults) | Snapshot (name, image, price) is for instant rendering only; never used for the charged total. |
 | Recent keywords | Client | localStorage | Last 8. |
 | Selected delivery address | Client | localStorage | From a fixed list of 3. |
 | `clientId` | Client | localStorage | UUID generated on first visit. |
@@ -558,7 +607,7 @@ Decided in D6. The reviewers have no kitchen, payment provider or flaky network 
 - The client sends `X-Demo-Scenario: <name>` and `X-Demo-Latency: <ms>` headers. The server honours them only when `DEMO_MODE=true` (on by default in this demo; off would make the headers no-ops).
 - Server-side scenarios are applied by one module, `services/demoScenarios.ts`, which **overlays** the data for that request (for example, it reports the cart's restaurant as closed). It never writes to the database, so one reviewer's scenario can't affect another's session and nothing needs cleaning up.
 - Network scenarios (offline, timeout) are simulated in the client's fetch wrapper, because a server can't fake its own unreachability.
-- Order scenarios apply to the **next** quote and order request. "Restaurant cancels" applies to orders placed while it is on.
+- Order scenarios apply to every quote and order request while they are on, until the customer turns them off. "Restaurant cancels" applies to orders placed while it is on.
 
 **Scenarios**
 
@@ -573,7 +622,7 @@ Decided in D6. The reviewers have no kitchen, payment provider or flaky network 
 | Ordering | `item_sold_out` | First cart line reported sold out | Line greyed: "Sold out. Remove it to continue." Place order disabled until removed |
 | Ordering | `price_changed` | Prices of cart lines raised 10% | Changed lines show old price struck through and new price; total updated; button reads **Place order · $47.30** so the customer confirms the new total. 409 `PRICE_CHANGED` if they submit the old total |
 | Ordering | `option_unavailable` | One selected size/option reported unavailable | Line flagged: "Large is no longer available." Tap opens the dish to choose again |
-| Ordering | `delivery_unavailable` | Restaurant reports delivery off, pickup on | Fulfillment switches to Pick up with a notice; if the customer chose delivery explicitly, Place order asks them to confirm pickup |
+| Ordering | `delivery_unavailable` | Restaurant reports delivery off, pickup on | Fulfillment switches to Pick up with a notice, and Place order shows the pickup total; there is no separate confirmation (see Decided defaults) |
 | Ordering | `server_error` | Order endpoint returns 503 | "We couldn't place your order. Nothing was charged." with **Try again** |
 | After order | `restaurant_cancels` | Order status becomes `cancelled` at the "Preparing" step | Status page shows "Burger Bistro cancelled your order. You haven't been charged." with **Order again** (refills the cart from the order) |
 
@@ -582,7 +631,7 @@ Decided in D6. The reviewers have no kitchen, payment provider or flaky network 
 | Edge case | Handling |
 |-----------|----------|
 | Restaurant closes between viewing the menu and checkout | Quote on cart open catches it; the server re-checks on submit (409 `RESTAURANT_CLOSED`) |
-| Item sells out between quote and submit | 409 `ITEM_SOLD_OUT` with `details.dishIds`; cart highlights the lines |
+| Item sells out between quote and submit | 409 `ITEM_SOLD_OUT` with `details.problems` (each with its `lineIndex`); cart highlights the lines |
 | Price changes between quote and submit | Client sends `expectedTotalCents`; mismatch → 409 `PRICE_CHANGED`; client re-quotes and asks to confirm |
 | Double tap on Place order | Button disabled while submitting; same idempotency key returns the existing order |
 | Response lost after the order was created | Retry with the same idempotency key returns the original order (200) |
@@ -610,6 +659,8 @@ Target: **WCAG 2.2 AA**, checked with axe in Playwright tests and a manual Voice
 - **Zoom and text size:** layouts work at 200% zoom and with large system font size; no fixed heights on text containers; `user-scalable` is never disabled.
 - **Forms:** search input has a visible label for screen readers ("Search dishes and restaurants"), `type="search"`, `enterkeyhint="search"`.
 - **Language and direction:** `lang="en"` on the document.
+- **Skip link:** the first Tab on every screen reaches "Skip to content", which moves focus to the screen's main content past the header and top bar.
+- **Sticky headers:** the app shell publishes its sticky header's height as `--sticky-top`, so sticky section headers and scroll targets sit below it instead of under it.
 
 ---
 
@@ -650,7 +701,7 @@ All durations and easing curves live in `tokens.css` (and a matching TS constant
 
 ## 12. Seed data
 
-Fictional, generated once and committed as TypeScript fixtures in `apps/server/src/seed/`. `npm run db:reset` rebuilds the database from them.
+Fictional, generated once and committed as TypeScript fixtures in `apps/server/src/seed/`. `npm run db:reset` rebuilds the database from them. The server also reseeds by itself on start when the schema version or a fingerprint of the seed data changes, which clears orders placed before.
 
 - **8 categories:** Burger, Pizza, Hot Dog, Sandwich, Chicken, Salad, Dessert, Drinks.
 - **~14 restaurants** reusing the mock's names (Rose Garden Restaurant, Burger Bistro, Tasty Treat Gallery, Pansi Restaurant, American Spicy Burger Shop, Cafenio Coffee Club, Kaji Firm Kitchen, Kabab Restaurant, Uttora Coffee House...), with varied ratings (3.8 to 4.9), fees (Free to $3.99), times (10 to 45 min), price levels and offer flags so every filter combination has results, and one closed restaurant.
@@ -681,3 +732,5 @@ Not planned for this project. Recorded so the reasoning isn't lost.
 1. **Inline the main stylesheet** (about 9 KB compressed) into `index.html`, so it no longer blocks the first render. Lighthouse estimates up to 300 ms off first paint.
 2. **Switch the shared schemas to `zod/mini`.** Zod is about 83 KB of the 525 KB main script, and its schemas are built at startup, part of a 242 ms long task on a slow phone. `zod/mini` keeps the same runtime checks of every API response with a smaller, tree-shakable API, but every schema in `packages/shared` and the server routes that use them must be rewritten.
 3. **Prerender Home's first screen at build time**, so a phone paints the header and greeting from the HTML before any JavaScript runs. This is the step most likely to reach 100. It adds a build step and hydration, which a client-only app doesn't have today.
+
+**Name the fulfillment on Place order (2026-12-08).** When `delivery_unavailable` (or a restaurant without delivery) switches the cart to Pick up, the notice is the only sign: at a restaurant with free delivery the button's total doesn't change. The button could read **Place pickup order · $12.40** whenever the cart switched away from the customer's choice, which confirms the change without a dialog.
