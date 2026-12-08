@@ -101,6 +101,22 @@ export function cartReducer(cart: Cart, action: CartAction): Cart {
   }
 }
 
+/**
+ * What an add would do: 'added' in full, 'limited' when the line hits the
+ * quantity limit, or 'full' when a new line wouldn't fit (MAX_LINES).
+ */
+export function addOutcome(
+  cart: Cart,
+  action: Extract<CartAction, { type: 'add' }>,
+): 'added' | 'limited' | 'full' {
+  const base = cart.restaurant?.id === action.restaurant.id ? cart : EMPTY_CART;
+  const key = lineKey(action.line.dishId, action.line.sizeId, action.line.optionIds);
+  const before = base.lines.find((l) => l.key === key)?.quantity ?? 0;
+  const after = cartReducer(cart, action).lines.find((l) => l.key === key)?.quantity;
+  if (after === undefined) return 'full';
+  return after - before < action.line.quantity ? 'limited' : 'added';
+}
+
 export function itemCount(cart: Cart): number {
   return cart.lines.reduce((sum, l) => sum + l.quantity, 0);
 }

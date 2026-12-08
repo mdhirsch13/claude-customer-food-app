@@ -28,8 +28,8 @@ const bistroCart: Cart = {
 
 function AddPizza() {
   const [result, setResult] = useState('');
-  const { add, confirmDialog } = useAddToCart(({ added, message }) =>
-    setResult(`${added ? 'added' : 'failed'}: ${message}`),
+  const { add, confirmDialog } = useAddToCart(({ status, message }) =>
+    setResult(`${status}: ${message}`),
   );
   return (
     <>
