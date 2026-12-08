@@ -87,7 +87,7 @@ New questions go here first, then move to the decision log once answered.
 | The Filter mock shows "Restaurant View" behind the sheet, but the arrow comes from the Results filter icon. | Filters are available on the Results screen only. On the Restaurant screen, the menu chips are the filter. | The mock's backdrop looks like a copy-paste leftover. |
 | Results section names and the filtered empty state (added 2026-12-07, M2 part 4). The rows above say "Open Restaurants" and always show category chips when empty. | The restaurant section is titled **Restaurants**, because search and category results list closed restaurants too (see "Closed restaurants"). When filters are on and clearing them would bring results back, the empty state shows **Clear filters** and drops the category chips; otherwise it shows the category chips as with no filters. | The heading stays literally true, and each empty state offers the one next step that works. |
 | Where the cart state lives (added 2026-12-08, M3 part 1). §3 and §7 say `CartContext` with `useReducer`. | The same pure reducer runs over the shared localStorage store (`useLocalStorage`, built on `useSyncExternalStore`) through a `useCart()` hook, with no context provider. The stored cart is checked with a zod schema and has a `version`; anything else is discarded. | One copy of the cart for every screen and browser tab, with no provider to mount, and the reducer stays easy to unit-test. |
-| What a cart quote line says (added 2026-12-08, M3 part 3). §6's quote line has no options and no option problem. | Each quote line also echoes `optionIds` and the current `optionNames`, and `problem` can be `OPTION_UNAVAILABLE` (an option was removed, is unavailable, or the choices break the group's rules). The restaurant block adds `opensAt`. Lines with a problem count 0 toward the subtotal. Cart limits (20 of a line, 50 lines) live in `@food/shared`, so the device cart and the API agree. | The cart shows options on every line, so the quote must name them for the client to refresh names and flag a stale option, not just a stale dish. `opensAt` lets the closed banner say when it reopens (§8.1). |
+| What a cart quote line says (added 2026-12-08, M3 part 3). §6's quote line has no options and no option problem. | Each quote line also echoes `optionIds` and the current `optionNames`, and `problem` can be `OPTION_UNAVAILABLE` (an option was removed, is unavailable, or the choices break the group's rules). The restaurant block adds `opensAt`, and each problem adds `lineIndex` (null for the restaurant). Lines with a problem count 0 toward the subtotal, and no delivery fee is charged when no line can be ordered. Cart limits (20 of a line, 50 lines) live in `@food/shared`, so the device cart and the API agree. | The cart shows options on every line, so the quote must name them for the client to refresh names and flag a stale option, not just a stale dish. `opensAt` lets the closed banner say when it reopens (§8.1). |
 | "See All" on categories and restaurants. | Categories → **All categories** grid screen. Open Restaurants → Results with no category and no query (all open restaurants, filterable). | Reuses existing screens. |
 | Hamburger menu on Home. | Side drawer: Orders, Delivery address, Demo Mode (D6), About this demo. | The icon needs to do something. These are the only extra destinations. |
 | "Deliver to: Viome Lab office ▾". | Opens a sheet with 3 seeded addresses (Viome Lab office, Home, Gym), selection persisted client-side and used at checkout. No address entry form. | Makes the control real without building address management. |
@@ -414,19 +414,26 @@ Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3
 
 `POST /api/cart/quote`. Stateless: the server prices the client's cart without storing it.
 
+> **2026-12-08:** updated to match the contract as built in `packages/shared/src/cart.ts` (M3 part 3): lines echo `optionIds` and the current `optionNames`, `problem` can be `OPTION_UNAVAILABLE`, the restaurant block adds `opensAt`, and each problem carries `lineIndex`. Lines with a problem count 0, and there is no delivery fee when no line can be ordered. The zod schemas are the source of truth.
+
 ```ts
 // request
 { restaurantId: string; fulfillment: 'delivery' | 'pickup';
   items: { dishId: string; sizeId: number | null; optionIds: number[]; quantity: number }[] }   // 1..50 lines, qty 1..20
 
 // response 200
-{ lines: { dishId; sizeId; name; sizeLabel: string | null; imageUrl;
-           unitPriceCents; quantity; lineTotalCents;
-           problem: null | 'SOLD_OUT' | 'SIZE_UNAVAILABLE' | 'NOT_FOUND' }[];
-  subtotalCents; deliveryFeeCents; totalCents;
-  restaurant: { id; name; isOpen; offersDelivery; offersPickup };
-  canPlaceOrder: boolean;
-  problems: { code: ApiError['error']['code']; message: string }[] }
+{ lines: { dishId; sizeId; optionIds: number[];
+           name; sizeLabel: string | null; optionNames: string[]; imageUrl;
+           unitPriceCents; quantity;
+           lineTotalCents;                    // 0 when the line has a problem
+           problem: null | 'SOLD_OUT' | 'SIZE_UNAVAILABLE' | 'OPTION_UNAVAILABLE' | 'NOT_FOUND' }[];
+  subtotalCents;                              // lines without a problem only
+  deliveryFeeCents;                           // 0 for pickup, or when no line can be ordered
+  totalCents;
+  restaurant: { id; name; isOpen; opensAt: string | null; offersDelivery; offersPickup };
+  canPlaceOrder: boolean;                     // true when problems is empty
+  problems: { code: ApiError['error']['code']; message: string;
+              lineIndex: number | null }[] }  // null: about the restaurant, not a line
 ```
 
 ### Orders
@@ -552,7 +559,7 @@ Decided in D6. The reviewers have no kitchen, payment provider or flaky network 
 | Price changes between quote and submit | Client sends `expectedTotalCents`; mismatch → 409 `PRICE_CHANGED`; client re-quotes and asks to confirm |
 | Double tap on Place order | Button disabled while submitting; same idempotency key returns the existing order |
 | Response lost after the order was created | Retry with the same idempotency key returns the original order (200) |
-| Cart contains a dish, size or option that no longer exists | Quote marks the line `NOT_FOUND`; customer removes it |
+| Cart contains a dish, size or option that no longer exists | Quote marks the line `NOT_FOUND` (dish), `SIZE_UNAVAILABLE` or `OPTION_UNAVAILABLE`; customer removes it (2026-12-08: size and option problems added in M3 part 3) |
 | Cart saved in localStorage from an older app version | Cart storage has a `version`; unknown versions are discarded with a one-time toast "Your cart was reset" |
 | Quantity edited to 0 or above 20 | Stepper bounds; server rejects with 422 `VALIDATION` |
 | Opening an order that belongs to another browser | 404 (indistinguishable from not found) |
