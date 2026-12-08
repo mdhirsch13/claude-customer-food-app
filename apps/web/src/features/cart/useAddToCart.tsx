@@ -1,5 +1,5 @@
 import { formatCents } from '@food/shared';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import {
@@ -33,6 +33,12 @@ export function useAddToCart(onResult?: (result: AddResult) => void) {
   const { cart, dispatch } = useCart();
   const [pending, setPending] = useState<AddAction | null>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
+  // The cart as of now, not as of the render that made `add`: quick add awaits
+  // a fetch first, and another add may have landed meanwhile (D1).
+  const cartRef = useRef(cart);
+  useLayoutEffect(() => {
+    cartRef.current = cart;
+  });
 
   function report(action: AddAction, result: AddResult) {
     const { name, imageUrl } = action.line.snapshot;
@@ -42,6 +48,7 @@ export function useAddToCart(onResult?: (result: AddResult) => void) {
 
   function commit(action: AddAction) {
     const { name } = action.line.snapshot;
+    const cart = cartRef.current;
     const outcome = addOutcome(cart, action);
     if (outcome === 'full') {
       report(action, {
@@ -58,6 +65,7 @@ export function useAddToCart(onResult?: (result: AddResult) => void) {
       return;
     }
     const next = cartReducer(cart, action);
+    cartRef.current = next;
     const count = itemCount(next);
     const summary = `${count} ${count === 1 ? 'item' : 'items'}, ${formatCents(estimatedSubtotalCents(next))}`;
     report(
@@ -72,6 +80,7 @@ export function useAddToCart(onResult?: (result: AddResult) => void) {
   }
 
   function add(action: AddAction) {
+    const cart = cartRef.current;
     const otherRestaurant = cart.restaurant !== null && cart.restaurant.id !== action.restaurant.id;
     if (otherRestaurant) setPending(action);
     else commit(action);
