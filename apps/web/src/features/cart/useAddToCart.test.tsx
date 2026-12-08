@@ -85,8 +85,10 @@ describe('useAddToCart', () => {
     const user = userEvent.setup();
     render(<AddPizza />);
     await user.click(screen.getByRole('button', { name: 'Add pizza' }));
-    expect(screen.getByRole('dialog', { name: 'Start a new order?' })).toHaveTextContent(
-      'Burger Bistro',
+    expect(
+      screen.getByRole('alertdialog', { name: 'Start a new order?' }),
+    ).toHaveAccessibleDescription(
+      'Your cart has items from Burger Bistro. Adding this will clear them.',
     );
     expect(screen.getByRole('button', { name: 'Keep current cart' })).toHaveFocus();
 
