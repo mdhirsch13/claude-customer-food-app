@@ -8,6 +8,13 @@
   margin: 0 auto;
   padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
   animation: settle var(--duration-base) var(--ease-out) both;
+  /* Its own layer in a view transition, kept above the dish picture (global.css). */
+  view-transition-name: cart-bar;
+}
+
+/* Not when a page change brings it back (a dish's Back); see global.css. */
+:global(:root:active-view-transition) .dock {
+  animation: none;
 }
 
 @keyframes settle {
