@@ -64,7 +64,8 @@ export function ImageCarousel({
               src={img.url}
               alt={img.alt}
               hint={i === 0 ? hint : img.alt}
-              className={styles.image}
+              // Dish photos are square: on a wide carousel they sit whole on a backdrop instead of being cropped.
+              className={i === 0 ? styles.image : `${styles.image} ${styles.dish}`}
               priority={i === 0}
             />
           </div>
