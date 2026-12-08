@@ -21,8 +21,10 @@ const MENU: MenuSection[] = [
 /** Where each section's top sits in the window; the chips' bottom edge is at 100px. */
 let sectionTops: Record<string, number>;
 
-function renderMenu() {
-  const router = createMemoryRouter([{ path: '/', element: <MenuSections menu={MENU} /> }]);
+function renderMenu(url = '/') {
+  const router = createMemoryRouter([{ path: '/', element: <MenuSections menu={MENU} /> }], {
+    initialEntries: [url],
+  });
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RouterProvider router={router} />
@@ -129,5 +131,19 @@ describe('MenuSections', () => {
     act(() => screen.getAllByRole('link', { name: /Lemonade/ })[0]!.focus());
     await scrollTo({ burger: -1400, pizza: -620, drinks: 60 });
     expect(current()).toBe('Drinks');
+  });
+
+  it.each(['/#menu-drinks', '/?menu=drinks'])('opens a link to a section (%s) there', (url) => {
+    renderMenu(url);
+    expect(window.scrollTo).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 1488, behavior: 'auto' }),
+    );
+    expect(current()).toBe('Drinks');
+  });
+
+  it('ignores a link to a section that this menu does not have', () => {
+    renderMenu('/#menu-sushi');
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(current()).toBe('Burger');
   });
 });

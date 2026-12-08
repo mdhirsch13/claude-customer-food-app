@@ -1,5 +1,6 @@
 import type { MenuSection } from '@food/shared';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useLocation } from 'react-router';
 import { chipClassName } from '../../ui/Chip';
 import { DishGrid } from '../catalog/DishCard';
 import styles from './MenuSections.module.css';
@@ -21,6 +22,14 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
   const navRef = useRef<HTMLElement>(null);
   const sectionsRef = useRef(new Map<string, HTMLElement>());
   const [currentId, setCurrentId] = useState(menu[0]?.category.id ?? null);
+  const { hash, search } = useLocation();
+  // A link to a section (#menu-pizza, or ?menu=pizza from before D18) opens there.
+  const [linkedId] = useState(() => {
+    const id = hash.startsWith('#menu-')
+      ? decodeURIComponent(hash.slice('#menu-'.length))
+      : new URLSearchParams(search).get('menu');
+    return menu.some(({ category }) => category.id === id) ? id : null;
+  });
   // After a tap, the tapped chip stays highlighted until the person scrolls
   // again or moves focus to another section: a short last section may never
   // reach the top, and the highlight would otherwise jump back to the one above it.
@@ -99,6 +108,17 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     };
   }, [menu]);
 
+  // The browser looked for the hash before the menu loaded, so jump there now.
+  // Back has already restored where the person was, so it only applies at the top.
+  useEffect(() => {
+    const section = linkedId && sectionsRef.current.get(linkedId);
+    const nav = navRef.current;
+    if (!linkedId || !section || !nav || window.scrollY !== 0) return;
+    pinnedRef.current = linkedId;
+    setCurrentId(linkedId);
+    scrollBelowChips(section, nav, 'auto');
+  }, [linkedId]);
+
   // Keep the highlighted chip in view inside the sideways-scrolling row.
   useEffect(() => {
     const nav = navRef.current;
@@ -128,11 +148,7 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     event.preventDefault();
     pinnedRef.current = categoryId;
     setCurrentId(categoryId);
-    // The chips stick under the app's own sticky top (--sticky-top), so land below both.
-    const stickyTop = parseFloat(getComputedStyle(nav).top) || 0;
-    const top =
-      section.getBoundingClientRect().top + window.scrollY - stickyTop - nav.offsetHeight - GAP;
-    window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    scrollBelowChips(section, nav, prefersReducedMotion() ? 'auto' : 'smooth');
     // Screen reader and keyboard users continue from the section they chose.
     section.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }
@@ -177,6 +193,15 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
       ))}
     </>
   );
+}
+
+/** Scrolls so the section starts just below the sticky chips. */
+function scrollBelowChips(section: HTMLElement, nav: HTMLElement, behavior: ScrollBehavior) {
+  // The chips stick under the app's own sticky top (--sticky-top), so land below both.
+  const stickyTop = parseFloat(getComputedStyle(nav).top) || 0;
+  const top =
+    section.getBoundingClientRect().top + window.scrollY - stickyTop - nav.offsetHeight - GAP;
+  window.scrollTo({ top, behavior });
 }
 
 function prefersReducedMotion(): boolean {
