@@ -32,6 +32,19 @@ export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: st
   // In production the API also serves the built web app, with an SPA fallback.
   if (!existsSync(dirs.webDistDir)) return;
   const indexHtml = readFileSync(join(dirs.webDistDir, 'index.html'), 'utf8');
+  // Vite puts a content hash in every file name under /assets, so a changed
+  // file gets a new URL: browsers may keep these for a year without asking.
+  // The app page (served for / and as the fallback) names the current hashes,
+  // so browsers must always check it is fresh.
+  app.use('/*', async (c, next) => {
+    await next();
+    if (!c.res.ok || c.req.path.startsWith('/api/') || c.req.path.startsWith('/images/')) return;
+    if (c.req.path.startsWith('/assets/')) {
+      c.header('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (c.res.headers.get('Content-Type')?.startsWith('text/html')) {
+      c.header('Cache-Control', 'no-cache');
+    }
+  });
   app.use('/*', serveStatic({ root: dirs.webDistDir }));
   // Only page navigations get index.html; a missing image or asset is a real 404.
   app.get('*', (c) =>

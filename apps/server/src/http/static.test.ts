@@ -45,6 +45,15 @@ describe('static files', () => {
     expect((await app.request('/assets/missing.js')).status).toBe(404);
   });
 
+  it('lets browsers keep hashed assets for a year, but always revalidate the app page', async () => {
+    const asset = await app.request('/assets/app.js');
+    expect(asset.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+    for (const path of ['/', '/restaurants/rose-garden']) {
+      expect((await app.request(path)).headers.get('Cache-Control')).toBe('no-cache');
+    }
+    expect((await app.request('/assets/missing.js')).headers.get('Cache-Control')).toBeNull();
+  });
+
   it('serves built assets, and the app page for any other navigation', async () => {
     expect(await (await app.request('/assets/app.js')).text()).toBe('console.log(1)');
     const page = await app.request('/restaurants/rose-garden');
