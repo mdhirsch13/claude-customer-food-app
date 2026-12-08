@@ -1,5 +1,5 @@
 import { formatCents } from '@food/shared';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { FoodImage } from '../../ui/FoodImage';
@@ -26,6 +26,9 @@ export function CartSheet() {
   const { pathname } = useLocation();
   // Which sheet the pointer or focus is on; a new add starts unheld.
   const [heldId, setHeldId] = useState<number | null>(null);
+  // Leaving the screen (e.g. View cart) unmounts the sheet before pointerleave
+  // or blur can fire, so release the hold on unmount too.
+  const releaseHoldOnUnmount = useCallback(() => () => setHeldId(null), []);
   const count = itemCount(cart);
 
   const id = feedback?.id;
@@ -51,6 +54,7 @@ export function CartSheet() {
       {visible ? (
         <section
           key={feedback.id}
+          ref={releaseHoldOnUnmount}
           className={styles.sheet}
           aria-label="Cart"
           onPointerEnter={() => setHeldId(feedback.id)}
