@@ -174,6 +174,13 @@ describe('GET /api/typeahead', () => {
     expect(new Set(ranks).size).toBeGreaterThan(1);
   });
 
+  it('puts a name equal to the text first, so the client sees it is whole', async () => {
+    const { suggestions } = await get('/typeahead?q=seattle%20dog&limit=1', TypeaheadResponse);
+    expect(suggestions).toEqual([{ text: 'Seattle Dog', kind: 'dish' }]);
+    const pizza = await get('/typeahead?q=PIZZA&limit=1', TypeaheadResponse);
+    expect(pizza.suggestions[0]?.text).toBe('Pizza');
+  });
+
   it('honours the limit and treats LIKE wildcards literally', async () => {
     expect((await get('/typeahead?q=s&limit=2', TypeaheadResponse)).suggestions).toHaveLength(2);
     expect((await get('/typeahead?q=%25', TypeaheadResponse)).suggestions).toEqual([]);
