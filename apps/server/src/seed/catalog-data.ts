@@ -82,8 +82,6 @@ export const ingredients: SeedIngredient[] = [
   { id: 'beef', name: 'Beef', icon: '🥩' },
   { id: 'chicken', name: 'Chicken', icon: '🍗' },
   { id: 'bacon', name: 'Bacon', icon: '🥓' },
-  { id: 'cheese', name: 'Cheese', icon: '🧀' },
-  { id: 'bun', name: 'Bun', icon: '🍞' },
   { id: 'lettuce', name: 'Lettuce', icon: '🥬' },
   { id: 'tomato', name: 'Tomato', icon: '🍅' },
   { id: 'onion', name: 'Onion', icon: '🧅' },
@@ -94,7 +92,6 @@ export const ingredients: SeedIngredient[] = [
   { id: 'basil', name: 'Basil', icon: '🌿' },
   { id: 'egg', name: 'Egg', icon: '🥚' },
   { id: 'avocado', name: 'Avocado', icon: '🥑' },
-  { id: 'dough', name: 'Dough', icon: '🫓' },
   { id: 'salt', name: 'Salt', icon: '🧂' },
   { id: 'milk', name: 'Milk', icon: '🥛' },
   { id: 'chocolate', name: 'Chocolate', icon: '🍫' },
@@ -104,7 +101,7 @@ export const ingredients: SeedIngredient[] = [
   { id: 'ice', name: 'Ice', icon: '🧊' },
   { id: 'pork', name: 'Pork', icon: '🐖' },
   { id: 'turkey', name: 'Turkey', icon: '🦃' },
-  { id: 'flour', name: 'Wheat flour', icon: '🌾' },
+  { id: 'wheat', name: 'Wheat', icon: '🌾' },
   { id: 'peanut', name: 'Peanut', icon: '🥜' },
   { id: 'olive', name: 'Olive', icon: '🫒' },
 ];
@@ -174,7 +171,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'A quarter-pound beef patty with melted cheddar, crunchy pickles, onion and our tangy house sauce on a toasted brioche bun.',
       priceCents: 1099,
-      ingredients: ['beef', 'cheese!', 'pickles', 'onion', 'bun!'],
+      ingredients: ['beef', 'pickles', 'onion', 'wheat!', 'milk!', 'egg!'],
       optionGroups: burgerOptions,
     },
     {
@@ -184,7 +181,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Flame-grilled beef stacked with smoked bacon, aged cheddar, crispy onions and a sticky hickory BBQ glaze on a toasted brioche bun.',
       priceCents: 1299,
-      ingredients: ['beef', 'bacon', 'pork', 'cheese!', 'onion', 'bun!'],
+      ingredients: ['beef', 'bacon', 'pork', 'onion', 'wheat!', 'milk!', 'egg!'],
       optionGroups: burgerOptions,
     },
     {
@@ -194,7 +191,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Two smashed patties, double American cheese, shredded lettuce, tomato and a peppery special sauce on a toasted brioche bun.',
       priceCents: 1349,
-      ingredients: ['beef', 'cheese!', 'lettuce', 'tomato', 'bun!', 'salt'],
+      ingredients: ['beef', 'lettuce', 'tomato', 'salt', 'wheat!', 'milk!', 'egg!'],
       optionGroups: burgerOptions,
     },
     {
@@ -204,7 +201,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Beef patty with pepper jack, fresh and pickled jalapeños, chipotle mayo and charred onions on a toasted brioche bun. Brings the heat.',
       priceCents: 1199,
-      ingredients: ['beef', 'peppers', 'cheese!', 'egg!', 'onion', 'bun!'],
+      ingredients: ['beef', 'peppers', 'onion', 'wheat!', 'milk!', 'egg!'],
       optionGroups: burgerOptions,
     },
     {
@@ -214,7 +211,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Juicy beef topped with garlicky sautéed mushrooms and melted Swiss cheese on a toasted brioche bun.',
       priceCents: 1249,
-      ingredients: ['beef', 'mushroom', 'cheese!', 'garlic', 'bun!'],
+      ingredients: ['beef', 'mushroom', 'garlic', 'wheat!', 'milk!', 'egg!'],
       optionGroups: burgerOptions,
     },
     {
@@ -224,7 +221,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'House-made black bean and quinoa patty with avocado, lettuce, tomato and lemon-herb mayo on a toasted brioche bun.',
       priceCents: 1149,
-      ingredients: ['avocado', 'lettuce', 'tomato', 'egg!', 'lemon', 'bun!'],
+      ingredients: ['avocado', 'lettuce', 'tomato', 'lemon', 'wheat!', 'milk!', 'egg!'],
       optionGroups: [burgerOptions[1]!],
     },
   ],
@@ -236,7 +233,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'San Marzano tomato sauce, fresh mozzarella and basil on a blistered, slow-proofed crust.',
       priceCents: 1199,
-      ingredients: ['dough!', 'tomato', 'cheese!', 'basil'],
+      ingredients: ['tomato', 'basil', 'wheat!', 'milk!'],
       sizes: pizzaSizes,
       optionGroups: pizzaOptions,
     },
@@ -247,7 +244,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Tomato sauce, mozzarella and a generous layer of cup-and-char pepperoni with a drizzle of hot honey.',
       priceCents: 1299,
-      ingredients: ['dough!', 'tomato', 'cheese!', 'pork', 'peppers'],
+      ingredients: ['tomato', 'pork', 'peppers', 'wheat!', 'milk!'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 150 })),
       optionGroups: pizzaOptions,
     },
@@ -258,7 +255,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Tomato sauce, fresh mozzarella, folds of cured ham and roasted mushrooms on a blistered crust.',
       priceCents: 1399,
-      ingredients: ['dough!', 'tomato', 'cheese!', 'pork', 'mushroom', 'garlic'],
+      ingredients: ['tomato', 'pork', 'mushroom', 'garlic', 'wheat!', 'milk!'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 250 })),
       optionGroups: pizzaOptions,
     },
@@ -268,7 +265,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Smoky BBQ, red onion',
       description: 'BBQ sauce base, grilled chicken, red onion, smoked gouda and fresh cilantro.',
       priceCents: 1399,
-      ingredients: ['dough!', 'chicken', 'onion', 'cheese!'],
+      ingredients: ['chicken', 'onion', 'wheat!', 'milk!'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 200 })),
       optionGroups: pizzaOptions,
     },
@@ -279,16 +276,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Roasted peppers, olives, mushrooms, red onion, tomato and mozzarella on a garlic-oil base.',
       priceCents: 1299,
-      ingredients: [
-        'dough!',
-        'peppers',
-        'olive',
-        'mushroom',
-        'onion',
-        'tomato',
-        'garlic',
-        'cheese!',
-      ],
+      ingredients: ['peppers', 'olive', 'mushroom', 'onion', 'tomato', 'garlic', 'wheat!', 'milk!'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 100 })),
       optionGroups: pizzaOptions,
     },
@@ -300,7 +288,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Mustard, ketchup, relish',
       description: 'All-beef frank in a steamed bun with yellow mustard, ketchup and sweet relish.',
       priceCents: 599,
-      ingredients: ['beef', 'pickles', 'bun!'],
+      ingredients: ['beef', 'pickles', 'wheat!'],
     },
     {
       slug: 'chili-cheese-dog',
@@ -309,7 +297,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Grilled all-beef frank smothered in slow-cooked beef chili and shredded cheddar.',
       priceCents: 799,
-      ingredients: ['beef', 'cheese!', 'onion', 'bun!'],
+      ingredients: ['beef', 'onion', 'wheat!', 'milk!'],
     },
     {
       slug: 'chicago-dog',
@@ -318,7 +306,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'All-beef frank on a poppy-seed bun with mustard, relish, onion, tomato, pickle spear, sport peppers and celery salt.',
       priceCents: 749,
-      ingredients: ['beef', 'tomato', 'pickles', 'peppers', 'onion', 'salt', 'bun!'],
+      ingredients: ['beef', 'tomato', 'pickles', 'peppers', 'onion', 'salt', 'wheat!'],
     },
     {
       slug: 'seattle-dog',
@@ -327,7 +315,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Split and griddled all-beef frank with cream cheese, sweet grilled onions and sliced jalapeños on a toasted bun.',
       priceCents: 749,
-      ingredients: ['beef', 'cheese!', 'onion', 'peppers', 'bun!'],
+      ingredients: ['beef', 'onion', 'peppers', 'wheat!', 'milk!'],
     },
     {
       slug: 'bratwurst',
@@ -336,7 +324,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Beer-simmered pork bratwurst on a pretzel roll with sauerkraut and grain mustard.',
       priceCents: 899,
-      ingredients: ['pork', 'bun!'],
+      ingredients: ['pork', 'wheat!'],
     },
   ],
   sandwich: [
@@ -346,7 +334,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Turkey, bacon, avocado',
       description: 'Roast turkey, crispy bacon, avocado, lettuce and tomato on toasted sourdough.',
       priceCents: 1149,
-      ingredients: ['turkey', 'bacon', 'pork', 'avocado', 'lettuce', 'tomato', 'bun!'],
+      ingredients: ['turkey', 'bacon', 'pork', 'avocado', 'lettuce', 'tomato', 'wheat!'],
     },
     {
       slug: 'grilled-cheese',
@@ -354,7 +342,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Three cheeses, sourdough',
       description: 'Cheddar, gruyère and mozzarella griddled golden on buttery sourdough.',
       priceCents: 849,
-      ingredients: ['cheese!', 'milk!', 'bun!'],
+      ingredients: ['wheat!', 'milk!'],
     },
     {
       slug: 'philly-cheesesteak',
@@ -363,7 +351,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Shaved ribeye, caramelised onions, peppers and melted provolone in a hoagie roll.',
       priceCents: 1349,
-      ingredients: ['beef', 'onion', 'peppers', 'cheese!', 'bun!'],
+      ingredients: ['beef', 'onion', 'peppers', 'wheat!', 'milk!'],
     },
     {
       slug: 'caprese-panini',
@@ -371,7 +359,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Mozzarella, tomato, pesto',
       description: 'Fresh mozzarella, ripe tomato and basil pesto pressed in ciabatta.',
       priceCents: 999,
-      ingredients: ['cheese!', 'tomato', 'basil', 'garlic', 'bun!'],
+      ingredients: ['tomato', 'basil', 'garlic', 'wheat!', 'milk!'],
     },
   ],
   chicken: [
@@ -382,7 +370,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Crispy wings tossed in the sauce of your choice, with celery and blue cheese dip.',
       priceCents: 1199,
-      ingredients: ['chicken', 'peppers', 'milk!', 'garlic'],
+      ingredients: ['chicken', 'peppers', 'garlic', 'milk!'],
       optionGroups: [
         {
           // Required with no default: this dish can't be quick-added (D4).
@@ -404,7 +392,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Buttermilk-fried, 5 pieces',
       description: 'Buttermilk-brined chicken tenders, fried crisp, with honey mustard.',
       priceCents: 999,
-      ingredients: ['chicken', 'milk!', 'egg!', 'salt', 'flour!'],
+      ingredients: ['chicken', 'salt', 'wheat!', 'milk!', 'egg!'],
     },
     {
       slug: 'fried-chicken-bucket',
@@ -412,7 +400,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: '8 pieces, family size',
       description: 'Eight pieces of southern fried chicken with two biscuits. Feeds three or four.',
       priceCents: 2299,
-      ingredients: ['chicken', 'egg!', 'milk!', 'salt', 'garlic', 'flour!'],
+      ingredients: ['chicken', 'salt', 'garlic', 'wheat!', 'milk!', 'egg!'],
     },
     {
       slug: 'grilled-chicken-plate',
@@ -430,7 +418,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Romaine, parmesan, croutons',
       description: 'Crisp romaine, shaved parmesan, garlic croutons and creamy Caesar dressing.',
       priceCents: 949,
-      ingredients: ['lettuce', 'cheese!', 'egg!', 'garlic', 'flour!'],
+      ingredients: ['lettuce', 'garlic', 'wheat!', 'milk!', 'egg!'],
     },
     {
       slug: 'greek-salad',
@@ -439,7 +427,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Tomato, cucumber, red onion, kalamata olives and feta with oregano vinaigrette.',
       priceCents: 999,
-      ingredients: ['tomato', 'olive', 'onion', 'cheese!', 'lemon'],
+      ingredients: ['tomato', 'olive', 'onion', 'lemon', 'milk!'],
     },
     {
       slug: 'cobb-salad',
@@ -447,7 +435,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Chicken, bacon, egg, avocado',
       description: 'Grilled chicken, bacon, egg, avocado, tomato and blue cheese over greens.',
       priceCents: 1249,
-      ingredients: ['chicken', 'bacon', 'pork', 'egg!', 'avocado', 'tomato', 'cheese!'],
+      ingredients: ['chicken', 'bacon', 'pork', 'avocado', 'tomato', 'milk!', 'egg!'],
     },
   ],
   dessert: [
@@ -457,7 +445,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Molten centre, vanilla cream',
       description: 'Warm dark-chocolate cake with a molten centre and vanilla bean cream.',
       priceCents: 799,
-      ingredients: ['chocolate', 'egg!', 'milk!', 'flour!'],
+      ingredients: ['chocolate', 'wheat!', 'milk!', 'egg!'],
     },
     {
       slug: 'cheesecake',
@@ -465,7 +453,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Graham crust, berry compote',
       description: 'Dense, creamy cheesecake on a graham cracker crust with strawberry compote.',
       priceCents: 749,
-      ingredients: ['milk!', 'egg!', 'strawberry', 'flour!'],
+      ingredients: ['strawberry', 'wheat!', 'milk!', 'egg!'],
     },
     {
       slug: 'brownie-sundae',
@@ -473,7 +461,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Fudge brownie, ice cream',
       description: 'Warm fudge brownie, vanilla ice cream, hot fudge and toasted peanuts.',
       priceCents: 849,
-      ingredients: ['chocolate', 'milk!', 'egg!', 'peanut!', 'flour!'],
+      ingredients: ['chocolate', 'wheat!', 'milk!', 'egg!', 'peanut!'],
     },
   ],
   drinks: [
@@ -526,7 +514,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Hand-spun, whipped cream',
       description: 'Thick hand-spun vanilla shake topped with whipped cream.',
       priceCents: 599,
-      ingredients: ['milk!', 'ice'],
+      ingredients: ['ice', 'milk!'],
     },
   ],
 };

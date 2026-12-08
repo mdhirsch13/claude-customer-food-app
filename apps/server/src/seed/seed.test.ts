@@ -31,12 +31,12 @@ describe('seed data', () => {
     expect(count('SELECT COUNT(*) FROM restaurants WHERE is_open = 0')).toBe(1);
   });
 
-  it('only flags ingredients that contain a major allergen (FDA top 9)', () => {
+  it('only flags major allergens (FDA top 9), named as the allergen itself', () => {
     const flagged = db
       .prepare('SELECT DISTINCT ingredient_id FROM dish_ingredients WHERE is_allergen = 1')
       .pluck()
       .all() as string[];
-    const containsMajorAllergen = ['bun', 'cheese', 'dough', 'egg', 'flour', 'milk', 'peanut'];
+    const containsMajorAllergen = ['egg', 'milk', 'peanut', 'wheat'];
     expect(flagged.filter((id) => !containsMajorAllergen.includes(id))).toEqual([]);
   });
 
@@ -90,6 +90,18 @@ describe('seed data', () => {
         .filter((url) => !existsSync(join(config.imagesDir, url.replace(/^\/images\//, '')))),
     );
     expect(missing).toEqual([]);
+  });
+
+  it('flags an allergen on every dish that has it', () => {
+    const flagged = db
+      .prepare('SELECT DISTINCT ingredient_id FROM dish_ingredients WHERE is_allergen = 1')
+      .pluck()
+      .all() as string[];
+    const unflagged = db
+      .prepare('SELECT DISTINCT ingredient_id FROM dish_ingredients WHERE is_allergen = 0')
+      .pluck()
+      .all() as string[];
+    expect(unflagged.filter((id) => flagged.includes(id))).toEqual([]);
   });
 
   it('is idempotent: seeding twice gives the same data', () => {
