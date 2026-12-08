@@ -1,6 +1,6 @@
 # Image prompts
 
-These are the prompts that made the menu photos, copied here word for word so the photo pipeline can be reviewed. The decisions behind them are D14 to D16 in the [decision log](../SPEC.md#decision-log), and [CREDITS.md](../../apps/server/public/images/CREDITS.md) says which generator made which files.
+These are the prompts that made the menu photos, copied here word for word so the photo pipeline can be reviewed. The decisions behind them are D14, D15 and D19 in the [decision log](../SPEC.md#decision-log), and [CREDITS.md](../../apps/server/public/images/CREDITS.md) says which generator made which files.
 
 | Order | Prompt | Given to | What it produced |
 | --- | --- | --- | --- |
