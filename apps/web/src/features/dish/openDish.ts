@@ -22,8 +22,12 @@ function decodeImage(url: string): Promise<void> {
  * Safe to call often: a fresh cached dish isn't fetched again.
  */
 export function prefetchDish(queryClient: QueryClient, dishId: string): Promise<void> {
-  return queryClient
-    .fetchQuery(dishQuery(dishId))
+  return withPicture(queryClient.fetchQuery(dishQuery(dishId)));
+}
+
+/** Waits for a dish's picture to be decoded too. Never rejects. */
+function withPicture(load: Promise<{ dish: { image: { url: string | null } } }>): Promise<void> {
+  return load
     .then(({ dish }) => (dish.image.url ? decodeImage(dish.image.url) : undefined))
     .catch(() => {});
 }
@@ -39,8 +43,13 @@ export function prefetchDish(queryClient: QueryClient, dishId: string): Promise<
 export function dishLoader(queryClient: QueryClient) {
   return async ({ params }: LoaderFunctionArgs): Promise<null> => {
     if (params.dishId) {
+      // A cached dish opens at once, even a stale one (Back, or reopening it
+      // later, or offline); it refreshes in the background.
+      const ready = withPicture(
+        queryClient.ensureQueryData({ ...dishQuery(params.dishId), revalidateIfStale: true }),
+      );
       await Promise.race([
-        prefetchDish(queryClient, params.dishId),
+        ready,
         new Promise((resolve) => setTimeout(resolve, DISH_OPEN_BUDGET_MS)),
       ]);
     }
