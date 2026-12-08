@@ -64,7 +64,8 @@ export function ResultsScreen() {
         }
         actions={
           <>
-            <IconLink to={searchHref} variant="dark" label="Search">
+            {/* On desktop the top bar's search field does this. */}
+            <IconLink to={searchHref} variant="dark" label="Search" className="phone-only">
               <SearchIcon />
             </IconLink>
             <IconButton
