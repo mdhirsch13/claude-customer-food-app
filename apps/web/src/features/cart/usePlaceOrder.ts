@@ -1,5 +1,6 @@
 import type { Order, PlaceOrderRequest } from '@food/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiRequestError } from '../../api/client';
 import { orderKeys, placeOrder } from '../../api/orders';
@@ -87,6 +88,19 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { dispatch } = useCart();
+  // Empty the cart once the cart screen has gone, not on success: emptied before the status
+  // page is up (its code may still be loading), the cart, or the desktop drawer, showed
+  // "Your cart is empty" for a moment. Already gone (left while the order was on its way):
+  // empty it at once.
+  const mounted = useRef(false);
+  const placed = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (placed.current) dispatch({ type: 'clear' });
+    };
+  }, [dispatch]);
 
   const mutation = useMutation<Order, unknown, { body: PlaceOrderRequest; key: string }>({
     mutationFn: ({ body, key }) => placeOrder(body, key),
@@ -97,9 +111,10 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
       queryClient.setQueryData(orderKeys.detail(order.id), order);
       void queryClient.invalidateQueries({ queryKey: orderKeys.all, exact: true });
       writeAttempt(null);
+      if (mounted.current) placed.current = true;
+      else dispatch({ type: 'clear' });
       // Replace the cart in history, so Back from the status page doesn't open an empty cart.
       navigate(`/orders/${order.id}`, { replace: true });
-      dispatch({ type: 'clear' });
     },
     onError: (error) => {
       // The key already placed a different order (a client bug): a new key lets the next tap work.
