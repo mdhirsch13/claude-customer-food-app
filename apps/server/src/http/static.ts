@@ -13,6 +13,15 @@ export function installedPhotoUrl(imagesDir: string): PhotoUrl {
   return (path) => (existsSync(join(imagesDir, path.replace(/^\/images\//, ''))) ? path : null);
 }
 
+/** The encodings an Accept-Encoding header allows, without parameters; those with q=0 are refused. */
+export function acceptedEncodings(header: string): string[] {
+  return header
+    .split(',')
+    .map((entry) => entry.split(';').map((part) => part.trim()))
+    .filter(([name, ...params]) => name && !params.some((p) => /^q=0(?:\.0*)?$/i.test(p)))
+    .map(([name]) => name!.toLowerCase());
+}
+
 export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: string }): void {
   // Photos are named after the dish or restaurant, so a replaced photo keeps its
   // URL (D10). Cache for an hour, not forever, so a new photo shows up the same day.
@@ -49,6 +58,14 @@ export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: st
     } else if (c.res.headers.get('Content-Type')?.startsWith('text/html')) {
       c.header('Cache-Control', 'no-cache');
     }
+  });
+  // serveStatic matches `br` and `gzip` exactly, so `br;q=1.0` would get no compression.
+  app.use('/*', async (c, next) => {
+    const accepted = c.req.header('Accept-Encoding');
+    if (accepted?.includes(';')) {
+      c.req.raw.headers.set('Accept-Encoding', acceptedEncodings(accepted).join(', '));
+    }
+    await next();
   });
   // The build writes .br and .gz copies of text files (the precompress plugin in apps/web/vite.config.ts).
   app.use('/*', serveStatic({ root: dirs.webDistDir, precompressed: true }));
