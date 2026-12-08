@@ -128,4 +128,26 @@ describe('CartSheet', () => {
     act(() => screen.getByRole('link', { name: 'Pansi' }).click());
     expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
   });
+
+  it('gives focus back to the button that added when it closes', () => {
+    render(
+      <MemoryRouter>
+        <button type="button">Add Pizza to cart</button>
+        <CartSheet />
+      </MemoryRouter>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Add Pizza to cart' });
+    act(() => trigger.focus());
+    act(() =>
+      showCartFeedback({
+        status: 'failed',
+        message: "Couldn't add Pizza.",
+        item: { name: 'Pizza', imageUrl: null },
+      }),
+    );
+    const close = screen.getByRole('button', { name: 'Close' });
+    act(() => close.focus());
+    act(() => close.click());
+    expect(trigger).toHaveFocus();
+  });
 });

@@ -1,5 +1,5 @@
 import { formatCents } from '@food/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { FoodImage } from '../../ui/FoodImage';
@@ -32,6 +32,14 @@ export function CartSheet() {
   const count = itemCount(cart);
 
   const id = feedback?.id;
+  // The sheet doesn't take focus, so whatever has it when the sheet opens
+  // (the "+" or Add to cart button) is where focus goes back on close (SPEC §9).
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (id === undefined) return;
+    const focused = document.activeElement;
+    returnFocusRef.current = focused instanceof HTMLElement ? focused : null;
+  }, [id]);
   const held = id !== undefined && heldId === id;
   const autoHide = feedback !== null && feedback.status !== 'failed' && !held;
   useEffect(() => {
@@ -45,6 +53,22 @@ export function CartSheet() {
   useEffect(() => clearCartFeedback(), [pathname]);
 
   const visible = feedback !== null && pathname !== '/cart';
+
+  /** Closes from inside the sheet, so focus would otherwise fall to <body>. */
+  function close(sheetId: number) {
+    const target = returnFocusRef.current;
+    dismissCartFeedback(sheetId);
+    if (target?.isConnected && target !== document.body) {
+      target.focus();
+      return;
+    }
+    // The trigger is gone (e.g. the second-restaurant dialog): start at the screen's heading.
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }
 
   return (
     <>
@@ -68,7 +92,7 @@ export function CartSheet() {
             if (!event.currentTarget.contains(event.relatedTarget)) setHeldId(null);
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') dismissCartFeedback(feedback.id);
+            if (event.key === 'Escape') close(feedback.id);
           }}
         >
           <div className={styles.row}>
@@ -95,7 +119,7 @@ export function CartSheet() {
               type="button"
               className={styles.close}
               aria-label="Close"
-              onClick={() => dismissCartFeedback(feedback.id)}
+              onClick={() => close(feedback.id)}
             >
               <CloseIcon size={18} />
             </button>
