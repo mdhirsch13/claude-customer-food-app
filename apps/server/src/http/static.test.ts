@@ -137,6 +137,20 @@ describe('static files', () => {
     expect(await page.text()).toContain('<title>app</title>');
   });
 
+  it('sends security headers with pages, photos and the API alike', async () => {
+    for (const path of ['/', '/images/dishes/cobb-salad.webp', '/api/health']) {
+      const res = await app.request(path);
+      const csp = res.headers.get('Content-Security-Policy') ?? '';
+      expect(csp).toContain("default-src 'self'");
+      expect(csp).toContain("script-src 'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+      expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+      expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+      expect(res.headers.get('Strict-Transport-Security')).toBeNull();
+    }
+  });
+
   it('leaves unknown API paths to the API, as JSON', async () => {
     const res = await app.request('/api/nope');
     expect(res.status).toBe(404);
