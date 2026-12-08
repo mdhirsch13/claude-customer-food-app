@@ -64,12 +64,15 @@
   font-weight: 700;
 }
 
-/* A line the server says can't be ordered: dimmed, with the reason. */
-.blocked .image,
-.blocked .name,
-.blocked .details,
-.blocked .price {
+/* A line the server says can't be ordered: picture dimmed, text greyed
+   (not faded, so it keeps 4.5:1 contrast), with the reason. */
+.blocked .image {
   opacity: 0.5;
+}
+
+.blocked .name,
+.blocked .price {
+  color: var(--muted);
 }
 
 .problem {
