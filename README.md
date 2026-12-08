@@ -47,7 +47,10 @@ Then open **http://localhost:5173**. To try it on a phone on the same Wi-Fi, run
 ```bash
 npm run build   # builds the web app into apps/web/dist
 npm start       # one process on http://localhost:3001 serves the API and the built app
+npm run preview # both steps in one
 ```
+
+The server sends files under `/assets` with a one-year immutable cache (their names carry a content hash) and the app page with `no-cache`, so a new build shows up on the next load. The build also writes Brotli and gzip copies of text files, and the server sends whichever the browser accepts.
 
 ### Demo Mode
 
