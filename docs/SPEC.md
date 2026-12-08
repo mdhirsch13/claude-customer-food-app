@@ -346,6 +346,7 @@ Overlays without their own route: cart sheet (after add), menu drawer, address s
 **Cart & checkout** `/cart`
 - Restaurant name (link), line items (image, name, size, unit price, stepper, remove), Delivery / Pick up segmented control, address row, payment row ("Pay on delivery"), breakdown, **Place order**.
 - Empty state: "Your cart is empty" + **Browse restaurants**.
+- Since 2026-12-08 (asked by Maxwell): the restaurant link always sits on its own line under "Your order · N items". Side by side, reaching 10 items wrapped it and moved every line down just as the person was tapping + or remove.
 
 **Order status** `/orders/:id`
 - "Order placed" header with order number, status tracker, ETA, restaurant, items, totals, **Back to home**, link to Orders.
