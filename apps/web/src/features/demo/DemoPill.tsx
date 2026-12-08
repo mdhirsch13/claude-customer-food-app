@@ -1,6 +1,6 @@
 import { isDemoActive, useDemoMode } from '../../lib/demoMode';
 import { setDemoSheetOpen } from './demoSheet';
-import { scenarioLabel } from './scenarios';
+import { demoSummary } from './scenarios';
 import styles from './DemoPill.module.css';
 
 /**
@@ -10,10 +10,6 @@ import styles from './DemoPill.module.css';
 export function DemoPill() {
   const [settings] = useDemoMode();
   if (!isDemoActive(settings)) return null;
-  const parts = [
-    settings.scenario ? scenarioLabel(settings.scenario) : null,
-    settings.latencyMs > 0 ? `${settings.latencyMs / 1000}s delay` : null,
-  ].filter(Boolean);
   return (
     <div className={styles.wrap}>
       <button
@@ -23,7 +19,7 @@ export function DemoPill() {
         onClick={() => setDemoSheetOpen(true)}
       >
         <span className={styles.dot} aria-hidden="true" />
-        Demo: {parts.join(' · ')}
+        Demo: {demoSummary(settings)}
         <span className="visually-hidden">. Change Demo Mode</span>
       </button>
     </div>
