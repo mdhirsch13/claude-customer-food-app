@@ -11,7 +11,36 @@ const browse = { cartBar: true };
  * Home is in the main bundle because most visits start there. Every other screen
  * is its own chunk, fetched the first time its route matches; the router waits
  * for it before switching screens, so there is no blank state in between.
+ * prefetchScreens() fetches them all once the app is idle, so that wait is
+ * usually zero.
  */
+const screens = {
+  search: () =>
+    import('../features/search/SearchScreen').then((m) => ({ Component: m.SearchScreen })),
+  results: () =>
+    import('../features/results/ResultsScreen').then((m) => ({ Component: m.ResultsScreen })),
+  categories: () =>
+    import('../features/categories/CategoriesScreen').then((m) => ({
+      Component: m.CategoriesScreen,
+    })),
+  restaurant: () =>
+    import('../features/restaurant/RestaurantScreen').then((m) => ({
+      Component: m.RestaurantScreen,
+    })),
+  dish: () => import('../features/dish/DishScreen').then((m) => ({ Component: m.DishScreen })),
+  cart: () => import('../features/cart/CartScreen').then((m) => ({ Component: m.CartScreen })),
+  orders: () =>
+    import('../features/orders/OrdersScreen').then((m) => ({ Component: m.OrdersScreen })),
+  orderStatus: () =>
+    import('../features/orders/OrderStatusScreen').then((m) => ({
+      Component: m.OrderStatusScreen,
+    })),
+  notFound: () =>
+    import('../features/not-found/NotFoundScreen').then((m) => ({
+      Component: m.NotFoundScreen,
+    })),
+};
+
 export const routes = [
   {
     element: <AppShell />,
@@ -26,73 +55,38 @@ export const routes = [
         ErrorBoundary: RouteError,
         children: [
           { path: '/', handle: browse, element: <HomeScreen /> },
-          {
-            path: '/search',
-            handle: browse,
-            lazy: () =>
-              import('../features/search/SearchScreen').then((m) => ({
-                Component: m.SearchScreen,
-              })),
-          },
-          {
-            path: '/results',
-            handle: browse,
-            lazy: () =>
-              import('../features/results/ResultsScreen').then((m) => ({
-                Component: m.ResultsScreen,
-              })),
-          },
-          {
-            path: '/categories',
-            handle: browse,
-            lazy: () =>
-              import('../features/categories/CategoriesScreen').then((m) => ({
-                Component: m.CategoriesScreen,
-              })),
-          },
-          {
-            path: '/restaurants/:restaurantId',
-            handle: browse,
-            lazy: () =>
-              import('../features/restaurant/RestaurantScreen').then((m) => ({
-                Component: m.RestaurantScreen,
-              })),
-          },
-          {
-            path: '/dishes/:dishId',
-            lazy: () =>
-              import('../features/dish/DishScreen').then((m) => ({ Component: m.DishScreen })),
-          },
-          {
-            path: '/cart',
-            lazy: () =>
-              import('../features/cart/CartScreen').then((m) => ({ Component: m.CartScreen })),
-          },
-          {
-            path: '/orders',
-            lazy: () =>
-              import('../features/orders/OrdersScreen').then((m) => ({
-                Component: m.OrdersScreen,
-              })),
-          },
-          {
-            path: '/orders/:orderId',
-            lazy: () =>
-              import('../features/orders/OrderStatusScreen').then((m) => ({
-                Component: m.OrderStatusScreen,
-              })),
-          },
-          {
-            path: '*',
-            lazy: () =>
-              import('../features/not-found/NotFoundScreen').then((m) => ({
-                Component: m.NotFoundScreen,
-              })),
-          },
+          { path: '/search', handle: browse, lazy: screens.search },
+          { path: '/results', handle: browse, lazy: screens.results },
+          { path: '/categories', handle: browse, lazy: screens.categories },
+          { path: '/restaurants/:restaurantId', handle: browse, lazy: screens.restaurant },
+          { path: '/dishes/:dishId', lazy: screens.dish },
+          { path: '/cart', lazy: screens.cart },
+          { path: '/orders', lazy: screens.orders },
+          { path: '/orders/:orderId', lazy: screens.orderStatus },
+          { path: '*', lazy: screens.notFound },
         ],
       },
     ],
   },
 ];
+
+/**
+ * Downloads every screen's chunk while the browser is idle, so a first tap
+ * switches screens at once instead of waiting on the network, and screens
+ * still open if the phone goes offline later. All together they are about
+ * 20 KB compressed. A failure is ignored: the route fetches its chunk again
+ * when it's needed, and RouteError handles it if that fails too.
+ */
+export function prefetchScreens() {
+  const run = () => {
+    for (const load of Object.values(screens)) load().catch(() => {});
+  };
+  // Safari has no requestIdleCallback.
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(run, { timeout: 3000 });
+  } else {
+    setTimeout(run, 1000);
+  }
+}
 
 export const router = createBrowserRouter(routes);
