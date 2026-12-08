@@ -3,7 +3,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import type { Hono } from 'hono';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { PhotoUrl } from '../services/catalogService';
+import type { PhotoUrl } from '../services/rows';
 
 /**
  * Photos are added by hand (D10). Missing ones are reported as null so the web
