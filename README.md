@@ -62,7 +62,7 @@ To run one workspace's tests, use `npm test -w @food/server` (or `@food/web`, `@
 What the tests cover today:
 
 - **`packages/shared`**: filters round-tripping through the URL, and query validation.
-- **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
+- **`apps/server`**: every catalog endpoint and the cart quote (prices, delivery fee, stale lines, a closed restaurant, pickup it doesn't offer, bad requests), called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
 - **`apps/web`**: the time-of-day greeting, the earliest opening time, dish prices with sizes, options and quantity, and which required choices are missing, the cart merging lines and keeping quantities in range, the "Start a new order?" dialog focusing Keep and replacing the cart only on Start new order, the cart screen changing quantities, removing lines and keeping focus in the list, quick add using the default size and options or opening the details when a choice is needed, the cart sheet sliding away after an add unless it has focus (a failure stays until closed), the cart bar showing only on browse screens with items in the cart, arrow-key focus in the radio group, the address sheet keeping itself open while the arrow keys change the address, opening it from the side menu, the Filters dialog applying a draft only on Filter, and recent searches (Testing Library, the way a user would use it).
 
 ## Project layout
@@ -71,7 +71,7 @@ What the tests cover today:
 apps/
   server/src/
     routes/         HTTP only: parse input, call a service, shape the response
-    services/       business rules (search semantics, mapping rows to API shapes)
+    services/       business rules (search semantics, cart pricing, mapping rows to API shapes)
     db/             schema.sql, connection, repositories (all SQL lives here)
     http/           JSON errors, and serving photos and the built web app
     seed/           fictional catalog data and the seeding script
@@ -120,4 +120,4 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 | M2 | Catalog API, database and seed, browsing screens (Home, Search, Results, Filters, Categories, Restaurant, Dish), loading, empty and error states | Done, in five PRs |
 | M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | In progress: cart, Add to cart, second-restaurant prompt, cart lines, quick add, cart sheet and cart bar done |
 | M4 | Placing orders, Demo Mode failure scenarios, order status and history | |
-| M5 | Motion, desktop layout and top bar (D11), accessibility audit, Playwright end-to-end flows | |
+| M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), accessibility audit, Playwright end-to-end flows | |
