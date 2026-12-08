@@ -1,6 +1,6 @@
 # Customer Food App: Specification
 
-Status: Milestone 1, D1 to D9 and D11 decided · Last updated 2026-12-07
+Status: D1 to D14 decided, none open · Last updated 2026-12-08
 
 This document is the single source of truth for what we are building and why. Code should follow it; when the code needs to diverge, update this file in the same change.
 
@@ -32,7 +32,7 @@ New questions go here first, then move to the decision log once answered.
 
 | # | Question | Proposed default | Why |
 |---|----------|------------------|-----|
-| D10 | **How do the D9 photos get into the repo?** The cloud environment the app is built in can't reach Unsplash, Pexels or Openverse (its network policy blocks them), so it can't download the photos itself. | Maxwell downloads the photos, one per file name listed in `apps/server/public/images/README.md` (added with the photos milestone), from Unsplash/Pexels, and drops them into that folder. A `sharp` script then resizes them. Until then, every image shows an illustrated placeholder, so nothing is blocked. Alternative: allow those hosts in the environment's network policy, and Claude fetches them. | Keeps D9 without waiting on it. The image fallback is needed for broken images anyway. |
+| | _None open. D10 was answered by D14._ | | |
 
 ### Decision log
 
@@ -46,7 +46,7 @@ New questions go here first, then move to the decision log once answered.
 | D6 | **Demo Mode control panel, covering the order edge cases.** | 2026-12-07 | Full scenario list in [§8.1](#81-demo-mode-and-edge-cases). |
 | D7 | ~~AI-generated images instead of stock photos.~~ Superseded by D9. | 2026-12-07 | AI generation was chosen first, but no image model is available in the build environment, so D9 reverts to the original proposal. |
 | D8 | **Dishes can have add-on options.** | 2026-12-07 | Option groups per dish, e.g. "Extras" (multi-select, "Bacon +$2.00") or "Spice level" (single-select, one default). Shown on the dish screen under Size. Quick add (D4) includes default options; a dish whose required group has no default opens details instead. Cart lines are identified by dish + size + options. Tables in [§5](#5-data-model). Built in M3. |
-| D9 | **Royalty-free food photos, bundled in the repo.** | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
+| D9 | ~~**Royalty-free food photos, bundled in the repo.**~~ Superseded by D14. | 2026-12-07 | Real photos from Unsplash or Pexels (both licences allow free use without attribution; we credit them anyway in `assets/CREDITS.md`). About 14 restaurant heroes, 24 dishes and 8 category images, resized to WebP at 400w and 800w (~3 to 4 MB total) and served as static files. No hotlinking. Picked to avoid real brand logos or recognisable faces. |
 | D11 | **Build the desktop top bar (§10) in M5.** | 2026-12-07 | At 1024px and wider, §10's persistent top bar (logo, address, inline search with a suggestions popover, Orders, Cart) is built in M5, once Search (M2 part 4) and Orders (M4) exist for it to hold. Until then, wider screens keep the phone header with a 3-column restaurant grid. |
 | D12 | **Make the "Start a new order?" buttons the same size, with Keep as the primary (M5).** | 2026-12-08 | In the D1 dialog, **Keep current cart** becomes the filled primary button, since it is the safe default and already has focus. **Start new order** becomes the outlined secondary. Both get the same height and type style. Today the primary variant is 62px and uppercase while the secondary is 44px in sentence case, so the button that clears the cart is the loudest one. Asked by Maxwell after M3 part 2; built in M5 with the rest of the polish. |
 | D13 | **Animate the order step that is underway (M5).** | 2026-12-08 | On the order status tracker, the next step not yet reached (Preparing after Confirmed, then On the way or Ready for pickup) shows an in-progress animation, such as a pulsing ring on its circle and a line filling toward it, so the customer can see work is happening between steps. Done steps stay ticked; the animation stops on a terminal status. With reduced motion it is a static highlighted ring instead. Asked by Maxwell after M4 part 2; built in M5 with the rest of the motion work. |
@@ -643,7 +643,7 @@ Fictional, generated once and committed as TypeScript fixtures in `apps/server/s
 - **8 categories:** Burger, Pizza, Hot Dog, Sandwich, Chicken, Salad, Dessert, Drinks.
 - **~14 restaurants** reusing the mock's names (Rose Garden Restaurant, Burger Bistro, Tasty Treat Gallery, Pansi Restaurant, American Spicy Burger Shop, Cafenio Coffee Club, Kaji Firm Kitchen, Kabab Restaurant, Uttora Coffee House...), with varied ratings (3.8 to 4.9), fees (Free to $3.99), times (10 to 45 min), price levels and offer flags so every filter combination has results, and one closed restaurant.
 - **~8 to 10 dishes per restaurant**, realistic prices, 3 to 6 ingredients each, sizes only on pizzas (10″/14″/16″) and fountain sodas (S/M/L) per D5, a few option groups on burgers and pizzas (D8), a handful marked popular, **one sold out**.
-- **Images (D9):** one royalty-free hero photo per restaurant, one per distinct dish (shared across restaurants where the dish is the same kind), one icon per category. A restaurant's carousel is its hero plus photos of 2 to 4 of its dishes, at least one from each category it offers (asked by Maxwell, 2026-12-08). Converted to WebP at 400w and 800w.
+- **Images (D14):** one AI-generated photo per restaurant (1600×900), one per distinct dish (1200×1200, shared across restaurants where the dish is the same kind), one per category (512×512), credited in `apps/server/public/images/CREDITS.md`. A restaurant's carousel is its photo plus photos of 2 to 4 of its dishes, at least one from each category it offers (asked by Maxwell, 2026-12-08). Each ships as a single WebP; smaller copies for thumbnails are a possible later improvement.
 - **3 delivery addresses** (client-side constant).
 
 ---
