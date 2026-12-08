@@ -232,8 +232,8 @@ Where I'd push back on the usual shape of a "TS monorepo":
 ├── docs/
 │   ├── SPEC.md           this file, with the decision log
 │   └── prompts/          the prompts that made the menu photos (D14, D15, D19)
-├── designs/          the design PNGs
-└── CLAUDE.md         conventions for working in this repo
+├── designs/              the design PNGs
+└── CLAUDE.md             conventions for working in this repo
 ```
 
 Dependency rule: `web → shared`, `server → shared`, never `web ↔ server`. Inside the server: `routes → services → db`. Routes do HTTP only (parse, call a service, shape the response), services hold rules and never see HTTP, repositories hold SQL and nothing else.
