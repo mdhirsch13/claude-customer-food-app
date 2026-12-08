@@ -143,7 +143,10 @@ export function CartSheet() {
           className={`${styles.sheet} ${styles.leaving}`}
           aria-hidden="true"
           inert
-          onAnimationEnd={() => setLeaving(null)}
+          // Only its own slide: animationend bubbles up from anything inside.
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setLeaving(null);
+          }}
         >
           <SheetBody feedback={leaving.feedback} count={count} total={total} onClose={() => {}} />
         </section>
