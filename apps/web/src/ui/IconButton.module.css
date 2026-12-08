@@ -50,3 +50,13 @@
   line-height: 18px;
   text-align: center;
 }
+
+.bump {
+  animation: bump 300ms var(--ease-out);
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.3);
+  }
+}

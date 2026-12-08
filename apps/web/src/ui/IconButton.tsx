@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import styles from './IconButton.module.css';
 
@@ -12,15 +12,30 @@ interface CommonProps {
   children: ReactNode;
 }
 
+/**
+ * The count in the corner. When it changes after the screen opened (an item
+ * was added), it gives a small bump (SPEC §11); keying by the value replays
+ * the animation on each change, but not on arrival at a screen.
+ */
+function Badge({ value }: { value: number }) {
+  const [atMount] = useState(value);
+  const changed = value !== atMount;
+  return (
+    <span
+      key={value}
+      className={[styles.badge, changed && styles.bump].filter(Boolean).join(' ')}
+      aria-hidden="true"
+    >
+      {value > 9 ? '9+' : value}
+    </span>
+  );
+}
+
 function Content({ badge, children }: Pick<CommonProps, 'badge' | 'children'>) {
   return (
     <>
       {children}
-      {badge ? (
-        <span className={styles.badge} aria-hidden="true">
-          {badge > 9 ? '9+' : badge}
-        </span>
-      ) : null}
+      {badge ? <Badge value={badge} /> : null}
     </>
   );
 }
