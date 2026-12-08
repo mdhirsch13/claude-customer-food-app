@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 export type Db = Database.Database;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const schemaSql = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 
 /**
