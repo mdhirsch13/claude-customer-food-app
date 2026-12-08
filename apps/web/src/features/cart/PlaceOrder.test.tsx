@@ -154,4 +154,16 @@ describe('Place order', () => {
     expect(orders[1]!.body.expectedTotalCents).toBe(3099);
     expect(orders[1]!.key).not.toBe(orders[0]!.key);
   });
+
+  it('clears a failure once the customer changes the cart', async () => {
+    const user = userEvent.setup();
+    serve([failure(503, 'SIMULATED_FAILURE', 'Unavailable')]);
+    renderCheckout();
+    await user.click(await placeButton());
+    const message = "We couldn't place your order. Nothing was charged.";
+    expect(await screen.findByText(message)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Increase Pizza' }));
+    await waitFor(() => expect(screen.queryByText(message)).not.toBeInTheDocument());
+  });
 });
