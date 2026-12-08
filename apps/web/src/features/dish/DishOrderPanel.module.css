@@ -31,3 +31,17 @@
 .price {
   font-size: 1.75rem;
 }
+
+/* A failed add in the desktop modal (the cart sheet is hidden under it). */
+.failure {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.failure:empty {
+  display: none;
+}

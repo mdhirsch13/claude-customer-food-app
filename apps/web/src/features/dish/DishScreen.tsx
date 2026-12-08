@@ -2,6 +2,7 @@ import type { DishDetail } from '@food/shared';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useDish } from '../../api/catalog';
+import { useCloseIfUnderneath } from '../../app/overlay';
 import { useDocumentTitle } from '../../lib/hooks';
 import { FoodImage } from '../../ui/FoodImage';
 import { RestaurantMeta } from '../../ui/RestaurantMeta';
@@ -46,6 +47,8 @@ export function DishScreen() {
 function DishDetails({ dish }: { dish: DishDetail }) {
   const [selection, setSelection] = useState<DishSelection>(() => defaultSelection(dish));
   const r = dish.restaurant;
+  // In the desktop modal over this restaurant's menu, the link just closes the modal.
+  const closeIfUnderneath = useCloseIfUnderneath(`/restaurants/${r.id}`);
 
   return (
     <article className={styles.screen}>
@@ -66,7 +69,10 @@ function DishDetails({ dish }: { dish: DishDetail }) {
           <h1 className={styles.name}>{dish.name}</h1>
           <p className={styles.description}>{dish.description}</p>
           <p className={styles.from}>
-            From <Link to={`/restaurants/${r.id}`}>{r.name}</Link>
+            From{' '}
+            <Link to={`/restaurants/${r.id}`} onClick={closeIfUnderneath}>
+              {r.name}
+            </Link>
           </p>
           <RestaurantMeta
             rating={dish.rating}

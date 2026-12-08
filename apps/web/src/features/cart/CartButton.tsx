@@ -1,3 +1,4 @@
+import { useOverlayLink } from '../../app/overlay';
 import { BagIcon } from '../../ui/icons';
 import { IconLink } from '../../ui/IconButton';
 import { itemCount } from './cart';
@@ -10,6 +11,7 @@ export function CartButton({ className }: { className?: string }) {
   return (
     <IconLink
       to="/cart"
+      {...useOverlayLink()}
       variant="dark"
       label={count ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}` : 'Cart, empty'}
       badge={count}

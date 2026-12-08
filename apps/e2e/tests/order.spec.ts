@@ -15,7 +15,8 @@ test('browse, add to cart, place an order and follow it', async ({ page }) => {
   await sheet.getByRole('link', { name: 'View cart' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Cart' })).toBeVisible();
-  await expect(page.getByText('Margherita')).toBeVisible();
+  // The cart's own line (on desktop the restaurant's menu is still underneath the drawer).
+  await expect(page.getByRole('button', { name: 'Increase Margherita' })).toBeVisible();
   const placeOrder = page.getByRole('button', { name: /Place order/ });
   await expect(placeOrder).toBeEnabled();
   await placeOrder.click();

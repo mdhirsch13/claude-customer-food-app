@@ -9,6 +9,7 @@ import { CartButton } from '../cart/CartButton';
 import { ScreenHeader } from '../catalog/ScreenHeader';
 import { LiveSuggestions } from './LiveSuggestions';
 import { PopularRail, SuggestionList, SuggestionSkeleton } from './SearchSuggestions';
+import { useInlineCompletion } from './useInlineCompletion';
 import { useSubmitSearch } from './useSubmitSearch';
 import styles from './SearchScreen.module.css';
 
@@ -21,6 +22,7 @@ export function SearchScreen() {
   const [text, setText] = useState(params.get('q') ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
   const { submit: submitSearch, recents } = useSubmitSearch();
+  const completion = useInlineCompletion({ text, setText, inputRef });
 
   const query = useDebouncedValue(text.trim(), 250);
   const typing = query.length >= MIN_QUERY;
@@ -33,7 +35,7 @@ export function SearchScreen() {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    submit(text);
+    submit(completion.textToSearch);
   }
 
   return (
@@ -60,7 +62,9 @@ export function SearchScreen() {
             placeholder="Search dishes, restaurants"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            {...completion.inputProps}
           />
+          {completion.ghost}
           {text ? (
             <button
               type="button"

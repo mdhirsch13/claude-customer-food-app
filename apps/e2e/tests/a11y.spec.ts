@@ -175,6 +175,13 @@ test.describe('no axe violations in dialogs and overlays', () => {
     await expectNoViolations(page);
   });
 
+  test('⋯ menu on a dish', async ({ page }) => {
+    await open(page, DISH, 'Margherita');
+    await page.getByRole('button', { name: 'More actions for Margherita' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Share' })).toBeFocused();
+    await expectNoViolations(page);
+  });
+
   test('offline banner and Demo pill', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() =>
@@ -185,11 +192,36 @@ test.describe('no axe violations in dialogs and overlays', () => {
     await expectNoViolations(page);
   });
 
+  test('dish modal and cart drawer (desktop)', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'They are pages below 1024px');
+    await open(page, '/restaurants/pansi-restaurant', 'Pansi Restaurant');
+    await page.getByRole('link', { name: /^Margherita/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Dish details' })).toBeVisible();
+    await expectNoViolations(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: /^Cart/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Your cart' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('top bar suggestions (desktop)', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The top bar shows from 1024px');
     await open(page, '/', /Hey Viome/);
-    await page.getByRole('banner').getByRole('searchbox').fill('burg');
-    await expect(page.getByRole('link', { name: /Burger Bistro/ })).toBeVisible();
+    const bar = page.getByRole('banner');
+    await bar.getByRole('searchbox').fill('burg');
+    // Home lists Burger Bistro too, so wait for the popover's own restaurant row
+    // (the dish row "Rockin' Burger · Burger Bistro" matches a looser name).
+    await expect(bar.getByRole('link', { name: /^Burger Bistro/ })).toBeVisible();
+    // Visible isn't enough: mid fade-in the popover is part transparent and axe
+    // can measure low contrast. Scan once its animations have finished.
+    await page.locator('#top-search-input').evaluate((input) =>
+      Promise.all(
+        document
+          .getElementById(input.getAttribute('aria-controls') ?? '')!
+          .getAnimations({ subtree: true })
+          .map((a) => a.finished),
+      ),
+    );
     await expectNoViolations(page);
   });
 });
