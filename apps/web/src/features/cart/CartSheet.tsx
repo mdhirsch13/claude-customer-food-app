@@ -5,7 +5,12 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import { FoodImage } from '../../ui/FoodImage';
 import { CloseIcon } from '../../ui/icons';
 import { estimatedSubtotalCents, itemCount } from './cart';
-import { clearCartFeedback, dismissCartFeedback, useCartFeedback } from './cartFeedback';
+import {
+  clearCartFeedback,
+  dismissCartFeedback,
+  useCartFeedback,
+  type CartFeedback,
+} from './cartFeedback';
 import { useCart } from './useCart';
 import styles from './CartSheet.module.css';
 
@@ -13,6 +18,15 @@ import styles from './CartSheet.module.css';
 export const SHEET_MS = 4000;
 
 const TITLES = { added: 'Added to cart', limited: 'Added up to the limit', failed: "Couldn't add" };
+
+/**
+ * The live-region text for an add. Every other add gets a trailing no-break
+ * space, so the same message twice in a row (e.g. at the quantity limit) still
+ * changes the region and is announced again.
+ */
+function announcement({ id, message }: CartFeedback): string {
+  return id % 2 ? message : `${message}\u00a0`;
+}
 
 /**
  * Slides up from the bottom after an add (SPEC §1), so the customer sees it
@@ -74,10 +88,10 @@ export function CartSheet() {
     <>
       {/* Mounted all the time, so screen readers announce each new message. */}
       <p className="visually-hidden" role="status">
-        {feedback && feedback.status !== 'failed' ? feedback.message : ''}
+        {feedback && feedback.status !== 'failed' ? announcement(feedback) : ''}
       </p>
       <p className="visually-hidden" role="alert">
-        {feedback?.status === 'failed' ? feedback.message : ''}
+        {feedback?.status === 'failed' ? announcement(feedback) : ''}
       </p>
       {visible ? (
         <section

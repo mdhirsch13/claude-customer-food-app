@@ -150,4 +150,18 @@ describe('CartSheet', () => {
     act(() => close.click());
     expect(trigger).toHaveFocus();
   });
+
+  it('announces the same message again when it repeats', () => {
+    renderSheet();
+    const limited = {
+      status: 'limited' as const,
+      message: 'You can have up to 20 of one item.',
+      item: { name: 'Pizza', imageUrl: null },
+    };
+    act(() => showCartFeedback(limited));
+    const first = screen.getByRole('status').textContent;
+    act(() => showCartFeedback(limited));
+    expect(screen.getByRole('status').textContent).not.toBe(first);
+    expect(screen.getByRole('status')).toHaveTextContent('You can have up to 20 of one item.');
+  });
 });
