@@ -41,6 +41,11 @@ export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: st
     if (!c.res.ok || c.req.path.startsWith('/api/') || c.req.path.startsWith('/images/')) return;
     if (c.req.path.startsWith('/assets/')) {
       c.header('Cache-Control', 'public, max-age=31536000, immutable');
+      // serveStatic only adds Vary to a compressed copy. The plain copy needs it too,
+      // or a shared cache could hand that uncompressed copy to everyone for a year.
+      if (!/accept-encoding/i.test(c.res.headers.get('Vary') ?? '')) {
+        c.header('Vary', 'Accept-Encoding', { append: true });
+      }
     } else if (c.res.headers.get('Content-Type')?.startsWith('text/html')) {
       c.header('Cache-Control', 'no-cache');
     }
