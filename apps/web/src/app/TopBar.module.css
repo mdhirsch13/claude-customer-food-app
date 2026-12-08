@@ -1,14 +1,7 @@
-/* Desktop only (SPEC §10). Below 1024px each screen keeps its own header. */
+/* Desktop only (SPEC §10): TopBar renders nothing below 1024px. */
 .bar {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .bar {
-    display: block;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-  }
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .inner {

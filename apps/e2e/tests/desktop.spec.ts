@@ -33,3 +33,19 @@ test('search, menu and cart show at most once on each screen', async ({ page }) 
     await expect(controls.search, `search on ${path}`).toHaveCount(search);
   }
 });
+
+test('on a phone the top bar is not there at all, so a restaurant loads no categories', async ({
+  page,
+}) => {
+  test.skip(isDesktop(page), 'Phone only');
+  const categoryRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/categories')) {
+      categoryRequests.push(request.url());
+    }
+  });
+  await page.goto('/restaurants/pansi-restaurant');
+  await expect(page.getByRole('heading', { level: 1, name: 'Pansi Restaurant' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0);
+  expect(categoryRequests).toEqual([]);
+});
