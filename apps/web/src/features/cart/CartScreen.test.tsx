@@ -42,6 +42,7 @@ describe('CartScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Increase Pizza' }));
     expect(screen.getByText('$29.00')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /4 items/ })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Pizza, 2. Subtotal $29.00');
   });
 
   it('removes a line, keeps focus in the cart, and shows the empty state after the last one', async () => {
