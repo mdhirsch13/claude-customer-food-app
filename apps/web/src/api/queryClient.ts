@@ -18,3 +18,10 @@ export function createQueryClient() {
     },
   });
 }
+
+/**
+ * The app's one client. Route loaders run outside React, so they import it
+ * here rather than read it from context. Tests make their own with
+ * createQueryClient().
+ */
+export const queryClient = createQueryClient();
