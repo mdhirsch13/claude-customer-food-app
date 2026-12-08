@@ -6,12 +6,12 @@ import { createApp } from './app';
 import { config } from './config';
 import { isSchemaCurrent, openDatabase } from './db/connection';
 import { installedPhotoUrl, mountStatic } from './http/static';
-import { seedDatabase } from './seed/seed';
+import { SEED_VERSION, seedDatabase } from './seed/seed';
 
 mkdirSync(dirname(config.databaseFile), { recursive: true });
 const db = openDatabase(config.databaseFile);
-if (!isSchemaCurrent(db)) {
-  // First run (or the schema changed): build the demo data so `npm run dev` just works.
+if (!isSchemaCurrent(db, SEED_VERSION)) {
+  // First run, or the schema or menu data changed: build the demo data so `npm run dev` just works.
   seedDatabase(db);
   console.log(`Seeded a fresh database at ${config.databaseFile}`);
 }
