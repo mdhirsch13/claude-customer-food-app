@@ -22,5 +22,14 @@
   background: var(--ink);
   color: #fff;
   transform: translateX(-50%);
-  animation: rise-in var(--duration-base) var(--ease-out);
+  animation: toast-in var(--duration-base) var(--ease-out);
+}
+
+/* Its own keyframes: rise-in lives in global.css, so a module can't name it,
+   and it would drop the translateX(-50%) that centres the toast. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(12px * var(--motion)));
+  }
 }
