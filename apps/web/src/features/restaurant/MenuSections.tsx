@@ -26,20 +26,24 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
   // reach the top, and the highlight would otherwise jump back to the one above it.
   const pinnedRef = useRef<string | null>(null);
 
-  // Scroll-spy: the current section is the last one whose top has passed
-  // the bottom of the sticky chips.
+  // Scroll-spy: the current section is the first one still showing below the
+  // sticky chips. (Once a section has scrolled under them, the next one is read
+  // even while its heading is still in the gap below.)
   useEffect(() => {
     let frame = 0;
     function update() {
       frame = 0;
       const nav = navRef.current;
       if (!nav || pinnedRef.current !== null || menu.length === 0) return;
-      const line = nav.getBoundingClientRect().bottom + GAP;
-      let id = menu[0]!.category.id;
+      const line = nav.getBoundingClientRect().bottom;
+      let id = menu.at(-1)!.category.id;
       for (const { category } of menu) {
-        const top = sectionsRef.current.get(category.id)?.getBoundingClientRect().top;
-        // 1px of slack: scroll positions are whole pixels, a heading's top may not be.
-        if (top !== undefined && top <= line + 1) id = category.id;
+        const bottom = sectionsRef.current.get(category.id)?.getBoundingClientRect().bottom;
+        // 1px of slack: scroll positions are whole pixels, a section's edge may not be.
+        if (bottom !== undefined && bottom > line + 1) {
+          id = category.id;
+          break;
+        }
       }
       // Scrolled to the end with the last section on screen: it's the one in view,
       // even if it's too short to reach the line.
