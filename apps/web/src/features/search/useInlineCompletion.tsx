@@ -15,7 +15,8 @@ import styles from './InlineCompletion.module.css';
  *   so what was typed can still be searched as it is.
  *
  * Only shown while the field has focus, the caret is at the end, and the text
- * fits the field (a scrolled field would misalign the overlay).
+ * fits the field (a scrolled field would misalign the overlay). Keys are left
+ * to an IME while it composes.
  */
 export function useInlineCompletion({
   text,
@@ -29,8 +30,6 @@ export function useInlineCompletion({
   const query = useDebouncedValue(text, 100);
   const { data: suggestions } = useTypeahead(query);
   const [focused, setFocused] = useState(false);
-  // An IME (pinyin, kana...) is building a character: leave its keys alone.
-  const [composing, setComposing] = useState(false);
   const [caretAtEnd, setCaretAtEnd] = useState(true);
   const [fits, setFits] = useState(true);
   // The text the completion was turned off for, by Escape or a deletion.
@@ -61,13 +60,7 @@ export function useInlineCompletion({
   // stretched to a longer one ("Pizza Palace").
   const isWholeName = suggestions?.some((s) => s.text.toLowerCase() === lower) ?? false;
   const completion =
-    focused &&
-    !composing &&
-    caretAtEnd &&
-    fits &&
-    !isWholeName &&
-    text.trim() !== '' &&
-    dismissedFor !== text
+    focused && caretAtEnd && fits && !isWholeName && text.trim() !== '' && dismissedFor !== text
       ? (suggestions?.find(
           (s) => s.text.length > text.length && s.text.toLowerCase().startsWith(lower),
         )?.text ?? null)
@@ -86,6 +79,9 @@ export function useInlineCompletion({
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (!completion || event.altKey || event.ctrlKey || event.metaKey) return;
+    // An IME is building text: its keys (Enter, arrows) belong to it. The grey
+    // letters still show meanwhile, because Android keyboards compose every
+    // word as it's typed; text a CJK IME is building rarely starts a name.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (
       (event.key === 'Tab' && !event.shiftKey) ||
@@ -136,8 +132,6 @@ export function useInlineCompletion({
     inputProps: {
       'aria-autocomplete': 'inline' as const,
       onKeyDown,
-      onCompositionStart: () => setComposing(true),
-      onCompositionEnd: () => setComposing(false),
       onSelect: syncCaret,
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),

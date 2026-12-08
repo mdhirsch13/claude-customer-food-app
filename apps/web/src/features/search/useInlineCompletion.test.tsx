@@ -156,14 +156,15 @@ describe('useInlineCompletion', () => {
     expect(await screen.findByText('urger')).toBeInTheDocument();
   });
 
-  it('stays out of the way while an IME is composing', async () => {
+  it('leaves keys to an IME while it composes, but keeps showing (Android composes every word)', async () => {
     const user = userEvent.setup();
     const { input } = renderField();
     await user.type(input, 'b');
     await screen.findByText('urger');
     fireEvent.compositionStart(input);
-    expect(ghostText()).toBeNull();
+    expect(ghostText()).not.toBeNull();
     fireEvent.keyDown(input, { key: 'Tab', keyCode: 229 });
+    fireEvent.keyDown(input, { key: 'ArrowRight', isComposing: true });
     expect(input).toHaveValue('b');
     fireEvent.compositionEnd(input);
     expect(await screen.findByText('urger')).toBeInTheDocument();
