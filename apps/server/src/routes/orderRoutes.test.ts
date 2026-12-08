@@ -257,6 +257,17 @@ describe('GET /api/orders', () => {
     expect(empty.orders).toEqual([]);
   });
 
+  it('keeps a fixed order for orders placed in the same millisecond', async () => {
+    const client = randomUUID();
+    const placed: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await placeOrder(await checkout(), { client });
+      placed.push(OrderResponse.parse(await res.json()).order.id);
+    }
+    const { orders } = OrdersResponse.parse(await (await get('/api/orders', client)).json());
+    expect(orders.map((o) => o.id)).toEqual(placed.reverse());
+  });
+
   it('needs a client id', async () => {
     const res = await app.request('/api/orders');
     expect((await errorOf(res, 422)).message).toMatch(/X-Client-Id/);

@@ -122,10 +122,12 @@ export function createOrdersRepository(db: Db) {
         OrderRow | undefined;
     },
 
-    /** Newest first. */
+    /** Newest first; orders placed in the same millisecond, last placed first. */
     list(clientId: string): OrderRow[] {
       return db
-        .prepare(`${ORDER_SELECT} WHERE o.client_id = ? ORDER BY o.placed_at DESC LIMIT ?`)
+        .prepare(
+          `${ORDER_SELECT} WHERE o.client_id = ? ORDER BY o.placed_at DESC, o.rowid DESC LIMIT ?`,
+        )
         .all(clientId, ORDER_HISTORY_LIMIT) as OrderRow[];
     },
 
