@@ -1,6 +1,7 @@
 import { formatCents } from '@food/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import { useOverlayLink } from '../../app/overlay';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { FoodImage } from '../../ui/FoodImage';
 import { CloseIcon } from '../../ui/icons';
@@ -39,7 +40,8 @@ function announcement({ id, message }: CartFeedback): string {
  * slides it back down (SPEC §11); leaving the screen or a newer add replaces
  * it at once.
  */
-export function CartSheet() {
+/** `hidden`: the cart itself is open over the page (the desktop drawer), so the sheet has done its job. */
+export function CartSheet({ hidden = false }: { hidden?: boolean }) {
   const feedback = useCartFeedback();
   const { cart } = useCart();
   const { pathname } = useLocation();
@@ -84,8 +86,11 @@ export function CartSheet() {
   // The sheet is about the screen the add happened on; a failure shouldn't
   // follow the customer to the next one and hide its cart bar.
   useEffect(() => clearCartFeedback(), [pathname]);
+  useEffect(() => {
+    if (hidden) clearCartFeedback();
+  }, [hidden]);
 
-  const visible = feedback !== null && pathname !== '/cart';
+  const visible = feedback !== null && pathname !== '/cart' && !hidden;
 
   /** Closes from inside the sheet, so focus would otherwise fall to <body>. */
   function close(closing: CartFeedback) {
@@ -166,6 +171,8 @@ function SheetBody({
   total: number;
   onClose: () => void;
 }) {
+  // On desktop, View cart opens the cart drawer over this screen (SPEC §10).
+  const cartLink = useOverlayLink();
   return (
     <>
       <div className={styles.row}>
@@ -194,7 +201,7 @@ function SheetBody({
         </button>
       </div>
       {count > 0 ? (
-        <ButtonLink to="/cart" className={styles.viewCart}>
+        <ButtonLink to="/cart" className={styles.viewCart} {...cartLink}>
           View cart
         </ButtonLink>
       ) : null}

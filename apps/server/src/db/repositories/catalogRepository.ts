@@ -84,6 +84,11 @@ export interface IngredientRow {
   is_allergen: number;
 }
 
+export interface NameRow {
+  text: string;
+  kind: 'category' | 'restaurant' | 'dish';
+}
+
 export interface RestaurantQuery {
   categoryId?: string | null;
   text?: string | null;
@@ -126,7 +131,8 @@ const OFFER_COLUMNS = {
 } as const;
 
 /** Escapes LIKE wildcards so a search for "100%" means the literal text. */
-const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
+const likePattern = (text: string) => `%${escapeLike(text)}%`;
 
 export function createCatalogRepository(db: Db) {
   return {
@@ -283,6 +289,30 @@ export function createCatalogRepository(db: Db) {
            WHERE id IN (${placeholders(ids.length)})`,
         )
         .all(...ids) as OptionRow[];
+    },
+
+    /**
+     * Names that start with the prefix (ignoring case): a name equal to it
+     * first, then categories in menu order, restaurants best rated first and
+     * dishes popular first.
+     * Duplicates are left in; the service removes them.
+     */
+    findNamesStartingWith(prefix: string, limit: number): NameRow[] {
+      const pattern = `${escapeLike(prefix)}%`;
+      return db
+        .prepare(
+          `SELECT text, kind FROM (
+             SELECT name AS text, 'category' AS kind, 0 AS rank, sort_order AS score
+               FROM categories WHERE name LIKE ? ESCAPE '\\'
+             UNION ALL
+             SELECT name, 'restaurant', 1, -rating FROM restaurants WHERE name LIKE ? ESCAPE '\\'
+             UNION ALL
+             SELECT name, 'dish', 2, -(is_popular * 10 + rating) FROM dishes WHERE name LIKE ? ESCAPE '\\'
+           )
+           ORDER BY lower(text) = lower(?) DESC, rank, score, length(text), text
+           LIMIT ?`,
+        )
+        .all(pattern, pattern, pattern, prefix, limit) as NameRow[];
     },
 
     listIngredients(dishId: string): IngredientRow[] {
