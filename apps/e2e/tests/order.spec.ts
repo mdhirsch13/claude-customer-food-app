@@ -53,3 +53,31 @@ test('changing the quantity in the cart updates the total', async ({ page }) => 
     .toBe(true);
   await expect(total).toBeEnabled();
 });
+
+test('placing an order goes straight to its status, without the cart showing empty first', async ({
+  page,
+}) => {
+  await quickAdd(page, PANSI, 'Margherita');
+  // The cart as a page on phones, as a drawer over the menu on desktop.
+  await page.getByRole('region', { name: 'Cart' }).getByRole('link', { name: 'View cart' }).click();
+  const placeOrder = page.getByRole('button', { name: /^Place order/ });
+  await expect(placeOrder).toBeEnabled();
+  // Record whether "Your cart is empty" is ever on screen from here on.
+  await page.evaluate(() => {
+    const seen = window as { emptyCartSeen?: boolean } & Window;
+    seen.emptyCartSeen = false;
+    new MutationObserver(() => {
+      if (document.body.innerText.includes('Your cart is empty')) seen.emptyCartSeen = true;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  await placeOrder.click();
+
+  await expect(page.getByRole('heading', { level: 1, name: /^Order / })).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as { emptyCartSeen?: boolean } & Window).emptyCartSeen),
+  ).toBe(false);
+  // The cart was still emptied once the status page was up.
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('food.cart')!).lines.length))
+    .toBe(0);
+});
