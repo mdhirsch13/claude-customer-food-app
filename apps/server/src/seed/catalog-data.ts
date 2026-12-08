@@ -182,7 +182,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       name: "Smokin' Burger",
       tagline: 'Smoked bacon, BBQ glaze',
       description:
-        'Flame-grilled beef stacked with smoked bacon, aged cheddar, crispy onions and a sticky hickory BBQ glaze.',
+        'Flame-grilled beef stacked with smoked bacon, aged cheddar, crispy onions and a sticky hickory BBQ glaze on a toasted brioche bun.',
       priceCents: 1299,
       ingredients: ['beef', 'bacon', 'pork', 'cheese!', 'onion', 'bun!'],
       optionGroups: burgerOptions,
@@ -192,7 +192,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       name: "Rockin' Burger",
       tagline: 'Double cheese, special sauce',
       description:
-        'Two smashed patties, double American cheese, shredded lettuce, tomato and a peppery special sauce that rocks.',
+        'Two smashed patties, double American cheese, shredded lettuce, tomato and a peppery special sauce on a toasted brioche bun.',
       priceCents: 1349,
       ingredients: ['beef', 'cheese!', 'lettuce', 'tomato', 'bun!', 'salt'],
       optionGroups: burgerOptions,
@@ -202,7 +202,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       name: 'Spicy Jalapeño Burger',
       tagline: 'Pepper jack, fresh jalapeños',
       description:
-        'Beef patty with pepper jack, fresh and pickled jalapeños, chipotle mayo and charred onions. Brings the heat.',
+        'Beef patty with pepper jack, fresh and pickled jalapeños, chipotle mayo and charred onions on a toasted brioche bun. Brings the heat.',
       priceCents: 1199,
       ingredients: ['beef', 'peppers', 'cheese!', 'egg!', 'onion', 'bun!'],
       optionGroups: burgerOptions,
@@ -212,7 +212,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       name: 'Mushroom Swiss Burger',
       tagline: 'Sautéed mushrooms, Swiss',
       description:
-        'Juicy beef topped with garlicky sautéed mushrooms and melted Swiss cheese on a toasted bun.',
+        'Juicy beef topped with garlicky sautéed mushrooms and melted Swiss cheese on a toasted brioche bun.',
       priceCents: 1249,
       ingredients: ['beef', 'mushroom', 'cheese!', 'garlic', 'bun!'],
       optionGroups: burgerOptions,
@@ -222,7 +222,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       name: 'Garden Veggie Burger',
       tagline: 'Black bean patty, avocado',
       description:
-        'House-made black bean and quinoa patty with avocado, lettuce, tomato and lemon-herb mayo.',
+        'House-made black bean and quinoa patty with avocado, lettuce, tomato and lemon-herb mayo on a toasted brioche bun.',
       priceCents: 1149,
       ingredients: ['avocado', 'lettuce', 'tomato', 'egg!', 'lemon', 'bun!'],
       optionGroups: [burgerOptions[1]!],
