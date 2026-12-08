@@ -1,0 +1,48 @@
+import type { ServerScenario } from '@food/shared';
+
+/** What each scenario is called in the panel, and what a tester will see (SPEC §8.1). */
+export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = [
+  {
+    id: 'restaurant_closed',
+    label: 'Restaurant closed',
+    note: "Your cart's restaurant has just closed. Place order is disabled.",
+  },
+  {
+    id: 'item_sold_out',
+    label: 'Item sold out',
+    note: 'The first item in your cart is sold out and must be removed.',
+  },
+  {
+    id: 'price_changed',
+    label: 'Prices went up',
+    note: 'Prices in your cart rise 10%. Ordering at the old total is refused.',
+  },
+  {
+    id: 'option_unavailable',
+    label: 'Choice unavailable',
+    note: "A size or option you picked for the first item can't be had.",
+  },
+  {
+    id: 'delivery_unavailable',
+    label: 'Delivery unavailable',
+    note: 'The restaurant offers pickup only, so the cart switches to it.',
+  },
+  {
+    id: 'server_error',
+    label: 'Server error',
+    note: 'Placing an order fails. Try again keeps your cart.',
+  },
+  {
+    id: 'all_closed',
+    label: 'Everything closed',
+    note: 'Every restaurant is closed, as late at night.',
+  },
+  {
+    id: 'catalog_error',
+    label: 'Catalog error',
+    note: 'Browsing fails, to show the error states.',
+  },
+];
+
+export const scenarioLabel = (id: ServerScenario) =>
+  SCENARIOS.find((s) => s.id === id)?.label ?? id;
