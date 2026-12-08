@@ -148,6 +148,7 @@ export function createCartService(repo: CatalogRepository, photoUrl: PhotoUrl) {
         problems.push({
           code: 'RESTAURANT_CLOSED',
           message: `${restaurant.name} is closed.${opensAt ? ` It opens again at ${opensAt}.` : ''}`,
+          lineIndex: null,
         });
       }
       const offered = request.fulfillment === 'delivery' ? offersDelivery : offersPickup;
@@ -155,12 +156,18 @@ export function createCartService(repo: CatalogRepository, photoUrl: PhotoUrl) {
         problems.push({
           code: 'FULFILLMENT_UNAVAILABLE',
           message: `${restaurant.name} doesn't offer ${request.fulfillment === 'delivery' ? 'delivery' : 'pickup'}.`,
+          lineIndex: null,
         });
       }
-      for (const line of lines) {
-        if (line.problem)
-          problems.push({ code: PROBLEM_CODES[line.problem], message: problemMessage(line) });
-      }
+      lines.forEach((line, lineIndex) => {
+        if (line.problem) {
+          problems.push({
+            code: PROBLEM_CODES[line.problem],
+            message: problemMessage(line),
+            lineIndex,
+          });
+        }
+      });
 
       const subtotalCents = lines.reduce((sum, l) => sum + l.lineTotalCents, 0);
       // No fee for pickup, or when nothing in the cart can be ordered.

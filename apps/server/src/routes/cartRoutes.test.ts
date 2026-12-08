@@ -107,11 +107,11 @@ describe('POST /api/cart/quote', () => {
     ]);
     expect(body.subtotalCents).toBe(body.lines[0]!.lineTotalCents);
     expect(body.canPlaceOrder).toBe(false);
-    expect(body.problems.map((p) => p.code)).toEqual([
-      'NOT_FOUND',
-      'OPTION_UNAVAILABLE',
-      'OPTION_UNAVAILABLE',
-      'OPTION_UNAVAILABLE',
+    expect(body.problems.map((p) => [p.code, p.lineIndex])).toEqual([
+      ['NOT_FOUND', 1],
+      ['OPTION_UNAVAILABLE', 2],
+      ['OPTION_UNAVAILABLE', 3],
+      ['OPTION_UNAVAILABLE', 4],
     ]);
   });
 
@@ -134,6 +134,7 @@ describe('POST /api/cart/quote', () => {
       {
         code: 'ITEM_SOLD_OUT',
         message: 'Garden Veggie Burger is sold out. Remove it to continue.',
+        lineIndex: 0,
       },
     ]);
   });
@@ -150,6 +151,7 @@ describe('POST /api/cart/quote', () => {
     expect(closed.problems).toContainEqual({
       code: 'RESTAURANT_CLOSED',
       message: 'Green Fork is closed. It opens again at 5:00 PM.',
+      lineIndex: null,
     });
 
     const noPickup = QuoteResponse.parse(
