@@ -3,3 +3,4 @@ export * from './catalog';
 export * from './errors';
 export * from './filters';
 export * from './money';
+export * from './orders';
