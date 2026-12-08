@@ -22,4 +22,16 @@ describe('IconButton badge', () => {
     expect(badgeOf(container)).toHaveTextContent('2');
     expect(badgeOf(container)?.className).toMatch(/bump/);
   });
+
+  it('bumps for the first item, when the badge first appears', () => {
+    const { container, rerender } = render(<IconButton label="Cart">x</IconButton>);
+    expect(badgeOf(container)).toBeNull();
+
+    rerender(
+      <IconButton label="Cart" badge={1}>
+        x
+      </IconButton>,
+    );
+    expect(badgeOf(container)?.className).toMatch(/bump/);
+  });
 });
