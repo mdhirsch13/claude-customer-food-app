@@ -1,7 +1,10 @@
+import { createHash } from 'node:crypto';
 import type { Db } from '../db/connection';
 import { createSchema, markSchemaCurrent } from '../db/connection';
 import {
   categories,
+  dishDescriptions,
+  dishNames,
   dishTemplates,
   ingredients,
   restaurants,
@@ -19,11 +22,63 @@ export function menuPrice(cents: number, priceLevel: SeedRestaurant['priceLevel'
 
 export const dishId = (restaurantId: string, slug: string) => `${restaurantId}--${slug}`;
 
+/**
+ * Each restaurant has its own photo of each dish, in its own style (D15). A
+ * seed test checks that every dish on every menu has one.
+ */
+export const dishPhotoUrl = (restaurantId: string, slug: string) =>
+  `/images/dishes/${restaurantId}/${slug}.webp`;
+
+/**
+ * A fingerprint of the seed catalog. The server reseeds a database built from
+ * other data, so a menu change (names, ingredients, photos) reaches every
+ * local database without `npm run db:reset`. A 31-bit integer, to fit SQLite's
+ * application_id.
+ */
+export const SEED_VERSION =
+  createHash('sha256')
+    .update(
+      JSON.stringify({
+        categories,
+        ingredients,
+        dishTemplates,
+        restaurants,
+        dishNames,
+        dishDescriptions,
+        photoPath: dishPhotoUrl('<restaurant>', '<slug>'),
+      }),
+    )
+    .digest()
+    .readUInt32BE(0) >>> 1;
+
 const templatesBySlug = new Map<string, { template: SeedDishTemplate; categoryId: string }>(
   Object.entries(dishTemplates).flatMap(([categoryId, list]) =>
     list.map((template) => [template.slug, { template, categoryId }] as const),
   ),
 );
+
+/** A restaurant's name for a dish: its own (unique across restaurants), else the template's. */
+export function dishName(restaurantId: string, slug: string): string {
+  return dishNames[restaurantId]?.[slug] ?? templatesBySlug.get(slug)?.template.name ?? slug;
+}
+
+/**
+ * Dishes for a restaurant's carousel: one from each category it offers (its
+ * first popular dish there, else its first dish), in the restaurant's category
+ * order. Never two from one category: a second hot dog after the hot dog reads
+ * as a repeat (Maxwell, 2026-12-08). SPEC §12 allows 2 to 4 dish photos, and
+ * restaurants offer 2 to 4 categories.
+ */
+export function carouselDishes(
+  r: Pick<SeedRestaurant, 'categories' | 'dishes' | 'popular'>,
+): string[] {
+  const categoryOf = (slug: string) => templatesBySlug.get(slug)?.categoryId;
+  return r.categories.flatMap((categoryId) => {
+    const inCategory = r.dishes.filter((slug) => categoryOf(slug) === categoryId);
+    const pick = inCategory.find((slug) => r.popular.includes(slug)) ?? inCategory[0];
+    return pick ? [pick] : [];
+  });
+}
 
 /** Rebuilds the schema and fills it from the seed catalog in one transaction. */
 export function seedDatabase(db: Db): void {
@@ -91,12 +146,12 @@ export function seedDatabase(db: Db): void {
       });
       r.categories.forEach((categoryId) => insert.restaurantCategory.run(r.id, categoryId));
 
-      // Carousel: the restaurant's own photo, then photos of a few of its dishes.
+      // Carousel: the restaurant's own photo, then one dish from each of its categories.
       const carousel = [
         { url: `/images/restaurants/${r.id}.webp`, alt: `Inside ${r.name}` },
-        ...r.dishes.slice(0, 3).map((slug) => ({
-          url: `/images/dishes/${slug}.webp`,
-          alt: templatesBySlug.get(slug)?.template.name ?? slug,
+        ...carouselDishes(r).map((slug) => ({
+          url: dishPhotoUrl(r.id, slug),
+          alt: dishName(r.id, slug),
         })),
       ];
       carousel.forEach((img, i) => insert.restaurantImage.run(r.id, i, img.url, img.alt));
@@ -109,15 +164,16 @@ export function seedDatabase(db: Db): void {
         }
         const { template: t, categoryId } = entry;
         const id = dishId(r.id, slug);
+        const name = dishName(r.id, slug);
         insert.dish.run({
           id,
           restaurantId: r.id,
           categoryId,
-          name: t.name,
+          name,
           tagline: t.tagline,
-          description: t.description,
-          imageUrl: `/images/dishes/${slug}.webp`,
-          imageAlt: `${t.name}: ${t.tagline}`,
+          description: dishDescriptions[r.id]?.[slug] ?? t.description,
+          imageUrl: dishPhotoUrl(r.id, slug),
+          imageAlt: `${name}: ${t.tagline}`,
           basePriceCents: menuPrice(t.priceCents, r.priceLevel),
           // Stable per-dish variation around the restaurant's rating.
           rating: Math.min(5, Math.round((r.rating - 0.2 + (sortOrder % 4) * 0.1) * 10) / 10),
@@ -153,6 +209,6 @@ export function seedDatabase(db: Db): void {
         });
       });
     }
-    markSchemaCurrent(db);
+    markSchemaCurrent(db, SEED_VERSION);
   })();
 }

@@ -23,6 +23,7 @@ export function OrderCard({ order }: { order: Order }) {
         alt=""
         hint={[order.restaurant.name, ...order.items.map((i) => i.name)]}
         className={styles.image}
+        sizes="72px"
       />
       <span className={styles.body}>
         <span className={styles.top}>

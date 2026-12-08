@@ -59,6 +59,7 @@ export function DishCard({
           alt=""
           hint={hint}
           className={styles.image}
+          sizes="(min-width: 1024px) 270px, (min-width: 641px) 33vw, 50vw"
           transitionName={opening ? DISH_IMAGE_TRANSITION : undefined}
         />
         <h3 className={styles.name}>{dish.name}</h3>
