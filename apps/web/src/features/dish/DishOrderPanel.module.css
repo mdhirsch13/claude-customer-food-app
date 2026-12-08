@@ -11,6 +11,16 @@
   background: var(--surface-2);
 }
 
+/* Phones: its own layer in a view transition, so going Back it can leave at
+   once instead of showing above the cart pill (global.css). Desktop leaves
+   it unnamed: a dish modal over a dish page would give two panels the same
+   name, and the browser would skip the transition. */
+@media (max-width: 1023.98px) {
+  .panel {
+    view-transition-name: dish-order-panel;
+  }
+}
+
 /* Desktop: still pinned to the bottom of the window, so Add to cart stays
    in view however many options the dish has. */
 @media (min-width: 1024px) {
