@@ -5,7 +5,7 @@ test('the menu shows every category; chips scroll to a section and follow the sc
 }) => {
   await page.goto('/restaurants/burger-bistro');
   const chips = page.getByRole('navigation', { name: 'Menu categories' });
-  const current = chips.locator('[aria-current="true"]');
+  const current = chips.locator('[aria-current="location"]');
   await expect(current).toHaveText('Burger');
   // Every category's dishes are on the page at once.
   for (const name of ['Burger', 'Pizza', 'Sandwich', 'Drinks']) {
@@ -37,5 +37,21 @@ test('the menu shows every category; chips scroll to a section and follow the sc
     )
     .toBe(true);
   await page.mouse.wheel(0, -100_000);
+  await expect(current).toHaveText('Burger');
+});
+
+test('a tapped short last section stays highlighted until the person scrolls', async ({ page }) => {
+  await page.goto('/restaurants/burger-bistro');
+  const chips = page.getByRole('navigation', { name: 'Menu categories' });
+  const current = chips.locator('[aria-current="location"]');
+  await chips.getByRole('link', { name: 'Drinks' }).click();
+  await expect(current).toHaveText('Drinks');
+  await expect(page.getByRole('heading', { level: 2, name: /^Drinks \(/ })).toBeFocused();
+
+  // A press elsewhere (as on the scrollbar), then a scroll with no wheel: the highlight follows.
+  await page.mouse.move(5, 400);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(current).toHaveText('Burger');
 });

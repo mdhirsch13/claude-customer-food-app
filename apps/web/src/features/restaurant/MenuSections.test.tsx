@@ -31,7 +31,7 @@ function renderMenu() {
   return within(screen.getByRole('navigation', { name: 'Menu categories' }));
 }
 
-const current = () => document.querySelector('nav [aria-current="true"]')?.textContent ?? null;
+const current = () => document.querySelector('nav [aria-current="location"]')?.textContent ?? null;
 
 async function scrollTo(tops: Record<string, number>) {
   sectionTops = tops;
@@ -93,7 +93,7 @@ describe('MenuSections', () => {
     await user.click(link);
     // 900px down, less the chips' height (none in jsdom) and a 12px gap.
     expect(window.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 888 }));
-    expect(link).toHaveAttribute('aria-current', 'true');
+    expect(link).toHaveAttribute('aria-current', 'location');
     expect(screen.getByRole('heading', { name: 'Pizza (1)' })).toHaveFocus();
   });
 
