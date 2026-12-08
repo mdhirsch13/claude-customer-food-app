@@ -102,6 +102,8 @@ export const ingredients: SeedIngredient[] = [
   { id: 'pork', name: 'Pork', icon: '🐖' },
   { id: 'turkey', name: 'Turkey', icon: '🦃' },
   { id: 'wheat', name: 'Wheat', icon: '🌾' },
+  { id: 'fish', name: 'Fish', icon: '🐟' },
+  { id: 'tree-nuts', name: 'Tree nuts', icon: '🌰' },
   { id: 'peanut', name: 'Peanut', icon: '🥜' },
   { id: 'olive', name: 'Olive', icon: '🫒' },
 ];
@@ -357,9 +359,10 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       slug: 'caprese-panini',
       name: 'Caprese Panini',
       tagline: 'Mozzarella, tomato, pesto',
-      description: 'Fresh mozzarella, ripe tomato and basil pesto pressed in ciabatta.',
+      description:
+        'Fresh mozzarella, ripe tomato and basil and pine nut pesto pressed in ciabatta.',
       priceCents: 999,
-      ingredients: ['tomato', 'basil', 'garlic', 'wheat!', 'milk!'],
+      ingredients: ['tomato', 'basil', 'garlic', 'wheat!', 'milk!', 'tree-nuts!'],
     },
   ],
   chicken: [
@@ -416,9 +419,10 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       slug: 'caesar-salad',
       name: 'Caesar Salad',
       tagline: 'Romaine, parmesan, croutons',
-      description: 'Crisp romaine, shaved parmesan, garlic croutons and creamy Caesar dressing.',
+      description:
+        'Crisp romaine, shaved parmesan, garlic croutons and a creamy anchovy Caesar dressing.',
       priceCents: 949,
-      ingredients: ['lettuce', 'garlic', 'wheat!', 'milk!', 'egg!'],
+      ingredients: ['lettuce', 'garlic', 'wheat!', 'milk!', 'egg!', 'fish!'],
     },
     {
       slug: 'greek-salad',
