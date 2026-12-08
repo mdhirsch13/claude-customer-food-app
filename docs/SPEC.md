@@ -135,7 +135,7 @@ After M5, Maxwell's Lighthouse run led to five small PRs (#21 to #25), built wit
 - **Caching and compression:** files under `/assets` carry a content hash and are cached for a year; the app page is `no-cache`. The build writes Brotli and gzip copies, and the server sends the smallest one the browser accepts.
 - **First paint on phones:** Home's header is not part of the fade-in cascade, so the first frame always paints something (a screen that starts fully transparent gives Lighthouse no First Contentful Paint).
 - **Route splitting:** every screen but Home is a lazy chunk, fetched while the browser is idle. A failed chunk (offline, or an old tab after a deploy) shows a `RouteError` screen with Reload inside the app shell, not a stack trace.
-- **Opening a dish:** `DishLink` prefetches the dish's code and data on hover (after 80 ms) or on touch, and the dish route waits up to 400 ms for its data so the view transition lands on the real page rather than a skeleton.
+- **Opening a dish:** `DishLink` prefetches the dish's data and decodes its picture when a mouse rests on it for 80 ms, or at once on a press or keyboard focus (a finger's touch doesn't count as a hover), and the dish route waits up to 400 ms for its data so the view transition lands on the real page rather than a skeleton.
 - **Source maps:** published without source text, under hashed names, and only when `APP_ENV` is not `production`.
 
 What was considered and not built (inline critical CSS, `zod/mini`, prerendering Home) is in [§14](#14-future-improvements).
