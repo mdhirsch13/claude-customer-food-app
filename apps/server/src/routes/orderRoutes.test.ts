@@ -2,6 +2,7 @@ import {
   ApiErrorBody,
   DishResponse,
   OrderResponse,
+  OrdersResponse,
   QuoteResponse,
   type PlaceOrderRequest,
   type QuoteItem,
@@ -11,6 +12,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { openDatabase } from '../db/connection';
 import { seedDatabase } from '../seed/seed';
+import { STEP_MS } from '../services/orderTimeline';
 
 let db: ReturnType<typeof openDatabase>;
 let app: ReturnType<typeof createApp>;
@@ -193,5 +195,55 @@ describe('POST /api/orders', () => {
     const badClient = await placeOrder(body, { client: 'me' });
     expect((await errorOf(badClient, 422)).message).toMatch(/X-Client-Id/);
     expect((await errorOf(await placeOrder({ ...body, items: [] }), 422)).code).toBe('VALIDATION');
+  });
+});
+
+const get = (path: string, client = clientId) =>
+  app.request(path, { headers: { 'X-Client-Id': client } });
+
+describe('GET /api/orders/:id', () => {
+  it('shows the status moving along as time passes', async () => {
+    const placed = OrderResponse.parse(await (await placeOrder(await checkout())).json()).order;
+    const read = async () =>
+      OrderResponse.parse(await (await get(`/api/orders/${placed.id}`)).json()).order;
+
+    expect((await read()).status).toBe('confirmed');
+    clock = new Date(clock.getTime() + 2 * STEP_MS);
+    expect((await read()).status).toBe('on_the_way');
+    clock = new Date(clock.getTime() + STEP_MS);
+    const delivered = await read();
+    expect(delivered).toMatchObject({ status: 'delivered', isActive: false });
+    expect(delivered.items).toEqual(placed.items);
+  });
+
+  it("is a 404 for an unknown id and for another browser's order", async () => {
+    const { order } = OrderResponse.parse(await (await placeOrder(await checkout())).json());
+    expect((await errorOf(await get(`/api/orders/${randomUUID()}`), 404)).code).toBe('NOT_FOUND');
+    expect((await errorOf(await get(`/api/orders/${order.id}`, randomUUID()), 404)).code).toBe(
+      'NOT_FOUND',
+    );
+  });
+});
+
+describe('GET /api/orders', () => {
+  it("lists only this browser's orders, newest first", async () => {
+    const client = randomUUID();
+    const first = await placeOrder(await checkout(), { client });
+    clock = new Date(clock.getTime() + 60_000);
+    const second = await placeOrder(await checkout({ fulfillment: 'pickup' }), { client });
+    const ids = [second, first].map(async (r) => OrderResponse.parse(await r.json()).order.id);
+
+    const { orders } = OrdersResponse.parse(await (await get('/api/orders', client)).json());
+    expect(orders.map((o) => o.id)).toEqual(await Promise.all(ids));
+    expect(orders[0]).toMatchObject({ fulfillment: 'pickup', status: 'confirmed' });
+    expect(orders[1]).toMatchObject({ fulfillment: 'delivery', status: 'on_the_way' });
+
+    const empty = OrdersResponse.parse(await (await get('/api/orders', randomUUID())).json());
+    expect(empty.orders).toEqual([]);
+  });
+
+  it('needs a client id', async () => {
+    const res = await app.request('/api/orders');
+    expect((await errorOf(res, 422)).message).toMatch(/X-Client-Id/);
   });
 });
