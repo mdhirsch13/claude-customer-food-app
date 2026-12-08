@@ -29,7 +29,7 @@ Notes for Claude Code (and anyone else) working in this repo. The product and ar
 ## Photos
 
 - Every dish on every menu has its own photo at `apps/server/public/images/dishes/<restaurant>/<slug>.webp`, in that restaurant's style (D15). A seed test checks it.
-- Photo rules: no side drinks, plain unseeded buns unless the description names seeds, and every named ingredient visible.
+- Photo rules: no side drinks, plain unseeded buns unless the description names seeds, and every named ingredient visible (D19).
 - The prompts that made the photos are in [`docs/prompts/`](docs/prompts/README.md), and the generators are credited in `apps/server/public/images/CREDITS.md`.
 
 ## Pull requests
@@ -37,4 +37,4 @@ Notes for Claude Code (and anyone else) working in this repo. The product and ar
 - One feature branch per change, off `main`. Open one PR at a time, made of small commits (one step or fix each), each one non-breaking.
 - Every PR with a visible change includes screenshots or GIFs. They live on the orphan branch `pr-media` and are linked from the PR body.
 - Each PR gets an independent review. Every fix for a review comment gets a reply under that comment naming the fixing commit.
-- Commit with the GitHub noreply address, not a personal email.
+- Commit with your GitHub noreply address (GitHub → Settings → Emails → "Keep my email addresses private"), never a personal email, because the repo is public. Claude Code commits as `Claude <noreply@anthropic.com>`.
