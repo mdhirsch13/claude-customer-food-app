@@ -20,6 +20,9 @@ test('a tapped rating star shows no ring of its own; the keyboard still shows fo
   // As in the Step 6 mock: the checked star's circle matches the others.
   expect(await four.evaluate(border)).toBe(await five.evaluate(border));
   expect(await four.evaluate((el) => el.matches(':focus-visible'))).toBe(false);
+  // The unchosen star is solid light grey, as in the mock, not an outline.
+  const fill = (el: Element) => getComputedStyle(el.querySelector('path')!).fill;
+  expect(await five.evaluate(fill)).toBe('rgb(217, 217, 217)');
 
   await page.keyboard.press('ArrowRight');
   await expect(five).toBeChecked();
