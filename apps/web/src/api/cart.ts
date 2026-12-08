@@ -18,10 +18,12 @@ export type CartQuote = QuoteResponse & { fulfillment: Fulfillment };
  * Prices the cart on the server. Quick changes (tapping + three times) are
  * debounced into one request, and the last quote stays on screen meanwhile.
  * Pass a stable (memoized) request, or null when the cart is empty.
+ * `settling` is true while a change waits out the debounce, so the totals
+ * on screen can show they're about to change before the request starts.
  */
 export function useCartQuote(request: QuoteRequest | null) {
   const debounced = useDebouncedValue(request, 300);
-  return useQuery({
+  const query = useQuery({
     queryKey: cartKeys.quote(debounced),
     queryFn: async ({ signal }): Promise<CartQuote> => ({
       ...(await apiPost('/cart/quote', debounced, QuoteResponse, signal)),
@@ -32,4 +34,5 @@ export function useCartQuote(request: QuoteRequest | null) {
     // Prices and availability can change while the cart is open (SPEC §7).
     staleTime: 0,
   });
+  return { query, settling: debounced !== request };
 }

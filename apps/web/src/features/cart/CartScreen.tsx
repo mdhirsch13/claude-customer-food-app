@@ -67,7 +67,7 @@ export function CartScreen() {
         : `${offersHere.name} doesn't deliver, so we switched to Pick up.`
       : null;
   const request = useMemo(() => quoteRequest(cart, fulfillment), [cart, fulfillment]);
-  const quote = useCartQuote(request);
+  const { query: quote, settling } = useCartQuote(request);
   const quotedOffers = quote.data?.restaurant;
   if (quotedOffers && quotedOffers !== offers) setOffers(quotedOffers);
 
@@ -158,7 +158,7 @@ export function CartScreen() {
           />
           <CartTotals
             quote={quote.data}
-            updating={quote.isFetching}
+            updating={settling || quote.isFetching}
             failed={quote.isError}
             onRetry={() => void quote.refetch()}
           />

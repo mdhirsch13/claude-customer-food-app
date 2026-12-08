@@ -57,7 +57,10 @@ describe('CartScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Increase Pizza' }));
     expect(screen.getByRole('heading', { name: /4 items/ })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Pizza, 2. 4 items in your cart');
+    // The old totals show as updating from the tap, not only once the request starts.
+    expect(screen.getByText('$20.99').closest('dl')).toHaveAttribute('aria-busy', 'true');
     expect(await screen.findByText('$33.99')).toBeInTheDocument();
+    expect(screen.getByText('$33.99').closest('dl')).toHaveAttribute('aria-busy', 'false');
   });
 
   it("says when prices can't be confirmed, and tries again", async () => {
