@@ -1,5 +1,5 @@
 import type { PlaceOrderRequest, QuoteRequest } from '@food/shared';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -189,6 +189,24 @@ describe('Place order', () => {
     expect(await screen.findByText('Status page')).toBeInTheDocument();
     expect(orders.map((o) => o.key)).toEqual([orders[0]!.key, orders[0]!.key]);
     expect(sessionStorage.getItem('food.orderAttempt.v1')).toBeNull();
+  });
+
+  it('says the device is offline instead of waiting for the connection to return', async () => {
+    const user = userEvent.setup();
+    serve([
+      () => {
+        throw new TypeError('Failed to fetch');
+      },
+    ]);
+    renderCheckout();
+    const button = await placeButton();
+    act(() => onlineManager.setOnline(false));
+    try {
+      await user.click(button);
+      expect(await screen.findByText("You're offline. Your cart is saved.")).toBeInTheDocument();
+    } finally {
+      act(() => onlineManager.setOnline(true));
+    }
   });
 
   it('Demo timeout: the order is placed, and Check again finds it without a second order', async () => {

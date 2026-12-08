@@ -87,6 +87,9 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
 
   const mutation = useMutation<Order, unknown, { body: PlaceOrderRequest; key: string }>({
     mutationFn: ({ body, key }) => placeOrder(body, key),
+    // Send even when the device looks offline: a paused order would spin with no answer,
+    // then be placed unseen once the connection returns. A failed send says "You're offline".
+    networkMode: 'always',
     onSuccess: (order) => {
       queryClient.setQueryData(orderKeys.detail(order.id), order);
       void queryClient.invalidateQueries({ queryKey: orderKeys.all, exact: true });
