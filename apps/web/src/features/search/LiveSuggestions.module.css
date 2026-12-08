@@ -1,0 +1,18 @@
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.inlineNote {
+  color: var(--muted);
+}
+
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  color: var(--brand-strong);
+  font-weight: 700;
+}

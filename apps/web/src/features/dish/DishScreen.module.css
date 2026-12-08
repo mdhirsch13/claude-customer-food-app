@@ -27,7 +27,7 @@
 
   .hero {
     position: sticky;
-    top: var(--space-5);
+    top: calc(var(--sticky-top) + var(--space-5));
   }
 
   .image {

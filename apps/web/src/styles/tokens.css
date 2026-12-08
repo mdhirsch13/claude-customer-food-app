@@ -40,6 +40,8 @@
   --space-6: 32px;
   --space-7: 48px;
   --gutter: 24px;
+  /* Height of what sticks at the top of the window (the desktop top bar); set by AppShell. */
+  --sticky-top: 0px;
 
   /* Shape */
   --radius-sm: 10px;

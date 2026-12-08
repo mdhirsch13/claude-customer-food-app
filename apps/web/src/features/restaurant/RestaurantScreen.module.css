@@ -42,7 +42,7 @@
 /* Category chips stay reachable while scrolling a long menu. */
 .chips {
   position: sticky;
-  top: 0;
+  top: var(--sticky-top);
   z-index: 5;
   display: flex;
   gap: var(--space-3);

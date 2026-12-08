@@ -16,7 +16,7 @@ export function CategoriesScreen() {
     <div className={styles.screen}>
       <ScreenHeader
         title={<h1 className={styles.title}>All Categories</h1>}
-        actions={<CartButton />}
+        actions={<CartButton className="phone-only" />}
       />
       <div className={styles.body}>
         {isPending ? (

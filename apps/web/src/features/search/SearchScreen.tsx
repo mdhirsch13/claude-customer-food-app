@@ -1,45 +1,34 @@
-import { EMPTY_FILTERS } from '@food/shared';
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { useCategories, useOpenRestaurants, usePopularDishes, useSearch } from '../../api/catalog';
+import { Link, useSearchParams } from 'react-router';
+import { useOpenRestaurants, usePopularDishes } from '../../api/catalog';
 import { useDebouncedValue, useDocumentTitle } from '../../lib/hooks';
-import { useRecentKeywords } from '../../lib/recentKeywords';
-import { countOf } from '../../lib/text';
 import { Button } from '../../ui/Button';
 import { ClearIcon, CloseIcon, SearchIcon } from '../../ui/icons';
 import { Section } from '../../ui/Section';
 import { CartButton } from '../cart/CartButton';
 import { ScreenHeader } from '../catalog/ScreenHeader';
+import { LiveSuggestions } from './LiveSuggestions';
 import { PopularRail, SuggestionList, SuggestionSkeleton } from './SearchSuggestions';
+import { useSubmitSearch } from './useSubmitSearch';
 import styles from './SearchScreen.module.css';
 
 const MIN_QUERY = 2;
 
 export function SearchScreen() {
   useDocumentTitle('Search');
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const editingQuery = params.has('q');
   const [text, setText] = useState(params.get('q') ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
-  const recents = useRecentKeywords();
-  const { data: categories = [] } = useCategories();
+  const { submit: submitSearch, recents } = useSubmitSearch();
 
   const query = useDebouncedValue(text.trim(), 250);
   const typing = query.length >= MIN_QUERY;
 
-  /** Exact category names open the category view, as in the mock's "Burger" flow. */
   function submit(keyword: string) {
-    const trimmed = keyword.trim();
-    if (!trimmed) return;
-    recents.add(trimmed);
-    const category = categories.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
-    navigate(
-      category ? `/results?category=${category.id}` : `/results?q=${encodeURIComponent(trimmed)}`,
-      // Editing a query from Results (/search?q=...) replaces this Search entry,
-      // so Back goes to the previous results rather than back into Search.
-      { replace: editingQuery },
-    );
+    // Editing a query from Results (/search?q=...) replaces this Search entry,
+    // so Back goes to the previous results rather than back into Search.
+    submitSearch(keyword, { replace: editingQuery });
   }
 
   function onSubmit(event: FormEvent) {
@@ -49,7 +38,10 @@ export function SearchScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScreenHeader title={<h1 className={styles.title}>Search</h1>} actions={<CartButton />} />
+      <ScreenHeader
+        title={<h1 className={styles.title}>Search</h1>}
+        actions={<CartButton className="phone-only" />}
+      />
 
       <div className={styles.body}>
         <form role="search" onSubmit={onSubmit} className={styles.form}>
@@ -95,57 +87,6 @@ export function SearchScreen() {
           />
         )}
       </div>
-    </div>
-  );
-}
-
-/**
- * Suggestions follow the debounced query; "See all" follows what's typed now,
- * so a quick tap never searches for stale text.
- */
-function LiveSuggestions({
-  query,
-  typed,
-  onSeeAll,
-}: {
-  query: string;
-  typed: string;
-  onSeeAll: () => void;
-}) {
-  const { data, isPending, isError, isFetching, refetch } = useSearch({
-    q: query,
-    category: null,
-    filters: EMPTY_FILTERS,
-    limit: 5,
-  });
-  const empty = data && data.restaurants.length === 0 && data.dishes.length === 0;
-
-  return (
-    <div className={styles.live} aria-busy={isFetching}>
-      {/* Announces what's shown as it changes, without stealing focus. Suggestions are
-          capped (limit 5), so these are counts shown, not totals. */}
-      <p className="visually-hidden" role="status">
-        {data && !isFetching
-          ? `Showing ${countOf(data.restaurants.length, 'restaurant')} and ${countOf(data.dishes.length, 'dish')} for ${query}`
-          : ''}
-      </p>
-      {isPending ? (
-        <SuggestionSkeleton />
-      ) : isError ? (
-        <p className={styles.inlineNote}>
-          Couldn't load suggestions. Press Enter to search anyway.{' '}
-          <Button variant="text" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </p>
-      ) : empty ? (
-        <p className={styles.inlineNote}>No matches for “{query}”. Press Enter to search anyway.</p>
-      ) : (
-        <SuggestionList restaurants={data.restaurants} dishes={data.dishes} />
-      )}
-      <button type="button" className={styles.seeAll} onClick={onSeeAll}>
-        <SearchIcon size={18} /> See all results for “{typed}”
-      </button>
     </div>
   );
 }

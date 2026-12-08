@@ -32,9 +32,15 @@
   color: var(--muted);
 }
 
+/* Desktop: the top bar holds the header and the search field, so the
+   greeting needs its own space above it. */
 @media (min-width: 1024px) {
-  .search {
-    max-width: 560px;
+  .screen {
+    padding-top: var(--space-6);
+  }
+
+  .greeting {
+    font-size: var(--text-lg);
   }
 }
 
