@@ -118,6 +118,19 @@ describe('POST /api/orders', () => {
     expect(other.status).toBe(201);
   });
 
+  it('places one order when a double tap sends the same key twice at once', async () => {
+    const body = await checkout();
+    const key = randomUUID();
+    const before = orderCount();
+    const responses = await Promise.all([placeOrder(body, { key }), placeOrder(body, { key })]);
+    expect(responses.map((r) => r.status).sort()).toEqual([200, 201]);
+    const [a, b] = await Promise.all(
+      responses.map(async (r) => OrderResponse.parse(await r.json()).order.id),
+    );
+    expect(a).toBe(b);
+    expect(orderCount()).toBe(before + 1);
+  });
+
   it('charges no fee and keeps no address for pickup', async () => {
     const res = await placeOrder(await checkout({ fulfillment: 'pickup' }));
     const { order } = OrderResponse.parse(await res.json());
