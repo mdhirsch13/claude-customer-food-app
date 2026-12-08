@@ -2,8 +2,7 @@ import { formatCents, type DishDetail } from '@food/shared';
 import { useEffect, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { MinusIcon, PlusIcon } from '../../ui/icons';
-import { cartReducer, estimatedSubtotalCents, itemCount, type CartAction } from '../cart/cart';
-import { useCart } from '../cart/useCart';
+import { useAddToCart } from '../cart/useAddToCart';
 import {
   MAX_QUANTITY,
   missingRequiredGroups,
@@ -27,9 +26,12 @@ export function DishOrderPanel({
   selection: DishSelection;
   onChange: (next: DishSelection) => void;
 }) {
-  const { cart, dispatch } = useCart();
   const [added, setAdded] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const { add, confirmDialog } = useAddToCart((message) => {
+    setAnnouncement(message);
+    setAdded(true);
+  });
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
   const setQuantity = (quantity: number) =>
@@ -49,7 +51,7 @@ export function DishOrderPanel({
   }, [added]);
 
   function addToCart() {
-    const action: CartAction = {
+    add({
       type: 'add',
       restaurant: { id: dish.restaurant.id, name: dish.restaurant.name },
       line: {
@@ -64,14 +66,7 @@ export function DishOrderPanel({
           unitPriceCents: unitPriceCents(dish, selection),
         },
       },
-    };
-    dispatch(action);
-    // Announce from the cart as it will be, so the numbers match the badge.
-    const next = cartReducer(cart, action);
-    setAnnouncement(
-      `Added ${dish.name} to cart. ${itemCount(next)} ${itemCount(next) === 1 ? 'item' : 'items'}, ${formatCents(estimatedSubtotalCents(next))}`,
-    );
-    setAdded(true);
+    });
   }
 
   return (
@@ -109,6 +104,7 @@ export function DishOrderPanel({
       <p className="visually-hidden" role="status">
         {announcement}
       </p>
+      {confirmDialog}
     </div>
   );
 }
