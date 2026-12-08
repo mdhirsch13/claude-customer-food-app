@@ -143,6 +143,7 @@ export function AppShell() {
       {overlay ? (
         <RouteOverlay
           key={overlayPath}
+          backgroundKey={page.location.key}
           variant={overlayPath === '/cart' ? 'drawer' : 'modal'}
           label={overlayPath === '/cart' ? 'Your cart' : 'Dish details'}
         >
