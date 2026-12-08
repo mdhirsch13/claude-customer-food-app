@@ -4,6 +4,7 @@ import { createCatalogRepository } from './db/repositories/catalogRepository';
 import { createOrdersRepository } from './db/repositories/ordersRepository';
 import { demoLatency, forRequest } from './http/demo';
 import { ApiError, errorResponse } from './http/errors';
+import { limitBody, securityHeaders } from './http/hardening';
 import { cartRoutes } from './routes/cartRoutes';
 import { catalogRoutes } from './routes/catalogRoutes';
 import { orderRoutes } from './routes/orderRoutes';
@@ -34,6 +35,7 @@ export function createApp(db: Db, options: AppOptions = {}) {
   );
 
   const api = new Hono();
+  api.use(limitBody);
   if (demoMode) api.use(demoLatency);
   api
     .get('/health', (c) => c.json({ ok: true }))
@@ -46,6 +48,8 @@ export function createApp(db: Db, options: AppOptions = {}) {
 
   const app = new Hono();
   app.onError((error, c) => errorResponse(c, error));
+  // Registered first, so pages, photos and the API all get the headers (mountStatic adds the rest).
+  app.use(securityHeaders);
   app.route('/api', api);
   return app;
 }
