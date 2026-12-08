@@ -24,7 +24,11 @@ export function orderProgress(
   order: {
     placedAt: string;
     fulfillment: Fulfillment;
-    /** The step at which the restaurant cancels instead (Demo Mode), or null. */
+    /**
+     * The step at which the restaurant cancels instead (Demo Mode), or null.
+     * Only a later step can cancel: `confirmed`, or a step this fulfillment
+     * doesn't have, never does, since the order was already accepted.
+     */
     cancelAtStep: OrderStatus | null;
   },
   now: Date,
@@ -40,8 +44,10 @@ export function orderProgress(
     const timeline: TimelineStep[] = steps
       .slice(0, cancelIndex)
       .map((status, index) => ({ status, at: stepAt(index), done: true }));
-    timeline.push({ status: 'cancelled', at: stepAt(cancelIndex), done: true });
-    return { status: 'cancelled', timeline, estimatedReadyAt, isActive: false };
+    const cancelledAt = stepAt(cancelIndex);
+    timeline.push({ status: 'cancelled', at: cancelledAt, done: true });
+    // Nothing is coming, so the ETA is when it was cancelled, never a time still ahead.
+    return { status: 'cancelled', timeline, estimatedReadyAt: cancelledAt, isActive: false };
   }
 
   const timeline = steps.map((status, index) =>
