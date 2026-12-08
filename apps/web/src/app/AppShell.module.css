@@ -25,17 +25,11 @@
   top: var(--space-4);
 }
 
-/* Phone: no box of its own, so the offline banner and the reset notice stick
-   on their own as before. Desktop: they stick together with the top bar. */
+/* The offline banner, the cart reset notice and (on desktop) the top bar stick
+   together, so a banner never covers the bar. With no banner on a phone it is
+   empty and takes no space. */
 .top {
-  display: contents;
-}
-
-@media (min-width: 1024px) {
-  .top {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: block;
-  }
+  position: sticky;
+  top: 0;
+  z-index: 30;
 }

@@ -24,9 +24,9 @@ function focusHeading(main: HTMLElement): boolean {
 }
 
 /**
- * Publishes the height of the sticky top (desktop top bar plus any banner) as
- * --sticky-top, so things that stick inside a screen sit just below it. On a
- * phone the wrapper has no box of its own, so the height is 0.
+ * Publishes the height of the sticky top (any banner, plus the desktop top
+ * bar) as --sticky-top, so things that stick inside a screen sit just below
+ * it, and focus scrolled into view isn't hidden behind it (WCAG 2.4.11).
  */
 function useStickyTop() {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,8 +35,7 @@ function useStickyTop() {
     if (!element || typeof ResizeObserver === 'undefined') return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
-      const sticky = getComputedStyle(element).position === 'sticky';
-      root.style.setProperty('--sticky-top', `${sticky ? element.offsetHeight : 0}px`);
+      root.style.setProperty('--sticky-top', `${element.offsetHeight}px`);
     });
     observer.observe(element);
     return () => {

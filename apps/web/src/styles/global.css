@@ -9,6 +9,9 @@
 }
 
 html {
+  /* Keyboard focus and in-page jumps stop below whatever sticks at the top
+     (the offline banner, the desktop top bar), not behind it. */
+  scroll-padding-top: var(--sticky-top);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
