@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_CART, type Cart } from './cart';
 import { showCartFeedback } from './cartFeedback';
@@ -108,5 +108,24 @@ describe('CartSheet', () => {
 
     act(() => vi.advanceTimersByTime(SHEET_MS));
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('closes when the customer moves to another screen, even after a failure', () => {
+    render(
+      <MemoryRouter>
+        <Link to="/restaurants/pansi">Pansi</Link>
+        <CartSheet />
+      </MemoryRouter>,
+    );
+    act(() =>
+      showCartFeedback({
+        status: 'failed',
+        message: "Couldn't add Soda.",
+        item: { name: 'Soda', imageUrl: null },
+      }),
+    );
+    expect(screen.getByRole('region', { name: 'Cart' })).toBeInTheDocument();
+    act(() => screen.getByRole('link', { name: 'Pansi' }).click());
+    expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
   });
 });
