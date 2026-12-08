@@ -53,6 +53,7 @@ New questions go here first, then move to the decision log once answered.
 | D14 | **Ship AI-generated menu photos.** | 2026-12-07 | Supersedes D9 and closes D10. Google Antigravity (gemini-3.1-flash-image) generated all eight category images and four restaurant interiors. OpenAI image generation in Codex supplied the other ten interiors and all 33 dish photos. See the image credits for file attribution. |
 | D15 | **Give each restaurant its own dish photos, in its own style.** | 2026-12-08 | With one shared photo per dish, every restaurant's menu looked like the same kitchen. Each restaurant gets its own photo of every dish it sells (`dishes/<restaurant>/<slug>.webp`), styled after its dining room: alike within a restaurant, different between restaurants. The shared per-dish photos were then removed, and a seed test checks that every dish on every menu has its own. Asked by Maxwell after D14. Dog Days Stand also gets a Seattle Dog, shown in its carousel. |
 | D16 | **Give every dish a unique name, and list allergens as the allergen.** | 2026-12-08 | No two restaurants share a dish name, so a search result, cart line or order names one restaurant's dish: one restaurant keeps each recipe's name and the others get their own (`dishNames` in the seed data); a restaurant whose photo differs from the recipe gets its own description (`dishDescriptions`). An ingredient that carries a major allergen is listed as that allergen (Wheat, Milk, Egg, Peanut, Sesame and so on), not as the food (Bun, Dough, Cheese). Asked by Maxwell after D15. |
+| D18 | **Show a restaurant's whole menu, with chips that follow the scroll.** | 2026-12-08 | The Restaurant page lists every category's dishes, one section each ("Burger (4)", then "Pizza (2)"...), instead of one category at a time. The sticky chips become in-page links: tapping one scrolls its section to just below them and moves focus to its heading, and as the page scrolls the chip of the section being read is highlighted (`aria-current`) and kept in view. A tapped chip stays highlighted until the person scrolls again, since a short last section may never reach the top. The `?menu=` parameter is gone; Back restores the scroll position instead. Asked by Maxwell after PR 26. |
 
 ### Decided defaults (go ahead unless overruled)
 
@@ -284,6 +285,7 @@ Overlays without their own route: cart sheet (after add), menu drawer, address s
 - Swipeable image carousel with dot indicators (also arrow keys and visible buttons on desktop), back, ⋯ (share).
 - Rating, delivery fee, delivery time, name, description, open/closed state.
 - Menu category chips (sticky on scroll), selection reflected in `?menu=`; "{Category} ({count})" heading, dish grid.
+- Since D18: every category shows at once, each under its own "{Category} ({count})" heading. The chips scroll to a section and highlight the one being read; there is no `?menu=`.
 
 **Dish details** `/dishes/:id`
 - Opens with the "expand from card" transition when navigated from a card; plain fade on direct load.
