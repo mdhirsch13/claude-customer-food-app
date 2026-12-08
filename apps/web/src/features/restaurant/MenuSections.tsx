@@ -9,6 +9,9 @@ const sectionId = (categoryId: string) => `menu-${categoryId}`;
 /** Space left between the sticky chips and a section's heading. */
 const GAP = 12;
 
+/** Keys that scroll the page, and so end a tapped chip's hold on the highlight. */
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+
 /**
  * A restaurant's whole menu, one section per category, under a sticky row of
  * category chips (D18). The chip of the section being read is highlighted as
@@ -35,11 +38,17 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
       let id = menu[0]!.category.id;
       for (const { category } of menu) {
         const top = sectionsRef.current.get(category.id)?.getBoundingClientRect().top;
-        if (top !== undefined && top <= line) id = category.id;
+        // 1px of slack: scroll positions are whole pixels, a heading's top may not be.
+        if (top !== undefined && top <= line + 1) id = category.id;
       }
-      // Scrolled to the end: the last section is in view even if it's too short to reach the line.
+      // Scrolled to the end with the last section on screen: it's the one in view,
+      // even if it's too short to reach the line.
       const root = document.documentElement;
-      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
+      const lastTop = sectionsRef.current
+        .get(menu.at(-1)!.category.id)
+        ?.getBoundingClientRect().top;
+      const atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+      if (window.scrollY > 0 && atEnd && lastTop !== undefined && lastTop < window.innerHeight) {
         id = menu.at(-1)!.category.id;
       }
       setCurrentId(id);
@@ -47,32 +56,40 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    // Only the person's own scrolling unpins a tapped chip, not the smooth scroll it started.
+    // Only the person's own scrolling unpins a tapped chip, not the smooth scroll it
+    // started: a wheel, a touch, a press (the scrollbar, middle-click autoscroll) or a
+    // scrolling key. Tab doesn't count, so tabbing on from the chip keeps it.
     const unpin = () => {
       pinnedRef.current = false;
+    };
+    const unpinOnScrollKey = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) unpin();
     };
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     window.addEventListener('wheel', unpin, { passive: true });
     window.addEventListener('touchstart', unpin, { passive: true });
-    window.addEventListener('keydown', unpin);
+    window.addEventListener('pointerdown', unpin);
+    window.addEventListener('keydown', unpinOnScrollKey);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('wheel', unpin);
       window.removeEventListener('touchstart', unpin);
-      window.removeEventListener('keydown', unpin);
+      window.removeEventListener('pointerdown', unpin);
+      window.removeEventListener('keydown', unpinOnScrollKey);
     };
   }, [menu]);
 
   // Keep the highlighted chip in view inside the sideways-scrolling row.
   useEffect(() => {
     const nav = navRef.current;
-    const chip = nav?.querySelector<HTMLElement>('[aria-current="true"]');
+    const chip = nav?.querySelector<HTMLElement>('[aria-current="location"]');
     if (!nav || !chip) return;
-    const left = chip.offsetLeft - nav.offsetLeft;
+    // The sticky nav is the chips' offsetParent, so offsetLeft is already within it.
+    const left = chip.offsetLeft;
     const right = left + chip.offsetWidth;
     if (left >= nav.scrollLeft && right <= nav.scrollLeft + nav.clientWidth) return;
     nav.scrollTo({ left: left - GAP * 2, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -81,7 +98,17 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
   function goTo(event: MouseEvent<HTMLAnchorElement>, categoryId: string) {
     const section = sectionsRef.current.get(categoryId);
     const nav = navRef.current;
-    if (!section || !nav) return;
+    // A new tab or window (Ctrl, Cmd, Shift, middle button) keeps the link's own behaviour.
+    if (
+      !section ||
+      !nav ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
     event.preventDefault();
     pinnedRef.current = true;
     setCurrentId(categoryId);
@@ -105,7 +132,7 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
                 <a
                   href={`#${sectionId(category.id)}`}
                   className={chipClassName(current, styles.chip)}
-                  aria-current={current ? 'true' : undefined}
+                  aria-current={current ? 'location' : undefined}
                   onClick={(event) => goTo(event, category.id)}
                 >
                   {category.name}
