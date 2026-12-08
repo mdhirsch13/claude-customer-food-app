@@ -11,8 +11,6 @@ export interface DishSelection {
   quantity: number;
 }
 
-export const MAX_QUANTITY = 20;
-
 /** Defaults: default size, default available options, quantity 1 (D4). */
 export function defaultSelection(dish: DishDetail): DishSelection {
   const options: Record<number, number[]> = {};
@@ -59,6 +57,20 @@ export function unitPriceCents(dish: DishDetail, selection: DishSelection): numb
     .filter((o) => Object.values(selection.options).some((ids) => ids.includes(o.id)))
     .reduce((sum, o) => sum + o.priceCents, 0);
   return base + extras;
+}
+
+/** The chosen size label and option names, e.g. for a cart line. */
+export function selectionLabels(
+  dish: DishDetail,
+  selection: DishSelection,
+): { sizeLabel: string | null; optionNames: string[] } {
+  const size = dish.sizes.find((s) => s.id === selection.sizeId);
+  const chosen = new Set(Object.values(selection.options).flat());
+  const optionNames = dish.optionGroups
+    .flatMap((g) => g.options)
+    .filter((o) => chosen.has(o.id))
+    .map((o) => o.name);
+  return { sizeLabel: size?.label ?? null, optionNames };
 }
 
 export function totalPriceCents(dish: DishDetail, selection: DishSelection): number {

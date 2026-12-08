@@ -15,6 +15,10 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  /** Read out with the title when the dialog opens. */
+  description?: ReactNode;
+  /** A confirm that interrupts the customer (role="alertdialog"), e.g. before clearing the cart. */
+  alert?: boolean;
   variant: 'center' | 'sheet' | 'drawer';
   /** Where focus goes on open; by default, the first focusable element (Close). */
   onOpenAutoFocus?: (event: Event) => void;
@@ -27,6 +31,8 @@ export function Dialog({
   open,
   onOpenChange,
   title,
+  description,
+  alert = false,
   variant,
   onOpenAutoFocus,
   onCloseAutoFocus,
@@ -40,8 +46,9 @@ export function Dialog({
           className={[styles.content, styles[variant]].join(' ')}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
+          role={alert ? 'alertdialog' : 'dialog'}
           // Radix warns unless a description exists or this is explicitly undefined.
-          aria-describedby={undefined}
+          {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <div className={styles.header}>
             <RadixDialog.Title className={styles.title}>{title}</RadixDialog.Title>
@@ -51,7 +58,14 @@ export function Dialog({
               </IconButton>
             </RadixDialog.Close>
           </div>
-          <div className={styles.body}>{children}</div>
+          <div className={styles.body}>
+            {description ? (
+              <RadixDialog.Description className={styles.description}>
+                {description}
+              </RadixDialog.Description>
+            ) : null}
+            {children}
+          </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

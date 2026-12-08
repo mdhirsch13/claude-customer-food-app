@@ -1,17 +1,21 @@
 import { formatCents, type DishDetail } from '@food/shared';
+import { useEffect, useState } from 'react';
 import { Button } from '../../ui/Button';
-import { MinusIcon, PlusIcon } from '../../ui/icons';
+import { QuantityStepper } from '../../ui/QuantityStepper';
+import { MAX_QUANTITY } from '../cart/cart';
+import { useAddToCart } from '../cart/useAddToCart';
 import {
-  MAX_QUANTITY,
   missingRequiredGroups,
+  selectionLabels,
   totalPriceCents,
+  unitPriceCents,
   type DishSelection,
 } from './dishSelection';
 import styles from './DishOrderPanel.module.css';
 
 /**
- * Bottom panel: live price, quantity stepper and the main action. There's no
- * cart yet, so the button stays disabled and names what would block the order.
+ * Bottom panel: live price, quantity stepper and Add to cart. When something
+ * blocks the order, the button is disabled and says what it is.
  */
 export function DishOrderPanel({
   dish,
@@ -22,6 +26,15 @@ export function DishOrderPanel({
   selection: DishSelection;
   onChange: (next: DishSelection) => void;
 }) {
+  const [added, setAdded] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  // Shown, not just announced, when the add didn't go as asked.
+  const [notice, setNotice] = useState('');
+  const { add, confirmDialog } = useAddToCart(({ status, message }) => {
+    setAnnouncement(status === 'added' ? message : '');
+    setNotice(status === 'added' ? '' : message);
+    setAdded(status !== 'failed');
+  });
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
   const setQuantity = (quantity: number) =>
@@ -33,6 +46,32 @@ export function DishOrderPanel({
   else if (missing.length > 0)
     blocker = `Choose ${missing.map((g) => g.name.toLowerCase()).join(' and ')}`;
 
+  // The button reads "Added" briefly, then goes back to "Add to cart".
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 2000);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  function addToCart() {
+    add({
+      type: 'add',
+      restaurant: { id: dish.restaurant.id, name: dish.restaurant.name },
+      line: {
+        dishId: dish.id,
+        sizeId: selection.sizeId,
+        optionIds: Object.values(selection.options).flat(),
+        quantity: selection.quantity,
+        snapshot: {
+          name: dish.name,
+          imageUrl: dish.image.url,
+          ...selectionLabels(dish, selection),
+          unitPriceCents: unitPriceCents(dish, selection),
+        },
+      },
+    });
+  }
+
   return (
     <div className={styles.panel}>
       <div className={styles.row}>
@@ -40,34 +79,23 @@ export function DishOrderPanel({
           <span className="visually-hidden">Total </span>
           {formatCents(totalPriceCents(dish, selection))}
         </p>
-        <div className={styles.stepper} role="group" aria-label="Quantity">
-          <button
-            type="button"
-            aria-label="Decrease quantity"
-            disabled={selection.quantity <= 1}
-            onClick={() => setQuantity(selection.quantity - 1)}
-          >
-            <MinusIcon size={16} strokeWidth={2.4} />
-          </button>
-          <output aria-live="polite" aria-label={`Quantity ${selection.quantity}`}>
-            {selection.quantity}
-          </output>
-          <button
-            type="button"
-            aria-label="Increase quantity"
-            disabled={selection.quantity >= MAX_QUANTITY}
-            onClick={() => setQuantity(selection.quantity + 1)}
-          >
-            <PlusIcon size={16} strokeWidth={2.4} />
-          </button>
-        </div>
+        <QuantityStepper
+          value={selection.quantity}
+          max={MAX_QUANTITY}
+          onChange={setQuantity}
+          announce
+        />
       </div>
-      <Button block disabled aria-describedby="add-note">
-        {blocker ?? 'Add to cart'}
+      <Button block disabled={blocker !== null} onClick={addToCart}>
+        {blocker ?? (added ? 'Added to cart' : 'Add to cart')}
       </Button>
-      <p id="add-note" className={styles.note}>
-        {blocker ? null : "Adding to the cart isn't available yet."}
+      <p className={styles.notice} role="alert">
+        {notice}
       </p>
+      <p className="visually-hidden" role="status">
+        {announcement}
+      </p>
+      {confirmDialog}
     </div>
   );
 }
