@@ -31,9 +31,9 @@ const bool = (value: number) => value === 1;
  * photo isn't installed yet (D10), so clients draw a placeholder without a 404.
  */
 export type PhotoUrl = (path: string) => string | null;
-const allPhotos: PhotoUrl = (path) => path;
+export const allPhotos: PhotoUrl = (path) => path;
 
-function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
+export function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
   const map = new Map<K, T[]>();
   for (const item of items) {
     const list = map.get(key(item));
