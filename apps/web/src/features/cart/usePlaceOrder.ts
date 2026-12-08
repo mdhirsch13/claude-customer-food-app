@@ -102,6 +102,10 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
       dispatch({ type: 'clear' });
     },
     onError: (error) => {
+      // The key already placed a different order (a client bug): a new key lets the next tap work.
+      if (error instanceof ApiRequestError && error.code === 'IDEMPOTENCY_KEY_REUSED') {
+        writeAttempt(null);
+      }
       // The server refused the cart as it is: fetch a fresh quote so the lines show why.
       if (error instanceof ApiRequestError && (error.status === 409 || error.status === 422)) {
         onRefused();
