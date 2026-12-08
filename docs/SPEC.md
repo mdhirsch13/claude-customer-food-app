@@ -329,7 +329,7 @@ orders 1──* order_items      (order_items keep snapshots; FK to dishes for r
 | `dish_option_groups` | `id` PK, `dish_id` FK, `name` ("Extras"), `selection` (`single`/`multi`), `is_required` (0/1), `max_selected`, `sort_order` | A required single-select group should have exactly one default. |
 | `dish_options` | `id` PK, `group_id` FK, `name` ("Bacon"), `price_cents` (added to the line), `is_default` (0/1), `is_available` (0/1), `sort_order` | |
 | `orders` | `id` (UUID, PK), `client_id`, `idempotency_key` (UNIQUE with `client_id`), `restaurant_id` FK, `fulfillment` (`delivery`/`pickup`), `address_label`, `subtotal_cents`, `delivery_fee_cents`, `total_cents`, `placed_at`, `cancel_at_step` (null, set by the Demo Mode `restaurant_cancels` scenario) | Index on (`client_id`, `placed_at` DESC). Status is derived from `placed_at` (§1), not stored; `cancel_at_step` makes the derived timeline end in `cancelled`. |
-| `order_items` | `id` PK, `order_id` FK, `dish_id` FK, `dish_name`, `size_label`, `unit_price_cents`, `quantity` | Name, size and price are snapshotted so history stays correct if the menu changes. `unit_price_cents` includes options. |
+| `order_items` | `id` PK, `order_id` FK, `dish_id` FK, `size_id` (added M4 part 1, for **Order again**), `dish_name`, `size_label`, `unit_price_cents`, `quantity` | Name, size and price are snapshotted so history stays correct if the menu changes. `unit_price_cents` includes options. |
 | `order_item_options` | `order_item_id` FK, `option_id`, `option_name`, `price_cents` | Snapshot of chosen options. |
 
 Not stored on the server: cart, recent keywords, selected address, demo toggles (client state, §7).
@@ -441,6 +441,8 @@ Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3
 
 `POST /api/orders`. Headers: `X-Client-Id`, `Idempotency-Key` (UUID).
 
+> **2026-12-08:** updated to match the contract as built in `packages/shared/src/orders.ts` (M4 part 1): items carry `sizeId`, `optionIds` and the `optionNames` snapshot, and a 409 puts every quote problem in `details.problems` (`PRICE_CHANGED` puts the current total in `details.totalCents`). An unknown restaurant is 404. The zod schemas are the source of truth.
+
 ```ts
 // request: same as quote, plus
 { ...QuoteRequest; addressLabel: string | null; expectedTotalCents: number }
@@ -448,7 +450,10 @@ Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3
 // 201 (or 200 when the idempotency key was already used: returns the original order)
 { order: Order }
 
-// 409 ITEM_SOLD_OUT | RESTAURANT_CLOSED | PRICE_CHANGED (expectedTotalCents ≠ computed) | FULFILLMENT_UNAVAILABLE
+// 409 ITEM_SOLD_OUT | RESTAURANT_CLOSED | OPTION_UNAVAILABLE | FULFILLMENT_UNAVAILABLE
+//     details: { problems: { code; message; lineIndex: number | null }[] }  // code = first problem's
+// 409 PRICE_CHANGED (expectedTotalCents ≠ computed)  details: { totalCents }
+// 404 NOT_FOUND (unknown restaurant)
 // 422 VALIDATION | MIXED_RESTAURANTS
 // 503 SIMULATED_FAILURE (Demo Mode)
 ```
@@ -460,7 +465,9 @@ type Order = {
   id: string; shortCode: string;                // e.g. "#4F2A", for display
   restaurant: { id; name; imageUrl };
   fulfillment: 'delivery' | 'pickup'; addressLabel: string | null;
-  items: { dishId; name; sizeLabel: string | null; unitPriceCents; quantity }[];
+  items: { dishId; sizeId: number | null; optionIds: number[];   // enough to refill a cart
+           name; sizeLabel: string | null; optionNames: string[];  // snapshots
+           unitPriceCents; quantity }[];                         // unit price includes options
   subtotalCents; deliveryFeeCents; totalCents;
   placedAt: string;
   status: OrderStatus;
