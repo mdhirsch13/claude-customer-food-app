@@ -59,7 +59,7 @@ function useStickyTop() {
 /**
  * Renders a screen as if the app were at `location`. The page under an
  * overlay is the screen rendered for its own URL, so its search params
- * (Results' filters, a restaurant's ?menu=) must keep reading that URL, not
+ * (Results' filters) must keep reading that URL, not
  * the overlay's. React Router's own <Routes location> works the same way;
  * it can't be used here because the screens are lazy data routes.
  */

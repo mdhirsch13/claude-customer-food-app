@@ -11,7 +11,7 @@ The full specification, including every product decision and the reason for it, 
 
 ## What you can do
 
-- **Browse:** Home lists categories and the restaurants open now. Restaurants have a menu filtered by category chips, and each dish has its sizes and options.
+- **Browse:** Home lists categories and the restaurants open now. Restaurants list their whole menu by category, with chips that jump to a category and follow the scroll, and each dish has its sizes and options.
 - **Search and filter:** suggestions as you type, recent searches, and Results with filters (rating, price, delivery time, offers) kept in the URL, so Back and shared links work.
 - **Cart:** quick add from any card, or choose options on the dish page. Adding from a second restaurant asks first. The cart is priced by the server, flags anything that changed (sold out, new price, restaurant closed), and offers delivery or pickup.
 - **Order:** Place order sends the cart once, safely retried with the same key, and the status page follows it step by step. Orders keeps your history, with **Order again**.
