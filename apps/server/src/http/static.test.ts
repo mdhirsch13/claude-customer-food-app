@@ -15,6 +15,8 @@ let app: ReturnType<typeof createApp>;
 beforeAll(() => {
   mkdirSync(join(imagesDir, 'dishes'), { recursive: true });
   writeFileSync(join(imagesDir, 'dishes', 'cobb-salad.webp'), 'photo');
+  mkdirSync(join(imagesDir, 'dishes', 'green-fork'), { recursive: true });
+  writeFileSync(join(imagesDir, 'dishes', 'green-fork', 'cobb-salad.webp'), 'photo');
   mkdirSync(join(webDistDir, 'assets'), { recursive: true });
   writeFileSync(join(webDistDir, 'index.html'), '<!doctype html><title>app</title>');
   writeFileSync(join(webDistDir, 'assets', 'app.js'), 'console.log(1)');
@@ -33,6 +35,14 @@ describe('installedPhotoUrl', () => {
     const photoUrl = installedPhotoUrl(imagesDir);
     expect(photoUrl('/images/dishes/cobb-salad.webp')).toBe('/images/dishes/cobb-salad.webp');
     expect(photoUrl('/images/dishes/pad-thai.webp')).toBeNull();
+    // A restaurant's own photo, when it has one; else the shared photo of the dish.
+    expect(photoUrl('/images/dishes/green-fork/cobb-salad.webp')).toBe(
+      '/images/dishes/green-fork/cobb-salad.webp',
+    );
+    expect(photoUrl('/images/dishes/rose-garden/cobb-salad.webp')).toBe(
+      '/images/dishes/cobb-salad.webp',
+    );
+    expect(photoUrl('/images/dishes/rose-garden/pad-thai.webp')).toBeNull();
   });
 });
 

@@ -41,7 +41,7 @@ describe('seed data', () => {
     const categoriesInCarousel = db.prepare(
       `SELECT DISTINCT d.category_id FROM restaurant_images i
        JOIN dishes d ON d.restaurant_id = i.restaurant_id
-         AND i.url = '/images/dishes/' || substr(d.id, instr(d.id, '--') + 2) || '.webp'
+         AND i.url = d.image_url
        WHERE i.restaurant_id = ?`,
     );
     for (const r of restaurants) {

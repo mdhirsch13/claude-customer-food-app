@@ -19,6 +19,14 @@ export function menuPrice(cents: number, priceLevel: SeedRestaurant['priceLevel'
 
 export const dishId = (restaurantId: string, slug: string) => `${restaurantId}--${slug}`;
 
+/**
+ * Each restaurant has its own photo of each dish, in its own style. Until one
+ * is added, the server falls back to the shared photo of that dish (see
+ * installedPhotoUrl).
+ */
+export const dishPhotoUrl = (restaurantId: string, slug: string) =>
+  `/images/dishes/${restaurantId}/${slug}.webp`;
+
 const templatesBySlug = new Map<string, { template: SeedDishTemplate; categoryId: string }>(
   Object.entries(dishTemplates).flatMap(([categoryId, list]) =>
     list.map((template) => [template.slug, { template, categoryId }] as const),
@@ -113,7 +121,7 @@ export function seedDatabase(db: Db): void {
       const carousel = [
         { url: `/images/restaurants/${r.id}.webp`, alt: `Inside ${r.name}` },
         ...carouselDishes(r).map((slug) => ({
-          url: `/images/dishes/${slug}.webp`,
+          url: dishPhotoUrl(r.id, slug),
           alt: templatesBySlug.get(slug)?.template.name ?? slug,
         })),
       ];
@@ -134,7 +142,7 @@ export function seedDatabase(db: Db): void {
           name: t.name,
           tagline: t.tagline,
           description: t.description,
-          imageUrl: `/images/dishes/${slug}.webp`,
+          imageUrl: dishPhotoUrl(r.id, slug),
           imageAlt: `${t.name}: ${t.tagline}`,
           basePriceCents: menuPrice(t.priceCents, r.priceLevel),
           // Stable per-dish variation around the restaurant's rating.
