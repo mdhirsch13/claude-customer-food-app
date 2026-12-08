@@ -6,6 +6,7 @@ import {
   RestaurantResponse,
   RestaurantsResponse,
   SearchResponse,
+  TypeaheadResponse,
   writeFilters,
   type RestaurantFilters,
 } from '@food/shared';
@@ -37,6 +38,7 @@ export const catalogKeys = {
   dish: (id: string) => ['dish', id] as const,
   popularDishes: (limit: number) => ['popular-dishes', limit] as const,
   search: (params: SearchParams) => ['search', searchQueryString(params)] as const,
+  typeahead: (q: string) => ['typeahead', q.toLowerCase()] as const,
 };
 
 export function useCategories() {
@@ -98,5 +100,23 @@ export function useSearch(params: SearchParams) {
     queryKey: catalogKeys.search(params),
     queryFn: ({ signal }) => apiGet(`/search?${searchQueryString(params)}`, SearchResponse, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Names that complete what's typed (D17). Keeps the previous answer while the
+ * next loads; the caller checks it still fits the text before showing it.
+ */
+export function useTypeahead(q: string) {
+  const text = q.trim();
+  return useQuery({
+    queryKey: catalogKeys.typeahead(text),
+    queryFn: ({ signal }) =>
+      apiGet(`/typeahead?q=${encodeURIComponent(text)}`, TypeaheadResponse, signal),
+    enabled: text.length > 0,
+    placeholderData: keepPreviousData,
+    // A completion is a nicety: on an error the field just shows none.
+    retry: false,
+    select: (data) => data.suggestions,
   });
 }
