@@ -627,6 +627,8 @@ All durations and easing curves live in `tokens.css` (and a matching TS constant
 
 > **2026-12-08:** the cart sheet was built differently from this plan in M3 part 2 (PR #8): it stays **4s** rather than 3s, so the dish name and subtotal can be read, and waits while the pointer or focus is on it. There is **no swipe down**: Close and Escape dismiss it, and every add is also announced in a live region. It is **non-modal**, so it doesn't trap focus or block browsing; closing it returns focus to the button that added. From 641px it is a **centered floating card** instead of a drawer. Until Motion arrives in M5, reduced motion makes the slide near-instant rather than a 150ms fade.
 
+> **2026-12-08 (M5 part 2):** no `motion` library was added, so the "Motion `layoutId`, spring" and "TS constant for Motion" above no longer apply. The card-to-dish expand is a View Transition that eases out over 320ms, durations and easing live only in `tokens.css`, and reduced motion now gives 150ms fades. See "How the motion is built" in the decision log.
+
 ---
 
 ## 12. Seed data
