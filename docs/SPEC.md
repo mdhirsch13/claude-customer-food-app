@@ -260,10 +260,12 @@ All settings are environment variables with working defaults, so `npm install &&
 |----------|---------|---------|---------|
 | `PORT` | server | `3001` | Port the API (and, in production, the built app) listens on. |
 | `DATABASE_FILE` | server | `apps/server/data/food.db` | SQLite file; `:memory:` for the e2e run. |
-| `DEMO_MODE` | server | on | Set to `false` to ignore the `X-Demo-*` headers. |
+| `DEMO_MODE` | server | on | Set to `false`, `0`, `off` or `no` to ignore the `X-Demo-*` headers. |
 | `API_URL` | web dev server | `http://localhost:3001` | Where Vite proxies `/api` in development. |
 | `APP_ENV` | web build | unset | `production` builds publish no source maps. |
 | `PLAYWRIGHT_CHROMIUM_PATH` | e2e | unset | Use an installed Chromium instead of Playwright's own. |
+| `CI` | e2e | unset | Set by CI: forbids `test.only`, retries a failed test once, and always starts a fresh server. |
+| `AXE_DETAIL` | e2e | unset | Adds axe's message (such as the contrast it measured) to each element in a failed accessibility scan. |
 
 ### Request flow example: Place order
 
