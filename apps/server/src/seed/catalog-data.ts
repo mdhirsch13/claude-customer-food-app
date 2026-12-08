@@ -254,7 +254,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       name: 'Prosciutto e Funghi',
       tagline: 'Ham, mushrooms, tomato',
       description:
-        'Prosciutto e funghi is a pizza variety topped with tomato sauce, mozzarella, cured ham and roasted mushrooms.',
+        'Tomato sauce, fresh mozzarella, folds of cured ham and roasted mushrooms on a blistered crust.',
       priceCents: 1399,
       ingredients: ['dough!', 'tomato', 'cheese!', 'mushroom', 'garlic'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 250 })),
