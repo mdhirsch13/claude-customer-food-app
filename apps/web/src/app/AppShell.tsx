@@ -150,7 +150,8 @@ export function AppShell() {
           {overlay}
         </RouteOverlay>
       ) : null}
-      {/* The bar and sheet belong to the page: closing a dish modal after an add keeps the sheet. */}
+      {/* The bar and sheet read the page's URL, so closing a dish modal after an add keeps the sheet.
+          The bar's route check (useMatches) still follows the overlay's route, so it hides under one. */}
       <AtLocation location={page.location}>
         <CartBar />
         <CartSheet hidden={overlayPath === '/cart'} />
