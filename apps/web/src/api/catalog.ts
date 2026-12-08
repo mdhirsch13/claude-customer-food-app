@@ -10,7 +10,7 @@ import {
   type RestaurantFilters,
 } from '@food/shared';
 import { earliestOpening } from '../lib/opening';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { apiGet } from './client';
 
 export interface SearchParams {
@@ -72,12 +72,16 @@ export function useRestaurant(id: string) {
   });
 }
 
-export function useDish(id: string) {
-  return useQuery({
+/** Shared by the dish screen and quick add, so one fetch serves both. */
+export function dishQuery(id: string) {
+  return queryOptions({
     queryKey: catalogKeys.dish(id),
     queryFn: ({ signal }) => apiGet(`/dishes/${encodeURIComponent(id)}`, DishResponse, signal),
-    select: (data) => data.dish,
   });
+}
+
+export function useDish(id: string) {
+  return useQuery({ ...dishQuery(id), select: (data) => data.dish });
 }
 
 export function usePopularDishes(limit: number) {

@@ -3,6 +3,7 @@
  * the authority on price at checkout (SPEC §1); this is only for display.
  */
 import type { DishDetail, DishOptionGroup } from '@food/shared';
+import type { CartAction } from '../cart/cart';
 
 export interface DishSelection {
   sizeId: number | null;
@@ -75,4 +76,27 @@ export function selectionLabels(
 
 export function totalPriceCents(dish: DishDetail, selection: DishSelection): number {
   return unitPriceCents(dish, selection) * selection.quantity;
+}
+
+/** The cart add for this dish and these choices, with the snapshot the cart shows. */
+export function cartAddAction(
+  dish: DishDetail,
+  selection: DishSelection,
+): Extract<CartAction, { type: 'add' }> {
+  return {
+    type: 'add',
+    restaurant: { id: dish.restaurant.id, name: dish.restaurant.name },
+    line: {
+      dishId: dish.id,
+      sizeId: selection.sizeId,
+      optionIds: Object.values(selection.options).flat(),
+      quantity: selection.quantity,
+      snapshot: {
+        name: dish.name,
+        imageUrl: dish.image.url,
+        ...selectionLabels(dish, selection),
+        unitPriceCents: unitPriceCents(dish, selection),
+      },
+    },
+  };
 }

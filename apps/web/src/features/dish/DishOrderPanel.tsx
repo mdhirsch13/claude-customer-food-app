@@ -5,10 +5,9 @@ import { QuantityStepper } from '../../ui/QuantityStepper';
 import { MAX_QUANTITY } from '../cart/cart';
 import { useAddToCart } from '../cart/useAddToCart';
 import {
+  cartAddAction,
   missingRequiredGroups,
-  selectionLabels,
   totalPriceCents,
-  unitPriceCents,
   type DishSelection,
 } from './dishSelection';
 import styles from './DishOrderPanel.module.css';
@@ -47,24 +46,7 @@ export function DishOrderPanel({
     return () => clearTimeout(timer);
   }, [added]);
 
-  function addToCart() {
-    add({
-      type: 'add',
-      restaurant: { id: dish.restaurant.id, name: dish.restaurant.name },
-      line: {
-        dishId: dish.id,
-        sizeId: selection.sizeId,
-        optionIds: Object.values(selection.options).flat(),
-        quantity: selection.quantity,
-        snapshot: {
-          name: dish.name,
-          imageUrl: dish.image.url,
-          ...selectionLabels(dish, selection),
-          unitPriceCents: unitPriceCents(dish, selection),
-        },
-      },
-    });
-  }
+  const addToCart = () => add(cartAddAction(dish, selection));
 
   return (
     <div className={styles.panel}>
