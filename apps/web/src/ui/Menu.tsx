@@ -20,7 +20,8 @@ interface MenuButtonProps {
  * An icon button that opens a short list of actions (the WAI-ARIA menu
  * button pattern). Opening moves focus to the first item; the arrow keys,
  * Home and End move between items; Escape closes and returns focus to the
- * button; Tab, a choice or a tap outside closes it.
+ * button; Tab, a choice, a tap outside or focus moving elsewhere (e.g. a
+ * VoiceOver swipe) closes it.
  */
 export function MenuButton({ label, icon, items, variant = 'soft' }: MenuButtonProps) {
   const [open, setOpen] = useState(false);
@@ -75,7 +76,16 @@ export function MenuButton({ label, icon, items, variant = 'soft' }: MenuButtonP
   }
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div
+      ref={rootRef}
+      className={styles.root}
+      onBlur={(event) => {
+        // Only when focus lands outside: a tap on the menu's padding blurs to
+        // nothing, and a tap outside is handled by the pointerdown listener.
+        const next = event.relatedTarget;
+        if (next && !rootRef.current?.contains(next)) setOpen(false);
+      }}
+    >
       <IconButton
         ref={buttonRef}
         label={label}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MenuButton } from './Menu';
@@ -63,5 +63,14 @@ describe('MenuButton', () => {
     await user.click(screen.getByRole('button', { name: 'Elsewhere' }));
     expect(screen.queryByRole('menu')).toBeNull();
     expect(share).not.toHaveBeenCalled();
+  });
+
+  it('closes when focus moves outside without a key or a tap, as a screen reader can', async () => {
+    const user = userEvent.setup();
+    const { button } = setup();
+    await user.click(button);
+    act(() => screen.getByRole('button', { name: 'Elsewhere' }).focus());
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 });
