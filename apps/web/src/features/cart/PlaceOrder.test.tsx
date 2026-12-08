@@ -160,6 +160,27 @@ describe('Place order', () => {
     expect(orders[1]!.key).not.toBe(orders[0]!.key);
   });
 
+  it('makes a new key after the server says the key was used for a different order', async () => {
+    const user = userEvent.setup();
+    const { orders } = serve([
+      failure(
+        422,
+        'IDEMPOTENCY_KEY_REUSED',
+        'This checkout was already used for a different order.',
+      ),
+      placed,
+    ]);
+    renderCheckout();
+    await user.click(await placeButton());
+    expect(
+      await screen.findByText('This checkout was already used for a different order.'),
+    ).toBeInTheDocument();
+
+    await user.click(await placeButton());
+    expect(await screen.findByText('Status page')).toBeInTheDocument();
+    expect(orders[1]!.key).not.toBe(orders[0]!.key);
+  });
+
   it('clears a failure once the customer changes the cart', async () => {
     const user = userEvent.setup();
     serve([failure(503, 'SIMULATED_FAILURE', 'Unavailable')]);

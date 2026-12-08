@@ -3,13 +3,20 @@
  * cart quote, so the server, not the device, decides what is charged.
  */
 import type { Order, OrderStatus, PlaceOrderRequest } from '@food/shared';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { CatalogRepository } from '../db/repositories/catalogRepository';
 import type { OrderRow, OrdersRepository } from '../db/repositories/ordersRepository';
-import { ApiError, notFound } from '../http/errors';
+import { ServiceError, notFound } from './errors';
 import type { CartService } from './cartService';
 import { orderProgress } from './orderTimeline';
 import { groupBy, type PhotoUrl } from './rows';
+
+/**
+ * What an idempotency key was used for. The request has been parsed by its
+ * zod schema, so its keys always come in the same order.
+ */
+const fingerprint = (request: PlaceOrderRequest) =>
+  createHash('sha256').update(JSON.stringify(request)).digest('hex');
 
 export interface OrderServiceDeps {
   orders: OrdersRepository;
@@ -80,31 +87,40 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
       /** Demo Mode `restaurant_cancels`: the step at which the restaurant will cancel it. */
       cancelAtStep: OrderStatus | null = null,
     ): { order: Order; created: boolean } {
+      const requestHash = fingerprint(request);
       const existing = orders.findByIdempotencyKey(clientId, idempotencyKey);
-      if (existing) return { order: toOrder(existing), created: false };
+      if (existing) {
+        // A retry sends the same request. A different one with the same key is a client bug,
+        // and answering with the first order would hide it.
+        if (existing.request_hash !== requestHash) {
+          throw new ServiceError(
+            'IDEMPOTENCY_KEY_REUSED',
+            'This checkout was already used for a different order. Please try again.',
+          );
+        }
+        return { order: toOrder(existing), created: false };
+      }
 
       // Checked first, so an unknown restaurant is a 404, as in the quote, not MIXED_RESTAURANTS.
       if (!catalog.getRestaurant(request.restaurantId)) throw notFound('Restaurant');
       const dishIds = [...new Set(request.items.map((i) => i.dishId))];
       if (catalog.getDishes(dishIds).some((d) => d.restaurant_id !== request.restaurantId)) {
-        throw new ApiError(
-          422,
+        throw new ServiceError(
           'MIXED_RESTAURANTS',
           'An order can only hold items from one restaurant.',
         );
       }
       if (request.fulfillment === 'delivery' && request.addressLabel === null) {
-        throw new ApiError(422, 'VALIDATION', 'Choose a delivery address.');
+        throw new ServiceError('VALIDATION', 'Choose a delivery address.');
       }
 
       const quote = cart.quote(request);
       const [problem] = quote.problems;
       if (problem) {
-        throw new ApiError(409, problem.code, problem.message, { problems: quote.problems });
+        throw new ServiceError(problem.code, problem.message, { problems: quote.problems });
       }
       if (quote.totalCents !== request.expectedTotalCents) {
-        throw new ApiError(
-          409,
+        throw new ServiceError(
           'PRICE_CHANGED',
           'Prices have changed since you opened your cart. Check the new total.',
           { totalCents: quote.totalCents },
@@ -119,6 +135,7 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
         id,
         clientId,
         idempotencyKey,
+        requestHash,
         restaurantId: request.restaurantId,
         fulfillment: request.fulfillment,
         addressLabel: request.fulfillment === 'delivery' ? request.addressLabel : null,
