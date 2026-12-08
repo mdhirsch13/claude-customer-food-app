@@ -49,12 +49,11 @@
   transition: color var(--duration-fast);
 }
 
+/* The checked star has no ring of its own, as in the Step 6 mock: the filled
+   stars up to it show the rating (by shape, not only colour), and the keyboard
+   focus ring still shows where focus is. */
 .starFilled {
   color: var(--brand);
-}
-
-.star[aria-checked='true'] {
-  border-color: var(--brand-strong);
 }
 
 .footer {
