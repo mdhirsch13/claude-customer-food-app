@@ -4,7 +4,7 @@
  * photo; the server tests fail until the copies match the photos.
  */
 import { readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import sharp from 'sharp';
 import { config } from '../config';
 import {
@@ -19,9 +19,12 @@ import {
 const manifest: Record<string, string> = {};
 for (const [folder, width] of Object.entries(CARD_COPY_WIDTHS) as [CopiedFolder, number][]) {
   const dir = join(config.imagesDir, folder);
-  for (const file of readdirSync(dir)
+  // Dish photos may sit in a restaurant's folder: dishes/<restaurant>/<slug>.webp.
+  const photos = readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map((f) => f.split(sep).join('/'))
     .filter((f) => f.endsWith('.webp') && !isCopy(f))
-    .sort()) {
+    .sort();
+  for (const file of photos) {
     const source = join(dir, file);
     await sharp(source)
       .resize({ width })
