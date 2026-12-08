@@ -6,18 +6,11 @@ import { join } from 'node:path';
 import type { PhotoUrl } from '../services/rows';
 
 /**
- * Photos are added by hand (D14). A restaurant's own photo of a dish
- * (`dishes/<restaurant>/<slug>.webp`) falls back to the shared photo of that
- * dish (`dishes/<slug>.webp`). Missing ones are reported as null so the web app
- * draws its placeholder straight away instead of requesting a file that 404s.
+ * Photos are added by hand (D14, D15). Missing ones are reported as null so the
+ * web app draws its placeholder straight away instead of requesting a file that 404s.
  */
 export function installedPhotoUrl(imagesDir: string): PhotoUrl {
-  const installed = (path: string) => existsSync(join(imagesDir, path.replace(/^\/images\//, '')));
-  return (path) => {
-    if (installed(path)) return path;
-    const shared = path.replace(/^\/images\/dishes\/[^/]+\/([^/]+\.webp)$/, '/images/dishes/$1');
-    return shared !== path && installed(shared) ? shared : null;
-  };
+  return (path) => (existsSync(join(imagesDir, path.replace(/^\/images\//, ''))) ? path : null);
 }
 
 /** The encodings an Accept-Encoding header allows, without parameters; those with q=0 are refused. */

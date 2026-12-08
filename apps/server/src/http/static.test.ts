@@ -35,14 +35,11 @@ describe('installedPhotoUrl', () => {
     const photoUrl = installedPhotoUrl(imagesDir);
     expect(photoUrl('/images/dishes/cobb-salad.webp')).toBe('/images/dishes/cobb-salad.webp');
     expect(photoUrl('/images/dishes/pad-thai.webp')).toBeNull();
-    // A restaurant's own photo, when it has one; else the shared photo of the dish.
+    // A restaurant's own photo; another restaurant's photo of the dish never stands in for it.
     expect(photoUrl('/images/dishes/green-fork/cobb-salad.webp')).toBe(
       '/images/dishes/green-fork/cobb-salad.webp',
     );
-    expect(photoUrl('/images/dishes/rose-garden/cobb-salad.webp')).toBe(
-      '/images/dishes/cobb-salad.webp',
-    );
-    expect(photoUrl('/images/dishes/rose-garden/pad-thai.webp')).toBeNull();
+    expect(photoUrl('/images/dishes/rose-garden/cobb-salad.webp')).toBeNull();
   });
 });
 
