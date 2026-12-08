@@ -23,6 +23,15 @@
   }
 }
 
+/* In the desktop cart drawer (SPEC §10), which is as narrow as a phone, it is pinned again. */
+:global([data-overlay='drawer']) .bar {
+  position: sticky;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter) var(--space-4);
+  background: var(--surface);
+  box-shadow: 0 -8px 24px rgb(24 28 46 / 0.06);
+}
+
 .failure {
   display: flex;
   flex-wrap: wrap;

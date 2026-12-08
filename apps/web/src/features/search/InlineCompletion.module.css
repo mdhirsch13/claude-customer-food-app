@@ -1,0 +1,28 @@
+/* Laid over the search input with the same box, so the grey letters line up
+   after the typed ones. The field's form sets --completion-start and
+   --completion-end to the input's left and right padding. */
+.ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--completion-end, 0) 0 var(--completion-start, 0);
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+
+/* Clips at the content edge, so the grey part never runs under the clear button. */
+.line {
+  overflow: hidden;
+  white-space: pre;
+}
+
+.typed {
+  color: transparent;
+}
+
+.rest {
+  color: var(--muted);
+  pointer-events: auto;
+  cursor: text;
+}
