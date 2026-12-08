@@ -93,8 +93,14 @@ test('Back from a dish brings the cart pill back solid, without fading it in aga
     w.pillOpacities = [];
     w.pillLayers = [];
     const root = document.documentElement;
+    // The pill by its text, as the locator above: other links go to /cart too,
+    // such as the top bar's cart button and the Added to cart sheet's View cart.
+    const findDock = () =>
+      [...document.querySelectorAll('a[href="/cart"]')].find((a) =>
+        /item.*View cart/s.test(a.textContent ?? ''),
+      )?.parentElement;
     const sample = () => {
-      const dock = document.querySelector('a[href="/cart"]')?.parentElement;
+      const dock = findDock();
       if (dock) {
         w.pillOpacities.push(Number(getComputedStyle(dock).opacity));
         if (root.matches(':active-view-transition')) {
