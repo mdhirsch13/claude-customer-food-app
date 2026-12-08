@@ -53,6 +53,7 @@ New questions go here first, then move to the decision log once answered.
 | D14 | **Ship AI-generated menu photos.** | 2026-12-07 | Supersedes D9 and closes D10. Google Antigravity (gemini-3.1-flash-image) generated all eight category images and four restaurant interiors. OpenAI image generation in Codex supplied the other ten interiors and all 33 dish photos. See the image credits for file attribution. |
 | D15 | **Give each restaurant its own dish photos, in its own style.** | 2026-12-08 | With one shared photo per dish, every restaurant's menu looked like the same kitchen. Each restaurant gets its own photo of every dish it sells (`dishes/<restaurant>/<slug>.webp`), styled after its dining room: alike within a restaurant, different between restaurants. The shared per-dish photos were then removed, and a seed test checks that every dish on every menu has its own. Asked by Maxwell after D14. Dog Days Stand also gets a Seattle Dog, shown in its carousel. |
 | D16 | **Give every dish a unique name, and list allergens as the allergen.** | 2026-12-08 | No two restaurants share a dish name, so a search result, cart line or order names one restaurant's dish: one restaurant keeps each recipe's name and the others get their own (`dishNames` in the seed data); a restaurant whose photo differs from the recipe gets its own description (`dishDescriptions`). An ingredient that carries a major allergen is listed as that allergen (Wheat, Milk, Egg, Peanut, Sesame and so on), not as the food (Bun, Dough, Cheese). Asked by Maxwell after D15. |
+| D17 | **Complete the search field inline from the first letter.** | 2026-12-08 | As in the Step 2 mock, typing "b" shows "B**urger**" with the untyped letters in grey after the caret. A new `GET /api/typeahead` returns names that start with the text: categories, then restaurants, then dishes. Like a browser's address bar, Enter searches the completed name (so "b" then Enter opens the Burger category), and Tab, → or End, or a tap on the grey letters, fills it in. Escape, or deleting a letter, hides it until the next letter, so the typed text can still be searched as typed; text that already is a whole name gets no completion. It shows only while the field has focus with the caret at the end. Live suggestions still start at 2 letters. Asked by Maxwell after PR 26. |
 
 ### Decided defaults (go ahead unless overruled)
 
@@ -267,6 +268,7 @@ Overlays without their own route: cart sheet (after add), menu drawer, address s
 - Back, title, cart button. Autofocused input with clear button.
 - Empty query: Recent Keywords (chips, tap to search), Suggested Restaurants (top-rated 3), Popular Fast Food (popular dishes rail).
 - Typing: live suggestions (restaurants and dishes) and "See all results for 'x'".
+- From the first letter, the field completes the best matching name inline, the rest in grey (D17). Enter searches the completed name; Tab, →, End or a tap fills it in.
 - Submit → `/results?q=x` (or `?category=x` if the query is exactly a category name), and the keyword is saved to recents.
 
 **Results** `/results`
@@ -415,6 +417,7 @@ type RestaurantFilters = {
 | `GET /api/restaurants/:id` | none | `{ restaurant: RestaurantSummary & { description: string; images: Image[]; offers: {...flags} }, menu: { category: { id, name }, dishes: DishSummary[] }[] }` · 404 |
 | `GET /api/dishes/:id` | none | `{ dish: DishSummary & { description: string; rating: number; sizes: { id, label, priceCents, isDefault }[]; optionGroups: { id, name, selection: 'single' \| 'multi', isRequired, maxSelected, options: { id, name, priceCents, isDefault, isAvailable }[] }[]; ingredients: { id, name, icon, isAllergen }[]; restaurant: RestaurantSummary } }` · 404 |
 | `GET /api/search` | `q?`, `category?`, filters, `limit?` (default 20, max 50) | `{ dishes: DishSummary[]; restaurants: RestaurantSummary[]; totalWithoutFilters: number }` |
+| `GET /api/typeahead` | `q` (1 to 80 characters), `limit?` (default 5, max 10) | `{ suggestions: { text: string; kind: 'category' \| 'restaurant' \| 'dish' }[] }`: names starting with `q` (ignoring case), categories first, then restaurants by rating, then dishes popular first; each name once (D17) |
 | `GET /api/popular-dishes` | `category?`, `limit?` | `{ dishes: DishSummary[] }` |
 
 Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3&minRating=4`. Invalid values → 422 `VALIDATION`.
