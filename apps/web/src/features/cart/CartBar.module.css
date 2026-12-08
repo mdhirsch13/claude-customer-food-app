@@ -12,8 +12,9 @@
   view-transition-name: cart-bar;
 }
 
-/* Not when a page change brings it back (a dish's Back); see global.css. */
-:global(:root:active-view-transition) .dock {
+/* Brought back by a page change (a dish's Back): already in place, so no
+   fade-in under the picture. See global.css. */
+.steady {
   animation: none;
 }
 
