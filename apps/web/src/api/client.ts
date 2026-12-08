@@ -5,6 +5,7 @@
  */
 import { ApiErrorBody, type ErrorCode } from '@food/shared';
 import type { z } from 'zod';
+import { demoHeaders } from '../lib/demoMode';
 
 export class ApiRequestError extends Error {
   constructor(
@@ -57,9 +58,11 @@ async function request<T extends z.ZodType>(
   schema: T,
 ): Promise<z.infer<T>> {
   const signal = init.signal;
+  // Demo Mode asks the server for a scenario or a delay (SPEC §8.1).
+  const headers = { ...demoHeaders(), ...(init.headers as Record<string, string>) };
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, init);
+    response = await fetch(`/api${path}`, { ...init, headers });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiRequestError(0, 'NETWORK', "We couldn't reach the server. Check your connection.");

@@ -3,6 +3,8 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { CartBar } from '../features/cart/CartBar';
 import { CartResetNotice } from '../features/cart/CartResetNotice';
 import { CartSheet } from '../features/cart/CartSheet';
+import { DemoModeSheet } from '../features/demo/DemoModeSheet';
+import { DemoPill } from '../features/demo/DemoPill';
 import { OfflineBanner } from './OfflineBanner';
 import styles from './AppShell.module.css';
 
@@ -57,12 +59,14 @@ export function AppShell() {
         Skip to content
       </a>
       <OfflineBanner />
+      <DemoPill />
       <CartResetNotice />
       <main id="main" ref={mainRef} className={styles.main}>
         <Outlet />
       </main>
       <CartBar />
       <CartSheet />
+      <DemoModeSheet />
       <ScrollRestoration />
     </>
   );
