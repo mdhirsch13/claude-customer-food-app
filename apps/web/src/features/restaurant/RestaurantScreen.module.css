@@ -39,43 +39,6 @@
   color: var(--ink-2);
 }
 
-/* Category chips stay reachable while scrolling a long menu. */
-.chips {
-  position: sticky;
-  top: var(--sticky-top);
-  z-index: 5;
-  display: flex;
-  gap: var(--space-3);
-  margin: 0 calc(var(--gutter) * -1);
-  padding: var(--space-3) var(--gutter);
-  overflow-x: auto;
-  background: var(--surface);
-  scrollbar-width: none;
-}
-
-.chip {
-  min-height: 48px;
-  padding: 0 var(--space-5);
-}
-
-/* With a mouse, a wheel can't scroll sideways: show a thin scrollbar to drag. */
-@media (hover: hover) and (pointer: fine) {
-  .chips {
-    scrollbar-width: thin;
-    scrollbar-color: var(--placeholder) transparent;
-  }
-}
-
-.menu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.menuTitle {
-  font-size: var(--text-lg);
-}
-
 .skeletonGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
