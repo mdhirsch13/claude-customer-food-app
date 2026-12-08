@@ -196,6 +196,8 @@ describe('POST /api/orders', () => {
     };
     const error = await errorOf(await placeOrder({ ...body, items: [pizza, wings] }), 422);
     expect(error.code).toBe('MIXED_RESTAURANTS');
+    const unknown = await placeOrder({ ...body, restaurantId: 'no-such-restaurant' });
+    expect((await errorOf(unknown, 404)).code).toBe('NOT_FOUND');
   });
 
   it('needs an address for delivery, a client id and an idempotency key', async () => {
