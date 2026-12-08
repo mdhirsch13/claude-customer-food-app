@@ -12,7 +12,7 @@ import { RestaurantList } from '../catalog/RestaurantCard';
 import { HomeHeader } from './HomeHeader';
 import styles from './HomeScreen.module.css';
 
-/** Home's content cascades in on the first visit only, not on Back or later returns (SPEC §11). */
+/** Home's content (below the header) cascades in on the first visit only, not on Back or later returns (SPEC §11). */
 let hasCascaded = false;
 
 export function HomeScreen() {
@@ -22,19 +22,24 @@ export function HomeScreen() {
     hasCascaded = true;
   }, []);
   return (
-    <div className={cascade ? `${styles.screen} cascade` : styles.screen}>
+    <div className={styles.screen}>
+      {/* The header is painted at once, outside the cascade. If everything on
+          the first frame starts at opacity 0, Chrome may record no contentful
+          paint at all, and Lighthouse's mobile run fails with NO_FCP. */}
       <HomeHeader />
-      <h1 className={styles.greeting}>
-        Hey Viome, <strong>{greetingFor(new Date())}!</strong>
-      </h1>
-      {/* Looks like a field, behaves like a link: the real input lives on /search.
+      <div className={cascade ? `${styles.content} cascade` : styles.content}>
+        <h1 className={styles.greeting}>
+          Hey Viome, <strong>{greetingFor(new Date())}!</strong>
+        </h1>
+        {/* Looks like a field, behaves like a link: the real input lives on /search.
           On desktop the top bar's search field replaces it. */}
-      <Link to="/search" className={`${styles.search} phone-only`}>
-        <SearchIcon className={styles.searchIcon} />
-        <span>Search dishes, restaurants</span>
-      </Link>
-      <CategoriesSection />
-      <OpenRestaurantsSection />
+        <Link to="/search" className={`${styles.search} phone-only`}>
+          <SearchIcon className={styles.searchIcon} />
+          <span>Search dishes, restaurants</span>
+        </Link>
+        <CategoriesSection />
+        <OpenRestaurantsSection />
+      </div>
     </div>
   );
 }
