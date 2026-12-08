@@ -12,9 +12,9 @@ import {
   type RestaurantsResponse,
   type SearchResponse,
 } from '@food/shared';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import type { CatalogService } from '../services/catalogService';
+import { failCatalogIfAsked, type ForRequest } from '../http/demo';
 import { notFound, parseOrThrow } from '../http/errors';
 
 const RestaurantsQuery = FilterQuery.extend({
@@ -30,14 +30,23 @@ const PopularQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
-export function catalogRoutes(catalog: CatalogService) {
+/** The catalog this request sees; Demo Mode's catalog_error makes every browse call fail. */
+function catalogFor(scope: ForRequest, c: Context) {
+  const { services, scenario } = scope(c);
+  failCatalogIfAsked(scenario);
+  return services.catalog;
+}
+
+export function catalogRoutes(scope: ForRequest) {
   return new Hono()
     .get('/categories', (c) => {
+      const catalog = catalogFor(scope, c);
       const body: CategoriesResponse = { categories: catalog.listCategories() };
       return c.json(body);
     })
 
     .get('/restaurants', (c) => {
+      const catalog = catalogFor(scope, c);
       const { category, open, ...filters } = parseOrThrow(RestaurantsQuery, c.req.query());
       const body: RestaurantsResponse = {
         restaurants: catalog.listRestaurants({
@@ -50,12 +59,14 @@ export function catalogRoutes(catalog: CatalogService) {
     })
 
     .get('/restaurants/:id', (c) => {
+      const catalog = catalogFor(scope, c);
       const body: RestaurantResponse | null = catalog.getRestaurant(c.req.param('id'));
       if (!body) throw notFound('Restaurant');
       return c.json(body);
     })
 
     .get('/dishes/:id', (c) => {
+      const catalog = catalogFor(scope, c);
       const dish = catalog.getDish(c.req.param('id'));
       if (!dish) throw notFound('Dish');
       const body: DishResponse = { dish };
@@ -63,6 +74,7 @@ export function catalogRoutes(catalog: CatalogService) {
     })
 
     .get('/popular-dishes', (c) => {
+      const catalog = catalogFor(scope, c);
       const { category, limit } = parseOrThrow(PopularQuery, c.req.query());
       const body: DishesResponse = {
         dishes: catalog.listPopularDishes({ categoryId: category ?? null, limit }),
@@ -71,6 +83,7 @@ export function catalogRoutes(catalog: CatalogService) {
     })
 
     .get('/search', (c) => {
+      const catalog = catalogFor(scope, c);
       const body: SearchResponse = catalog.search(parseOrThrow(SearchQuery, c.req.query()));
       return c.json(body);
     });
