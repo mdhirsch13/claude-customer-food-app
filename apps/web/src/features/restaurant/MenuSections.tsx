@@ -22,9 +22,9 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
   const sectionsRef = useRef(new Map<string, HTMLElement>());
   const [currentId, setCurrentId] = useState(menu[0]?.category.id ?? null);
   // After a tap, the tapped chip stays highlighted until the person scrolls
-  // again: a short last section may never reach the top, and the highlight
-  // would otherwise jump back to the one above it.
-  const pinnedRef = useRef(false);
+  // again or moves focus to another section: a short last section may never
+  // reach the top, and the highlight would otherwise jump back to the one above it.
+  const pinnedRef = useRef<string | null>(null);
 
   // Scroll-spy: the current section is the last one whose top has passed
   // the bottom of the sticky chips.
@@ -33,7 +33,7 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     function update() {
       frame = 0;
       const nav = navRef.current;
-      if (!nav || pinnedRef.current || menu.length === 0) return;
+      if (!nav || pinnedRef.current !== null || menu.length === 0) return;
       const line = nav.getBoundingClientRect().bottom + GAP;
       let id = menu[0]!.category.id;
       for (const { category } of menu) {
@@ -60,10 +60,20 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     // started: a wheel, a touch, a press (the scrollbar, middle-click autoscroll) or a
     // scrolling key. Tab doesn't count, so tabbing on from the chip keeps it.
     const unpin = () => {
-      pinnedRef.current = false;
+      pinnedRef.current = null;
     };
     const unpinOnScrollKey = (event: KeyboardEvent) => {
       if (SCROLL_KEYS.has(event.key)) unpin();
+    };
+    // Tabbing past the tapped section scrolls the page along with focus: the
+    // highlight follows from there.
+    const unpinOnFocusElsewhere = (event: FocusEvent) => {
+      const pinned = pinnedRef.current;
+      const target = event.target as Node;
+      if (pinned === null || navRef.current?.contains(target)) return;
+      if (sectionsRef.current.get(pinned)?.contains(target)) return;
+      unpin();
+      schedule();
     };
     update();
     window.addEventListener('scroll', schedule, { passive: true });
@@ -72,6 +82,7 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
     window.addEventListener('touchstart', unpin, { passive: true });
     window.addEventListener('pointerdown', unpin);
     window.addEventListener('keydown', unpinOnScrollKey);
+    document.addEventListener('focusin', unpinOnFocusElsewhere);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
@@ -80,6 +91,7 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
       window.removeEventListener('touchstart', unpin);
       window.removeEventListener('pointerdown', unpin);
       window.removeEventListener('keydown', unpinOnScrollKey);
+      document.removeEventListener('focusin', unpinOnFocusElsewhere);
     };
   }, [menu]);
 
@@ -110,7 +122,7 @@ export function MenuSections({ menu }: { menu: MenuSection[] }) {
       return;
     }
     event.preventDefault();
-    pinnedRef.current = true;
+    pinnedRef.current = categoryId;
     setCurrentId(categoryId);
     // The chips stick under the app's own sticky top (--sticky-top), so land below both.
     const stickyTop = parseFloat(getComputedStyle(nav).top) || 0;
