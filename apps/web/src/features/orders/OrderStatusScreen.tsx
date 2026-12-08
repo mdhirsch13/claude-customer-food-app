@@ -35,7 +35,7 @@ export function OrderStatusScreen() {
             error={query.error}
             what="this order"
             onRetry={() => void query.refetch()}
-            extraAction={<ButtonLink to="/">Back to home</ButtonLink>}
+            extraAction={<ButtonLink to="/orders">See your orders</ButtonLink>}
           />
         ) : (
           <LoadingRegion label="Loading your order">
@@ -118,9 +118,14 @@ function OrderDetails({ order, reconnecting }: { order: Order; reconnecting: boo
         </dl>
       </section>
 
-      <ButtonLink to="/" className={styles.home}>
-        Back to home
-      </ButtonLink>
+      <div className={styles.actions}>
+        <ButtonLink to="/" className={styles.home}>
+          Back to home
+        </ButtonLink>
+        <Link to="/orders" className={styles.allOrders}>
+          See all orders
+        </Link>
+      </div>
     </>
   );
 }

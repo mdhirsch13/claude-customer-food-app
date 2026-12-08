@@ -1,5 +1,5 @@
 import type { Order, OrderStatus } from '@food/shared';
-import { formatTime } from '../../lib/time';
+import { formatAt, formatTime } from '../../lib/time';
 
 /** Tracker step names (SPEC §1). */
 export const STEP_LABELS: Record<OrderStatus, string> = {
@@ -30,9 +30,9 @@ export function statusDetail(order: Order): string {
     case 'cancelled':
       return `${order.restaurant.name} cancelled your order. You haven't been charged.`;
     case 'delivered':
-      return `Delivered at ${eta}. Enjoy your meal!`;
+      return `Delivered ${formatAt(order.estimatedReadyAt)}. Enjoy your meal!`;
     case 'picked_up':
-      return `Picked up at ${eta}. Enjoy your meal!`;
+      return `Picked up ${formatAt(order.estimatedReadyAt)}. Enjoy your meal!`;
     case 'ready_for_pickup':
       return `Ready at ${order.restaurant.name}. Pay when you pick it up.`;
     default:
