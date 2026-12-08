@@ -9,6 +9,9 @@
   position: relative;
   display: flex;
   align-items: center;
+  /* The input's padding, for the inline completion laid over it. */
+  --completion-start: 44px;
+  --completion-end: 44px;
 }
 
 .icon {
@@ -21,7 +24,7 @@
 .input {
   width: 100%;
   min-height: var(--tap);
-  padding: 0 44px 0 44px;
+  padding: 0 var(--completion-end) 0 var(--completion-start);
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
