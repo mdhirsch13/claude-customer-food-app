@@ -184,6 +184,6 @@ Still open: real photos (D10). From SPEC §10, the desktop dish modal and cart d
 
 Built with Claude Code, one milestone at a time, with a review stop after each:
 
-- **Spec first.** M1 wrote `docs/SPEC.md`: a review of the designs, the architecture, and every open question as a numbered decision (D1 to D13). Later changes were added as dated rows in its decision log, never edited in silently.
+- **Spec first.** M1 wrote `docs/SPEC.md`: a review of the designs, the architecture, and every open question as a numbered decision (D1 to D9). Later decisions (D10 to D13) and changes were added as dated rows in its decision log, never edited in silently.
 - **Small pull requests.** Each milestone was split into PRs of a few small commits, each with screenshots or GIFs of what changed.
 - **Independent review.** A separate Claude session reviewed each PR against the spec, without seeing how it was written. It pushed one commit per finding and replied under each comment, and the PR description lists those fixes.
