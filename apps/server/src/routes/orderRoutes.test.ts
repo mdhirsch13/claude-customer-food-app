@@ -205,6 +205,9 @@ describe('POST /api/orders', () => {
     expect((await errorOf(await placeOrder({ ...body, addressLabel: null }), 422)).message).toBe(
       'Choose a delivery address.',
     );
+    expect((await errorOf(await placeOrder({ ...body, addressLabel: '   ' }), 422)).code).toBe(
+      'VALIDATION',
+    );
     const noKey = await post('/api/orders', body, { 'X-Client-Id': clientId });
     expect((await errorOf(noKey, 422)).message).toMatch(/Idempotency-Key/);
     const badClient = await placeOrder(body, { client: 'me' });
