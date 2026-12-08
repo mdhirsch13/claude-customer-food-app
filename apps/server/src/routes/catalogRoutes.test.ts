@@ -6,6 +6,7 @@ import {
   RestaurantResponse,
   RestaurantsResponse,
   SearchResponse,
+  TypeaheadResponse,
 } from '@food/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
@@ -148,6 +149,40 @@ describe('GET /api/search', () => {
     const page = await get('/search?q=a&limit=5&minRating=5', SearchResponse);
     expect(page.totalWithoutFilters).toBe(all.totalWithoutFilters);
     expect(page.totalWithoutFilters).toBeGreaterThan(10);
+  });
+});
+
+describe('GET /api/typeahead', () => {
+  it('completes a single letter to a category first, as in the Search mock', async () => {
+    const { suggestions } = await get('/typeahead?q=b', TypeaheadResponse);
+    expect(suggestions[0]).toEqual({ text: 'Burger', kind: 'category' });
+  });
+
+  it('only offers names that start with the text, ignoring case, each once', async () => {
+    const { suggestions } = await get('/typeahead?q=BuR&limit=10', TypeaheadResponse);
+    expect(suggestions.length).toBeGreaterThan(1);
+    expect(suggestions.every((s) => s.text.toLowerCase().startsWith('bur'))).toBe(true);
+    const names = suggestions.map((s) => s.text.toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('ranks categories, then restaurants, then dishes', async () => {
+    const { suggestions } = await get('/typeahead?q=p&limit=10', TypeaheadResponse);
+    const rank = { category: 0, restaurant: 1, dish: 2 };
+    const ranks = suggestions.map((s) => rank[s.kind]);
+    expect(ranks).toEqual([...ranks].sort());
+    expect(new Set(ranks).size).toBeGreaterThan(1);
+  });
+
+  it('honours the limit and treats LIKE wildcards literally', async () => {
+    expect((await get('/typeahead?q=s&limit=2', TypeaheadResponse)).suggestions).toHaveLength(2);
+    expect((await get('/typeahead?q=%25', TypeaheadResponse)).suggestions).toEqual([]);
+    expect((await get('/typeahead?q=_', TypeaheadResponse)).suggestions).toEqual([]);
+  });
+
+  it('refuses an empty query', async () => {
+    const body = await get('/typeahead?q=%20', ApiErrorBody, 422);
+    expect(body.error.code).toBe('VALIDATION');
   });
 });
 
