@@ -11,6 +11,18 @@
   box-shadow: 0 -8px 24px rgb(24 28 46 / 0.06);
 }
 
+/* Wider screens show the whole checkout at once: the button sits in the
+   page with the totals, without the phone's pinned bar. */
+@media (min-width: 641px) {
+  .bar {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
 .failure {
   display: flex;
   flex-wrap: wrap;

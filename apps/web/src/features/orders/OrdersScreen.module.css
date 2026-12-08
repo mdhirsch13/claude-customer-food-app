@@ -1,0 +1,30 @@
+.title {
+  font-size: var(--text-md);
+}
+
+/* On wide screens, a centered 640px column, as the cart and status page. */
+.screen {
+  max-width: calc(640px + 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: 0 var(--gutter) var(--space-6);
+}
+
+.heading {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -3,6 +3,7 @@ import {
   CLIENT_ID_HEADER,
   IDEMPOTENCY_KEY_HEADER,
   OrderResponse,
+  OrdersResponse,
   type Order,
   type PlaceOrderRequest,
 } from '@food/shared';
@@ -45,4 +46,18 @@ export const orderQuery = (id: string) =>
         .order,
     staleTime: 0,
     refetchInterval: (query) => (query.state.data?.isActive ? ORDER_POLL_MS : false),
+  });
+
+/**
+ * This browser's orders, newest first. Polls while any of them is active, so
+ * status pills move along without a reload.
+ */
+export const ordersQuery = () =>
+  queryOptions({
+    queryKey: orderKeys.all,
+    queryFn: async ({ signal }) =>
+      (await apiGet('/orders', OrdersResponse, signal, clientHeaders())).orders,
+    staleTime: 0,
+    refetchInterval: (query) =>
+      query.state.data?.some((order) => order.isActive) ? ORDER_POLL_MS : false,
   });
