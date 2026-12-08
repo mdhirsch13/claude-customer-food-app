@@ -13,9 +13,16 @@ const LATENCY_LABELS: Record<DemoLatency, string> = { 0: 'Off', 1500: '1.5s', 50
 /** Where focus goes when the sheet closes: the Demo pill if it shows, else the screen title. */
 function returnFocus(event: Event) {
   event.preventDefault();
-  const target =
-    document.getElementById('demo-pill') ?? document.querySelector<HTMLElement>('main h1');
-  target?.focus();
+  const pill = document.getElementById('demo-pill');
+  if (pill) {
+    pill.focus();
+    return;
+  }
+  // A heading only takes focus with a tabindex; without one, focus would land on the body.
+  const heading = document.querySelector<HTMLElement>('main h1');
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
 }
 
 /**

@@ -14,6 +14,9 @@ function renderDemo() {
   render(
     <QueryClientProvider client={queryClient}>
       <DemoPill />
+      <main>
+        <h1>Home</h1>
+      </main>
       <DemoModeSheet />
     </QueryClientProvider>,
   );
@@ -46,6 +49,14 @@ describe('Demo Mode', () => {
     await user.click(screen.getByRole('button', { name: 'Reset all' }));
     expect(demoHeaders()).toEqual({});
     expect(screen.queryByRole('button', { name: /^Demo:/, hidden: true })).not.toBeInTheDocument();
+  });
+
+  it('returns focus to the screen title when it closes with Demo Mode off', async () => {
+    const user = userEvent.setup();
+    renderDemo();
+    act(() => setDemoSheetOpen(true));
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus();
   });
 
   it('sends the headers with API requests', async () => {
