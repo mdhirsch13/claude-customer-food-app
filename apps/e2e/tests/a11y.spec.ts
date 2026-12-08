@@ -97,6 +97,22 @@ test.describe('no axe violations', () => {
     await expectNoViolations(page);
   });
 
+  test('Orders, with an order', async ({ page }) => {
+    await open(page, DISH, 'Margherita');
+    await page.getByRole('button', { name: /Add to cart/ }).click();
+    await open(page, '/cart', 'Cart');
+    await page.getByRole('button', { name: /Place order/ }).click();
+    await expect(page).toHaveURL(/\/orders\//);
+    await open(page, '/orders', 'Orders');
+    await expect(page.getByRole('link', { name: /Pansi Restaurant/ })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('Cart, empty', async ({ page }) => {
+    await open(page, '/cart', 'Cart');
+    await expectNoViolations(page);
+  });
+
   test('Not found', async ({ page }) => {
     await page.goto('/nowhere');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
