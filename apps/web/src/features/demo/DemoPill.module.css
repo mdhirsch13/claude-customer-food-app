@@ -1,9 +1,6 @@
-/* Takes a slim row above the screen, so it never covers the header, and stays
-   in view while the page scrolls. */
+/* Takes a slim row above the screen and scrolls away with it. Sticky, it sat on
+   the offline banner and the cart reset notice, and over the page once scrolled. */
 .wrap {
-  position: sticky;
-  top: 0;
-  z-index: 40;
   display: flex;
   justify-content: center;
   padding-top: max(var(--space-1), env(safe-area-inset-top));
