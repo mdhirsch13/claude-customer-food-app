@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Db } from '../db/connection';
 import { createSchema, markSchemaCurrent } from '../db/connection';
 import {
@@ -27,6 +28,28 @@ export const dishId = (restaurantId: string, slug: string) => `${restaurantId}--
  */
 export const dishPhotoUrl = (restaurantId: string, slug: string) =>
   `/images/dishes/${restaurantId}/${slug}.webp`;
+
+/**
+ * A fingerprint of the seed catalog. The server reseeds a database built from
+ * other data, so a menu change (names, ingredients, photos) reaches every
+ * local database without `npm run db:reset`. A 31-bit integer, to fit SQLite's
+ * application_id.
+ */
+export const SEED_VERSION =
+  createHash('sha256')
+    .update(
+      JSON.stringify({
+        categories,
+        ingredients,
+        dishTemplates,
+        restaurants,
+        dishNames,
+        dishDescriptions,
+        photoPath: dishPhotoUrl('<restaurant>', '<slug>'),
+      }),
+    )
+    .digest()
+    .readUInt32BE(0) >>> 1;
 
 const templatesBySlug = new Map<string, { template: SeedDishTemplate; categoryId: string }>(
   Object.entries(dishTemplates).flatMap(([categoryId, list]) =>
@@ -186,6 +209,6 @@ export function seedDatabase(db: Db): void {
         });
       });
     }
-    markSchemaCurrent(db);
+    markSchemaCurrent(db, SEED_VERSION);
   })();
 }

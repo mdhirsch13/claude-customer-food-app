@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { config } from '../config';
 import { createSchema, isSchemaCurrent, openDatabase } from '../db/connection';
 import { restaurants } from './catalog-data';
-import { carouselDishes, dishPhotoUrl, menuPrice, seedDatabase } from './seed';
+import { carouselDishes, dishPhotoUrl, menuPrice, SEED_VERSION, seedDatabase } from './seed';
 
 describe('seed data', () => {
   const db = openDatabase(':memory:');
@@ -120,9 +120,17 @@ describe('schema version', () => {
   it('is only marked current once the seed data is in', () => {
     const db = openDatabase(':memory:');
     createSchema(db);
-    expect(isSchemaCurrent(db)).toBe(false);
+    expect(isSchemaCurrent(db, SEED_VERSION)).toBe(false);
     seedDatabase(db);
-    expect(isSchemaCurrent(db)).toBe(true);
+    expect(isSchemaCurrent(db, SEED_VERSION)).toBe(true);
+  });
+
+  it('reports a database seeded from other menu data as stale, so it is rebuilt', () => {
+    const db = openDatabase(':memory:');
+    seedDatabase(db);
+    expect(isSchemaCurrent(db, SEED_VERSION + 1)).toBe(false);
+    expect(SEED_VERSION).toBeGreaterThan(0);
+    expect(SEED_VERSION).toBeLessThan(2 ** 31);
   });
 });
 

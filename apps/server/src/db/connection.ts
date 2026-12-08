@@ -9,7 +9,9 @@ const schemaSql = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')
 /**
  * Opens (and if needed creates) the database. Pass ':memory:' in tests.
  * The schema is small and the data is seed-only, so instead of migrations we
- * stamp `user_version` and rebuild from seed when it changes (`npm run db:reset`).
+ * stamp `user_version` with the schema version and `application_id` with the
+ * seed data's version, and rebuild from seed when either changes (or on
+ * `npm run db:reset`).
  */
 export function openDatabase(filename: string): Db {
   const db = new Database(filename);
@@ -18,8 +20,12 @@ export function openDatabase(filename: string): Db {
   return db;
 }
 
-export function isSchemaCurrent(db: Db): boolean {
-  return db.pragma('user_version', { simple: true }) === SCHEMA_VERSION;
+/** True when the database has this schema and was seeded from data of this version. */
+export function isSchemaCurrent(db: Db, dataVersion = 0): boolean {
+  return (
+    db.pragma('user_version', { simple: true }) === SCHEMA_VERSION &&
+    db.pragma('application_id', { simple: true }) === dataVersion
+  );
 }
 
 export function createSchema(db: Db): void {
@@ -36,6 +42,7 @@ export function createSchema(db: Db): void {
 }
 
 /** Call last, inside the seed transaction, so a failed seed is retried on the next start. */
-export function markSchemaCurrent(db: Db): void {
+export function markSchemaCurrent(db: Db, dataVersion = 0): void {
   db.pragma(`user_version = ${SCHEMA_VERSION}`);
+  db.pragma(`application_id = ${Math.trunc(dataVersion)}`);
 }
