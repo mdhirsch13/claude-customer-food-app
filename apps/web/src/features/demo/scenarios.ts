@@ -1,8 +1,7 @@
-import type { ServerScenario } from '@food/shared';
-import type { DemoSettings } from '../../lib/demoMode';
+import type { DemoScenario, DemoSettings } from '../../lib/demoMode';
 
 /** What each scenario is called in the panel, and what a tester will see (SPEC §8.1). */
-export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = [
+export const SCENARIOS: { id: DemoScenario; label: string; note: string }[] = [
   {
     id: 'restaurant_closed',
     label: 'Restaurant closed',
@@ -34,6 +33,16 @@ export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = 
     note: 'Placing an order fails. Try again keeps your cart.',
   },
   {
+    id: 'timeout',
+    label: 'Order times out',
+    note: 'The order is placed, but its answer never arrives. Check again finds it, with no duplicate.',
+  },
+  {
+    id: 'offline',
+    label: 'Offline',
+    note: "Every request fails as if there were no connection. Screens you've seen still show.",
+  },
+  {
     id: 'all_closed',
     label: 'Everything closed',
     note: 'Every restaurant is closed, as late at night.',
@@ -45,8 +54,7 @@ export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = 
   },
 ];
 
-export const scenarioLabel = (id: ServerScenario) =>
-  SCENARIOS.find((s) => s.id === id)?.label ?? id;
+export const scenarioLabel = (id: DemoScenario) => SCENARIOS.find((s) => s.id === id)?.label ?? id;
 
 /** What is on, such as "Restaurant closed · 5s delay", for the pill and the side menu. */
 export function demoSummary(settings: DemoSettings): string {

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { useDemoMode } from '../lib/demoMode';
 import { OfflineIcon } from '../ui/icons';
 import styles from './OfflineBanner.module.css';
 
@@ -11,13 +12,18 @@ function subscribe(callback: () => void) {
   };
 }
 
-/** Slim banner while the device is offline; cached screens keep working (SPEC §8). */
+/**
+ * Slim banner while the device is offline, or Demo Mode pretends it is;
+ * cached screens keep working (SPEC §8).
+ */
 export function OfflineBanner() {
-  const online = useSyncExternalStore(
+  const deviceOnline = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
     () => true,
   );
+  const [demo] = useDemoMode();
+  const online = deviceOnline && demo.scenario !== 'offline';
   // The live region stays mounted, so screen readers announce the text when it appears.
   return (
     <div className={online ? undefined : styles.banner} role="status">

@@ -1,6 +1,6 @@
 import type { PlaceOrderRequest, QuoteRequest } from '@food/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -82,8 +82,10 @@ function renderCheckout() {
 const placeButton = () => screen.findByRole('button', { name: /^Place order · / });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   sessionStorage.clear();
+  localStorage.removeItem('food.demo.v1');
 });
 
 describe('Place order', () => {
@@ -187,5 +189,23 @@ describe('Place order', () => {
     expect(await screen.findByText('Status page')).toBeInTheDocument();
     expect(orders.map((o) => o.key)).toEqual([orders[0]!.key, orders[0]!.key]);
     expect(sessionStorage.getItem('food.orderAttempt.v1')).toBeNull();
+  });
+
+  it('Demo timeout: the order is placed, and Check again finds it without a second order', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    localStorage.setItem('food.demo.v1', JSON.stringify({ scenario: 'timeout', latencyMs: 0 }));
+    // The server answers 201 both times; the client never reads the first answer.
+    const { orders } = serve([placed, placed]);
+    renderCheckout();
+    await user.click(await placeButton());
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+
+    expect(await screen.findByText("We're not sure your order went through.")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('food.cart')!)).toMatchObject({ lines: [{}] });
+    await user.click(screen.getByRole('button', { name: 'Check again' }));
+
+    expect(await screen.findByText('Status page')).toBeInTheDocument();
+    expect(orders.map((o) => o.key)).toEqual([orders[0]!.key, orders[0]!.key]);
   });
 });
