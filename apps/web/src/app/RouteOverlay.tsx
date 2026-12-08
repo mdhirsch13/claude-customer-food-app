@@ -12,6 +12,8 @@ interface RouteOverlayProps {
   variant: 'modal' | 'drawer';
   /** The dialog's name for screen readers, e.g. "Dish details". */
   label: string;
+  /** History key of the screen underneath: focus goes back to the opener only on returning there. */
+  backgroundKey: string;
   children: ReactNode;
 }
 
@@ -23,7 +25,7 @@ interface RouteOverlayProps {
  * own Back button all close it the same way: the exit plays, then history
  * goes back, so browser Back and Forward keep working.
  */
-export function RouteOverlay({ variant, label, children }: RouteOverlayProps) {
+export function RouteOverlay({ variant, label, backgroundKey, children }: RouteOverlayProps) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(true);
   const close = useCallback(() => setOpen(false), []);
@@ -57,6 +59,13 @@ export function RouteOverlay({ variant, label, children }: RouteOverlayProps) {
               heading.focus({ preventScroll: true });
             }}
             onCloseAutoFocus={(event) => {
+              // Left for another screen (Place order, a restaurant link) rather than closed or
+              // gone Back from: AppShell moves focus to that screen's heading.
+              const historyKey = (window.history.state as { key?: string } | null)?.key;
+              if (open && historyKey !== backgroundKey) {
+                event.preventDefault();
+                return;
+              }
               const opener = openerRef.current;
               if (!opener?.isConnected) return;
               event.preventDefault();
