@@ -77,6 +77,13 @@ export const QuoteResponse = z.object({
   /** True when `problems` is empty. */
   canPlaceOrder: z.boolean(),
   /** What stops the order, in words the customer can read. */
-  problems: z.array(z.object({ code: ErrorCode, message: z.string() })),
+  problems: z.array(
+    z.object({
+      code: ErrorCode,
+      message: z.string(),
+      /** The line this is about, by position in `lines`; null for the restaurant itself. */
+      lineIndex: z.number().int().nonnegative().nullable(),
+    }),
+  ),
 });
 export type QuoteResponse = z.infer<typeof QuoteResponse>;
