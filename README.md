@@ -1,6 +1,6 @@
 # Customer Food App
 
-A mobile-first food ordering web app. It is a demo, so the restaurants, dishes and prices are made up.
+A mobile-first food ordering web app: browse restaurants and dishes, search and filter, and pick sizes and options. Ordering arrives in Milestone 3. It is a demo, so the restaurants, dishes and prices are made up.
 
 - **Front end:** React 19 + Vite SPA (`apps/web`)
 - **Back end:** Hono HTTP API on Node (`apps/server`)
@@ -63,7 +63,47 @@ What the tests cover today:
 
 - **`packages/shared`**: filters round-tripping through the URL, and query validation.
 - **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
-- **`apps/web`**: the time-of-day greeting, the earliest opening time, arrow-key focus in the radio group, the address sheet keeping itself open while the arrow keys change the address, opening it from the side menu, the Filters dialog applying a draft only on Filter, and recent searches (Testing Library, the way a user would use it).
+- **`apps/web`**: the time-of-day greeting, the earliest opening time, dish prices with sizes, options and quantity, and which required choices are missing, arrow-key focus in the radio group, the address sheet keeping itself open while the arrow keys change the address, opening it from the side menu, the Filters dialog applying a draft only on Filter, and recent searches (Testing Library, the way a user would use it).
+
+## Project layout
+
+```
+apps/
+  server/src/
+    routes/         HTTP only: parse input, call a service, shape the response
+    services/       business rules (search semantics, mapping rows to API shapes)
+    db/             schema.sql, connection, repositories (all SQL lives here)
+    http/           JSON errors, and serving photos and the built web app
+    seed/           fictional catalog data and the seeding script
+  web/src/
+    app/            router, app shell (focus management, offline banner)
+    api/            fetch client and TanStack Query hooks
+    features/       one folder per screen: home, search, results, restaurant, dish, ...
+    ui/             design-system primitives: Button, Chip, Dialog, Skeleton, ...
+    styles/         design tokens and global CSS
+    lib/            small hooks and helpers (localStorage, recent searches, addresses)
+packages/
+  shared/src/       API schemas and types, filter URL format, money formatting
+docs/SPEC.md        the specification and decision log
+```
+
+Dependencies flow one way: `web → shared ← server`. Inside the server: `routes → services → repositories`.
+
+## Dependencies and why
+
+| Package | Why |
+|---|---|
+| `react`, `react-dom`, `react-router` | UI and URL-driven screens, so Back, deep links and filters in the URL all work |
+| `@tanstack/react-query` | Server state: caching, retries, and loading and error states without hand-written effects |
+| `@radix-ui/react-dialog` | Accessible dialogs and sheets: focus trap, Escape to close, scroll lock |
+| `@fontsource/sen` | Self-hosted font that matches the designs, with no request to a third party |
+| `zod` | One schema gives runtime validation on the server and in the web app, and static types for both |
+| `hono`, `@hono/node-server` | Small, typed HTTP server that tests can call without opening a port |
+| `better-sqlite3` | Fast, synchronous SQLite with prebuilt binaries for Windows, macOS and Linux |
+| `tsx` | Runs the server's TypeScript directly, so there is no separate server build step |
+| `concurrently` (dev) | One `npm run dev` for both processes, on every OS |
+| `vite`, `vitest`, Testing Library, `jsdom` (dev) | Build tool and tests that share one configuration |
+| `typescript`, `typescript-eslint`, `eslint`, `prettier` (dev) | Types, linting, formatting |
 
 ## Troubleshooting
 
@@ -71,3 +111,13 @@ What the tests cover today:
 - **`npm install` fails building `better-sqlite3`.** It shouldn't need building: the package bundles Node-API binaries for Windows, macOS and Linux (x64 and arm64), which work on every Node version this repo supports, with no download or compiler. If it still tries to compile, you're on another platform (for example 32-bit Windows or FreeBSD) and need a C++ toolchain.
 - **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
 - **Photos show illustrated placeholders.** That's expected for now: real photos are tracked as an open question in the spec (D10). Every image falls back to an illustration if it is missing.
+
+## Status
+
+| Milestone | Scope | State |
+|---|---|---|
+| M1 | Design review, architecture, `docs/SPEC.md` | Done |
+| M2 | Catalog API, database and seed, browsing screens (Home, Search, Results, Filters, Categories, Restaurant, Dish), loading, empty and error states | Done, in five PRs |
+| M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | Next |
+| M4 | Placing orders, Demo Mode failure scenarios, order status and history | |
+| M5 | Motion, desktop layout and top bar (D11), accessibility audit, Playwright end-to-end flows | |

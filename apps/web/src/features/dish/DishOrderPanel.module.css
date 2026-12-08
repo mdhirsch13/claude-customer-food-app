@@ -1,0 +1,82 @@
+.panel {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-5) calc(var(--gutter) * -1) 0;
+  padding: var(--space-5) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-2);
+}
+
+/* Desktop: still pinned to the bottom of the window, so Add to cart stays
+   in view however many options the dish has. */
+@media (min-width: 1024px) {
+  .panel {
+    bottom: var(--space-5);
+    margin: var(--space-5) 0 0;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 24px rgb(24 28 46 / 0.12);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.price {
+  font-size: 1.75rem;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
+}
+
+/* 44px targets around the mock's small round buttons. */
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.stepper button > svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+}
+
+.stepper output {
+  min-width: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.note {
+  margin-top: calc(var(--space-2) * -1);
+  /* --muted is 4.47:1 on --surface-2; --ink-2 passes AA. */
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.note:empty {
+  display: none;
+}

@@ -19,7 +19,7 @@ export function ScreenHeader({ title, actions }: { title: ReactNode; actions?: R
 }
 
 /** Goes back in history, or home when the screen was opened directly from a link. */
-function useBack() {
+export function useBack() {
   const navigate = useNavigate();
   return () => {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;

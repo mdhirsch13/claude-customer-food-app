@@ -1,0 +1,97 @@
+.screen {
+  padding-bottom: var(--space-7);
+}
+
+.hero {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  /* Margin, not padding: the floating Back and Share buttons are placed
+     against .hero's box, so it has to be the photo's own edges. */
+  .hero {
+    margin: var(--space-5) var(--gutter) 0;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--gutter) 0;
+}
+
+.name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.description {
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.closed {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+/* Category chips stay reachable while scrolling a long menu. */
+.chips {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--space-3) var(--gutter);
+  overflow-x: auto;
+  background: var(--surface);
+  scrollbar-width: none;
+}
+
+.chip {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+}
+
+/* With a mouse, a wheel can't scroll sideways: show a thin scrollbar to drag. */
+@media (hover: hover) and (pointer: fine) {
+  .chips {
+    scrollbar-width: thin;
+    scrollbar-color: var(--placeholder) transparent;
+  }
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.menuTitle {
+  font-size: var(--text-lg);
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.errorScreen {
+  position: relative;
+  padding-top: 96px;
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  color: var(--brand-strong);
+  font-weight: 700;
+}

@@ -1,0 +1,97 @@
+.carousel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+@media (min-width: 1024px) {
+  .carousel {
+    border-radius: var(--radius-lg);
+  }
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track:focus-visible {
+  /* Inset: the rounded carousel clips anything drawn outside it. */
+  outline-offset: -6px;
+  border-radius: inherit;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+
+.image {
+  height: clamp(260px, 42vh, 360px);
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.dot,
+.dotActive {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.6);
+  transition: all var(--duration-fast);
+}
+
+.dotActive {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.4);
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgb(24 28 46 / 0.18);
+  transform: translateY(-50%);
+}
+
+.arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.prev {
+  left: var(--space-4);
+}
+
+.next {
+  right: var(--space-4);
+}
+
+/* Arrows only where there's a mouse; touch users swipe. */
+@media (hover: hover) and (pointer: fine) {
+  .arrow {
+    display: grid;
+  }
+}
