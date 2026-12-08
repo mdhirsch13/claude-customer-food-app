@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -71,6 +71,17 @@ describe('TopBarSearch', () => {
     await user.keyboard('{Escape}');
     expect(input).toHaveFocus();
     expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps focus in the field when a suggestion is pressed, so Safari still gets the click', async () => {
+    const user = userEvent.setup();
+    renderSearch();
+    const input = screen.getByRole('searchbox');
+    await user.type(input, 'piz');
+    const link = await screen.findByRole('link', { name: /Pizza/ });
+    // fireEvent returns false when the default (moving focus) was prevented.
+    expect(fireEvent.mouseDown(link)).toBe(false);
+    expect(input).toHaveFocus();
   });
 
   it('closes when focus moves elsewhere', async () => {

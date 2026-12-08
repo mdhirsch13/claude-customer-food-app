@@ -114,7 +114,15 @@ export function TopBarSearch() {
           </button>
         ) : null}
       </form>
-      <div id={popoverId} className={styles.popover} hidden={!showing}>
+      <div
+        id={popoverId}
+        className={styles.popover}
+        hidden={!showing}
+        // Safari and Firefox on macOS don't focus a link or button on click, so the
+        // field would lose focus to nothing and close the popover before the click
+        // lands. Keeping focus in the field lets the click through.
+        onMouseDown={(event) => event.preventDefault()}
+      >
         {showing ? (
           <LiveSuggestions query={query} typed={text.trim()} onSeeAll={() => run(text)} />
         ) : null}
