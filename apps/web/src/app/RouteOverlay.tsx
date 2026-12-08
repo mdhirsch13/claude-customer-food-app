@@ -1,0 +1,73 @@
+import * as RadixDialog from '@radix-ui/react-dialog';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import { OverlayCloseContext } from './overlay';
+import styles from './RouteOverlay.module.css';
+
+/** --duration-exit, so history goes back once the closing animation has played. */
+const EXIT_MS = 200;
+
+interface RouteOverlayProps {
+  /** 'modal': a large centered card (dish). 'drawer': from the right, 400px (cart). */
+  variant: 'modal' | 'drawer';
+  /** The dialog's name for screen readers, e.g. "Dish details". */
+  label: string;
+  children: ReactNode;
+}
+
+/**
+ * Shows a routed screen in a dialog over the page it was opened from (SPEC
+ * §10). Radix gives it the focus trap, Escape, scroll lock and hides the
+ * page from screen readers; focus goes to the screen's heading, and back to
+ * the link that opened it on close. Escape, a click outside and the screen's
+ * own Back button all close it the same way: the exit plays, then history
+ * goes back, so browser Back and Forward keep working.
+ */
+export function RouteOverlay({ variant, label, children }: RouteOverlayProps) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(true);
+  const close = useCallback(() => setOpen(false), []);
+  // Radix returns focus only to a Radix trigger; these open from plain links.
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (open) return;
+    const timer = setTimeout(() => void navigate(-1), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [open, navigate]);
+
+  return (
+    <OverlayCloseContext.Provider value={close}>
+      <RadixDialog.Root open={open} onOpenChange={(next) => (next ? undefined : close())}>
+        <RadixDialog.Portal>
+          <RadixDialog.Overlay className={styles.backdrop} />
+          <RadixDialog.Content
+            className={`${styles.content} ${styles[variant]}`}
+            aria-describedby={undefined}
+            data-overlay={variant}
+            onOpenAutoFocus={(event) => {
+              const focused = document.activeElement;
+              openerRef.current =
+                focused instanceof HTMLElement && focused !== document.body ? focused : null;
+              // Like a page (SPEC §9): start at the screen's heading, once it has rendered.
+              const heading = (event.currentTarget as HTMLElement).querySelector('h1');
+              if (!heading) return;
+              event.preventDefault();
+              heading.tabIndex = -1;
+              heading.focus({ preventScroll: true });
+            }}
+            onCloseAutoFocus={(event) => {
+              const opener = openerRef.current;
+              if (!opener?.isConnected) return;
+              event.preventDefault();
+              opener.focus({ preventScroll: true });
+            }}
+          >
+            <RadixDialog.Title className="visually-hidden">{label}</RadixDialog.Title>
+            {children}
+          </RadixDialog.Content>
+        </RadixDialog.Portal>
+      </RadixDialog.Root>
+    </OverlayCloseContext.Provider>
+  );
+}

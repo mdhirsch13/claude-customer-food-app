@@ -1,11 +1,21 @@
-import { useEffect, useRef } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  ScrollRestoration,
+  UNSAFE_LocationContext as LocationContext,
+  useLocation,
+  useNavigationType,
+  useOutlet,
+  type Location,
+} from 'react-router';
 import { CartBar } from '../features/cart/CartBar';
 import { CartResetNotice } from '../features/cart/CartResetNotice';
 import { CartSheet } from '../features/cart/CartSheet';
 import { DemoModeSheet } from '../features/demo/DemoModeSheet';
 import { DemoPill } from '../features/demo/DemoPill';
+import { useMediaQuery } from '../lib/hooks';
 import { OfflineBanner } from './OfflineBanner';
+import { DESKTOP_QUERY, overlayBackground } from './overlay';
+import { RouteOverlay } from './RouteOverlay';
 import { TopBar } from './TopBar';
 import styles from './AppShell.module.css';
 
@@ -47,13 +57,50 @@ function useStickyTop() {
 }
 
 /**
+ * Renders a screen as if the app were at `location`. The page under an
+ * overlay is the screen rendered for its own URL, so its search params
+ * (Results' filters, a restaurant's ?menu=) must keep reading that URL, not
+ * the overlay's. React Router's own <Routes location> works the same way;
+ * it can't be used here because the screens are lazy data routes.
+ */
+function AtLocation({ location, children }: { location: Location; children: ReactNode }) {
+  const navigationType = useNavigationType();
+  return (
+    <LocationContext.Provider value={{ location, navigationType }}>
+      {children}
+    </LocationContext.Provider>
+  );
+}
+
+/**
+ * Which screen is the page, and which (if any) is shown over it (SPEC §10).
+ * The page is remembered while an overlay is open, so it stays on screen,
+ * scrolled where it was, underneath.
+ */
+function usePageAndOverlay() {
+  const location = useLocation();
+  const outlet = useOutlet();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const [page, setPage] = useState({ location, outlet });
+  const background = overlayBackground(location);
+  // Only over the page it was opened from: after a reload or on a phone, the URL opens as a page.
+  const isOverlay = desktop && background !== null && background.key === page.location.key;
+  if (!isOverlay && page.location !== location) setPage({ location, outlet });
+  return isOverlay
+    ? { page, overlay: outlet, overlayPath: location.pathname }
+    : { page: { location, outlet }, overlay: null, overlayPath: null };
+}
+
+/**
  * Wraps every screen. On client-side navigation it moves focus to the new
  * screen's <h1>, so screen-reader and keyboard users land at the top of the
  * new content instead of on a link that no longer exists (SPEC §9). Screens
  * still loading show a skeleton without an h1, so we wait for it to appear.
  */
 export function AppShell() {
-  const { pathname } = useLocation();
+  const { page, overlay, overlayPath } = usePageAndOverlay();
+  // Opening or closing an overlay leaves the page where it was: no focus move here.
+  const { pathname } = page.location;
   // Compare paths rather than counting renders: StrictMode runs this effect
   // twice on mount, and that second run is still the initial load.
   const previousPath = useRef(pathname);
@@ -91,10 +138,22 @@ export function AppShell() {
       </div>
       <DemoPill />
       <main id="main" ref={mainRef} className={styles.main}>
-        <Outlet />
+        <AtLocation location={page.location}>{page.outlet}</AtLocation>
       </main>
-      <CartBar />
-      <CartSheet />
+      {overlay ? (
+        <RouteOverlay
+          key={overlayPath}
+          variant={overlayPath === '/cart' ? 'drawer' : 'modal'}
+          label={overlayPath === '/cart' ? 'Your cart' : 'Dish details'}
+        >
+          {overlay}
+        </RouteOverlay>
+      ) : null}
+      {/* The bar and sheet belong to the page: closing a dish modal after an add keeps the sheet. */}
+      <AtLocation location={page.location}>
+        <CartBar />
+        <CartSheet hidden={overlayPath === '/cart'} />
+      </AtLocation>
       <DemoModeSheet />
       <ScrollRestoration />
     </>

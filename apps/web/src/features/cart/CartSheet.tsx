@@ -1,6 +1,7 @@
 import { formatCents } from '@food/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import { useOverlayLink } from '../../app/overlay';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { FoodImage } from '../../ui/FoodImage';
 import { CloseIcon } from '../../ui/icons';
@@ -34,7 +35,8 @@ function announcement({ id, message }: CartFeedback): string {
  * away after a few seconds, unless the pointer or focus is on the sheet;
  * a failure stays until it's dismissed.
  */
-export function CartSheet() {
+/** `hidden`: the cart itself is open over the page (the desktop drawer), so the sheet has done its job. */
+export function CartSheet({ hidden = false }: { hidden?: boolean }) {
   const feedback = useCartFeedback();
   const { cart } = useCart();
   const { pathname } = useLocation();
@@ -44,6 +46,8 @@ export function CartSheet() {
   // or blur can fire, so release the hold on unmount too.
   const releaseHoldOnUnmount = useCallback(() => () => setHeldId(null), []);
   const count = itemCount(cart);
+  // On desktop, View cart opens the cart drawer over this screen (SPEC §10).
+  const cartLink = useOverlayLink();
 
   const id = feedback?.id;
   // The sheet doesn't take focus, so whatever has it when the sheet opens
@@ -65,8 +69,11 @@ export function CartSheet() {
   // The sheet is about the screen the add happened on; a failure shouldn't
   // follow the customer to the next one and hide its cart bar.
   useEffect(() => clearCartFeedback(), [pathname]);
+  useEffect(() => {
+    if (hidden) clearCartFeedback();
+  }, [hidden]);
 
-  const visible = feedback !== null && pathname !== '/cart';
+  const visible = feedback !== null && pathname !== '/cart' && !hidden;
 
   /** Closes from inside the sheet, so focus would otherwise fall to <body>. */
   function close(sheetId: number) {
@@ -140,7 +147,7 @@ export function CartSheet() {
             </button>
           </div>
           {count > 0 ? (
-            <ButtonLink to="/cart" className={styles.viewCart}>
+            <ButtonLink to="/cart" className={styles.viewCart} {...cartLink}>
               View cart
             </ButtonLink>
           ) : null}
