@@ -33,6 +33,19 @@ describe('dishLoader', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('opens at once with a stale cached dish, refreshing it in the background', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}));
+    const queryClient = createQueryClient();
+    queryClient.setQueryData(
+      catalogKeys.dish('p'),
+      { dish: { ...pizza, image: { url: null, alt: '' } } },
+      { updatedAt: Date.now() - 60 * 60_000 },
+    );
+    expect(await stateAfter(dishLoader(queryClient)(args('p')), 1)).toBe('settled');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('waits for the dish, so the page opens with its content', async () => {
     vi.useFakeTimers();
     let respond: (r: Response) => void = () => {};
