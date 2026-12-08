@@ -8,9 +8,9 @@ import {
   estimatedSubtotalCents,
   itemCount,
   MAX_LINES,
+  MAX_QUANTITY,
   type CartAction,
 } from './cart';
-import { MAX_QUANTITY } from '../dish/dishSelection';
 import { useCart } from './useCart';
 import styles from './useAddToCart.module.css';
 

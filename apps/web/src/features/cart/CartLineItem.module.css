@@ -63,36 +63,3 @@
 .price {
   font-weight: 700;
 }
-
-.stepper {
-  display: flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: #fff;
-}
-
-.count {
-  min-width: 1.5ch;
-  text-align: center;
-}
-
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 50%;
-  color: #fff;
-}
-
-.stepper button > svg {
-  box-sizing: content-box;
-  padding: 4px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.18);
-}
-
-.stepper button:disabled {
-  opacity: 0.4;
-}

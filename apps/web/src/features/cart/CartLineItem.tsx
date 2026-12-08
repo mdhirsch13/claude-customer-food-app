@@ -1,8 +1,8 @@
 import { formatCents } from '@food/shared';
 import { FoodImage } from '../../ui/FoodImage';
-import { MinusIcon, PlusIcon, TrashIcon } from '../../ui/icons';
-import { MAX_QUANTITY } from '../dish/dishSelection';
-import type { CartLine } from './cart';
+import { TrashIcon } from '../../ui/icons';
+import { QuantityStepper } from '../../ui/QuantityStepper';
+import { MAX_QUANTITY, type CartLine } from './cart';
 import styles from './CartLineItem.module.css';
 
 /** One cart line: picture, what was chosen, unit price, quantity stepper and remove. */
@@ -38,25 +38,13 @@ export function CartLineItem({
             {formatCents(unitPriceCents)}
             <span className="visually-hidden"> each</span>
           </p>
-          <div className={styles.stepper} role="group" aria-label={`Quantity of ${name}`}>
-            <button
-              type="button"
-              aria-label={`Decrease ${name}`}
-              disabled={line.quantity <= 1}
-              onClick={() => onQuantityChange(line.quantity - 1)}
-            >
-              <MinusIcon size={14} strokeWidth={2.4} />
-            </button>
-            <span className={styles.count}>{line.quantity}</span>
-            <button
-              type="button"
-              aria-label={`Increase ${name}`}
-              disabled={line.quantity >= MAX_QUANTITY}
-              onClick={() => onQuantityChange(line.quantity + 1)}
-            >
-              <PlusIcon size={14} strokeWidth={2.4} />
-            </button>
-          </div>
+          <QuantityStepper
+            value={line.quantity}
+            max={MAX_QUANTITY}
+            onChange={onQuantityChange}
+            itemName={name}
+            size="small"
+          />
         </div>
       </div>
     </li>
