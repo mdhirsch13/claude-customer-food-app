@@ -6,6 +6,7 @@ import {
   RestaurantResponse,
   RestaurantsResponse,
   SearchResponse,
+  TYPEAHEAD_MAX_LENGTH,
   TypeaheadResponse,
   writeFilters,
   type RestaurantFilters,
@@ -113,7 +114,8 @@ export function useTypeahead(q: string) {
     queryKey: catalogKeys.typeahead(text),
     queryFn: ({ signal }) =>
       apiGet(`/typeahead?q=${encodeURIComponent(text)}`, TypeaheadResponse, signal),
-    enabled: text.length > 0,
+    // Past the server's limit it would only answer 422, and no name is that long.
+    enabled: text.length > 0 && text.length <= TYPEAHEAD_MAX_LENGTH,
     placeholderData: keepPreviousData,
     // A completion is a nicety: on an error the field just shows none.
     retry: false,

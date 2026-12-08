@@ -151,9 +151,12 @@ export const SearchResponse = z.object({
 });
 export type SearchResponse = z.infer<typeof SearchResponse>;
 
+/** The longest text GET /api/typeahead completes; no name is near it. */
+export const TYPEAHEAD_MAX_LENGTH = 80;
+
 /** GET /api/typeahead: names that start with what was typed, for the search field's inline completion. */
 export const TypeaheadQuery = z.object({
-  q: z.string().trim().min(1).max(80),
+  q: z.string().trim().min(1).max(TYPEAHEAD_MAX_LENGTH),
   limit: z.coerce.number().int().min(1).max(10).default(5),
 });
 export type TypeaheadQuery = z.infer<typeof TypeaheadQuery>;
