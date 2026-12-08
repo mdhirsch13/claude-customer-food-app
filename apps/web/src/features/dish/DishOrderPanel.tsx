@@ -1,9 +1,10 @@
-import { useCloseOverlay } from '../../app/overlay';
 import { formatCents, type DishDetail } from '@food/shared';
 import { useEffect, useState } from 'react';
+import { useCloseOverlay } from '../../app/overlay';
 import { Button } from '../../ui/Button';
 import { QuantityStepper } from '../../ui/QuantityStepper';
 import { MAX_QUANTITY } from '../cart/cart';
+import { clearCartFeedback } from '../cart/cartFeedback';
 import { useAddToCart } from '../cart/useAddToCart';
 import {
   cartAddAction,
@@ -27,10 +28,19 @@ export function DishOrderPanel({
   onChange: (next: DishSelection) => void;
 }) {
   const [added, setAdded] = useState(false);
+  // The desktop modal's own message for a failed add; the cart sheet would be hidden under it.
+  const [failure, setFailure] = useState<string | null>(null);
   // The cart sheet shows and announces the result; the button just confirms it.
-  // In the desktop modal, any result closes it, so the cart sheet shows on the page underneath.
+  // In the desktop modal, an add closes it, so the cart sheet shows on the page underneath.
+  // A failure keeps it open with the choices made, and says why here.
   const closeOverlay = useCloseOverlay();
-  const { add, confirmDialog } = useAddToCart(({ status }) => {
+  const { add, confirmDialog } = useAddToCart(({ status, message }) => {
+    if (status === 'failed' && closeOverlay) {
+      clearCartFeedback();
+      setFailure(message);
+      return;
+    }
+    setFailure(null);
     setAdded(status !== 'failed');
     closeOverlay?.();
   });
@@ -71,6 +81,9 @@ export function DishOrderPanel({
       <Button block disabled={blocker !== null} onClick={addToCart}>
         {blocker ?? (added ? 'Added to cart' : 'Add to cart')}
       </Button>
+      <p role="alert" className={styles.failure}>
+        {failure}
+      </p>
       {confirmDialog}
     </div>
   );
