@@ -188,8 +188,11 @@ test.describe('no axe violations in dialogs and overlays', () => {
   test('top bar suggestions (desktop)', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The top bar shows from 1024px');
     await open(page, '/', /Hey Viome/);
-    await page.getByRole('banner').getByRole('searchbox').fill('burg');
-    await expect(page.getByRole('link', { name: /Burger Bistro/ })).toBeVisible();
+    const bar = page.getByRole('banner');
+    await bar.getByRole('searchbox').fill('burg');
+    // Home lists Burger Bistro too: wait for the popover's own row, or the scan
+    // can start before the popover has faded in.
+    await expect(bar.getByRole('link', { name: /Burger Bistro/ })).toBeVisible();
     await expectNoViolations(page);
   });
 });
