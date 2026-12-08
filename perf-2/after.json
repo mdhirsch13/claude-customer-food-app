@@ -1,0 +1,305 @@
+{
+ "label": "after",
+ "routes": {
+  "Home": {
+   "jsFiles": 1,
+   "transferredFirstKB": 172.6,
+   "transferredRepeatKB": 5.7,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 525.4,
+   "jsUnusedKB": 358.5,
+   "cssRawKB": 26.9,
+   "cssUnusedKB": 18.8,
+   "assets": [
+    {
+     "file": "index-UFQT5ekM.css",
+     "kb": 5.6,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "index-D-NWkDQz.js",
+     "kb": 139.1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.3,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  "Restaurant": {
+   "jsFiles": 5,
+   "transferredFirstKB": 180,
+   "transferredRepeatKB": 5.2,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 531.7,
+   "jsUnusedKB": 344.6,
+   "cssRawKB": 30.8,
+   "cssUnusedKB": 21.5,
+   "assets": [
+    {
+     "file": "index-UFQT5ekM.css",
+     "kb": 5.6,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "index-D-NWkDQz.js",
+     "kb": 139.1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "Chip-Bpdp02My.css",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "ScreenHeader-BPTsbRh1.css",
+     "kb": 0.5,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "HeroActions-BJySKMSg.css",
+     "kb": 0.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "RestaurantScreen-NYiXis9A.css",
+     "kb": 1.1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "Chip-CyGMVSPU.js",
+     "kb": 0.7,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "RestaurantScreen-B-RnG2DG.js",
+     "kb": 2.1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "HeroActions-D08q9ImW.js",
+     "kb": 0.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "ScreenHeader-qNaeFSJq.js",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.3,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  "Dish": {
+   "jsFiles": 6,
+   "transferredFirstKB": 181,
+   "transferredRepeatKB": 3.9,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 533.9,
+   "jsUnusedKB": 345.7,
+   "cssRawKB": 31.9,
+   "cssUnusedKB": 22.2,
+   "assets": [
+    {
+     "file": "index-UFQT5ekM.css",
+     "kb": 5.6,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "index-D-NWkDQz.js",
+     "kb": 139.1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "ScreenHeader-BPTsbRh1.css",
+     "kb": 0.5,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "HeroActions-BJySKMSg.css",
+     "kb": 0.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "DishScreen-CP8WG2VS.js",
+     "kb": 2.4,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "HeroActions-D08q9ImW.js",
+     "kb": 0.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "QuantityStepper-CXSpENDc.css",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "Chip-Bpdp02My.css",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "DishScreen-iPLkJ1Le.css",
+     "kb": 1.2,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "QuantityStepper-DUg7l5mq.js",
+     "kb": 1.2,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "ScreenHeader-qNaeFSJq.js",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "Chip-CyGMVSPU.js",
+     "kb": 0.7,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.3,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  "Cart": {
+   "jsFiles": 6,
+   "transferredFirstKB": 179.9,
+   "transferredRepeatKB": 1.8,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 542.3,
+   "jsUnusedKB": 364.4,
+   "cssRawKB": 32.8,
+   "cssUnusedKB": 27.6,
+   "assets": [
+    {
+     "file": "index-UFQT5ekM.css",
+     "kb": 5.6,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "index-D-NWkDQz.js",
+     "kb": 139.1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "ScreenHeader-BPTsbRh1.css",
+     "kb": 0.5,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "QuantityStepper-CXSpENDc.css",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "CartScreen-CMQRNLFD.css",
+     "kb": 1.5,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "ScreenHeader-qNaeFSJq.js",
+     "kb": 0.8,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "CartScreen-Cf1etFES.js",
+     "kb": 4.9,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "useFulfillment-CoLpk9J2.js",
+     "kb": 0.4,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "QuantityStepper-DUg7l5mq.js",
+     "kb": 1.2,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "orders-BgfMUHnt.js",
+     "kb": 1,
+     "encoding": "br",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.9,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.3,
+     "encoding": "none",
+     "cache": "public, max-age=31536000, immutable"
+    }
+   ]
+  }
+ }
+}
