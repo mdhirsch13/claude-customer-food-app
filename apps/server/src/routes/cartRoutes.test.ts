@@ -11,11 +11,12 @@ import { createApp } from '../app';
 import { openDatabase } from '../db/connection';
 import { seedDatabase } from '../seed/seed';
 
+let db: ReturnType<typeof openDatabase>;
 let app: ReturnType<typeof createApp>;
 let margherita: DishDetail;
 
 beforeAll(async () => {
-  const db = openDatabase(':memory:');
+  db = openDatabase(':memory:');
   seedDatabase(db);
   app = createApp(db);
   const res = await app.request('/api/dishes/pansi-restaurant--margherita-pizza');
@@ -119,6 +120,23 @@ describe('POST /api/cart/quote', () => {
     const body = QuoteResponse.parse(await quote(pansi([pizza({ dishId: 'gone' })])));
     expect(body).toMatchObject({ subtotalCents: 0, deliveryFeeCents: 0, totalCents: 0 });
     expect(body.canPlaceOrder).toBe(false);
+  });
+
+  it('names an option that is no longer available', async () => {
+    db.prepare('UPDATE dish_options SET is_available = 0 WHERE id = ?').run(option('Olives'));
+    try {
+      const body = QuoteResponse.parse(await quote(pansi([pizza()])));
+      expect(body.lines[0]!.problem).toBe('OPTION_UNAVAILABLE');
+      expect(body.problems).toEqual([
+        {
+          code: 'OPTION_UNAVAILABLE',
+          message: 'Olives is no longer available for Margherita. Remove it and add it again.',
+          lineIndex: 0,
+        },
+      ]);
+    } finally {
+      db.prepare('UPDATE dish_options SET is_available = 1 WHERE id = ?').run(option('Olives'));
+    }
   });
 
   it('flags a sold-out dish by name', async () => {
