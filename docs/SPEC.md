@@ -604,7 +604,7 @@ Target: **WCAG 2.2 AA**, checked with axe in Playwright tests and a manual Voice
 - **Forms:** search input has a visible label for screen readers ("Search dishes and restaurants"), `type="search"`, `enterkeyhint="search"`.
 - **Language and direction:** `lang="en"` on the document.
 
-> **2026-12-08 (asked by Maxwell after PR 26):** in Filters, the checked rating star no longer gets its own orange ring, which stayed after a tap and isn't in the Step 6 mock. The filled stars up to it show the rating by shape as well as colour, and keyboard focus still shows the `:focus-visible` ring.
+> **2026-12-08 (asked by Maxwell after PR 26):** in Filters, the checked rating star no longer gets its own orange ring, which stayed after a tap and isn't in the Step 6 mock. Every star is solid, as in the mock: light grey (`--line-strong`) until chosen, then orange with a `--brand-strong` edge up to the chosen one, so the rating shows by lightness as well as hue (the edge is about 3.6:1 against the grey). Keyboard focus still shows the `:focus-visible` ring.
 
 ---
 
