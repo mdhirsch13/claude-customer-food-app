@@ -38,6 +38,11 @@ export const SCENARIOS: { id: DemoScenario; label: string; note: string }[] = [
     note: 'The order is placed, but its answer never arrives. Check again finds it, with no duplicate.',
   },
   {
+    id: 'restaurant_cancels',
+    label: 'Restaurant cancels',
+    note: 'Orders placed now are cancelled when they would start preparing. Order again refills the cart.',
+  },
+  {
     id: 'offline',
     label: 'Offline',
     note: "Every request fails as if there were no connection. Screens you've seen still show.",
