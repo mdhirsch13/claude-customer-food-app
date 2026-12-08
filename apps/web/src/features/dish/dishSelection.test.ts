@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   defaultSelection,
   missingRequiredGroups,
+  selectionLabels,
   toggleOption,
   totalPriceCents,
   unitPriceCents,
@@ -98,6 +99,14 @@ describe('dish selection', () => {
     s = toggleOption(s, extras, 201);
     s = toggleOption(s, extras, 202);
     expect(s.options[20]).toEqual([200, 201]);
+  });
+
+  it('names the chosen size and options for the cart', () => {
+    const selection = { sizeId: 1, options: { 10: [101], 20: [202] }, quantity: 1 };
+    expect(selectionLabels(pizza, selection)).toEqual({
+      sizeLabel: '10″',
+      optionNames: ['Gluten-free', 'Basil'],
+    });
   });
 
   it('reports required groups with nothing chosen', () => {

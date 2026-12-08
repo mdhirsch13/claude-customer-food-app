@@ -1,14 +1,17 @@
 import { BagIcon } from '../../ui/icons';
 import { IconLink } from '../../ui/IconButton';
+import { itemCount } from './cart';
+import { useCart } from './useCart';
 
-/** Header cart button. The count is wired to the real cart in M3. */
+/** Header cart button, with a badge for the number of items. */
 export function CartButton() {
-  const count = 0;
+  const { cart } = useCart();
+  const count = itemCount(cart);
   return (
     <IconLink
       to="/cart"
       variant="dark"
-      label={count ? `Cart, ${count} items` : 'Cart, empty'}
+      label={count ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}` : 'Cart, empty'}
       badge={count}
     >
       <BagIcon />
