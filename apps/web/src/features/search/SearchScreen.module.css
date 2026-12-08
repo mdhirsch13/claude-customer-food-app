@@ -23,6 +23,9 @@
   position: relative;
   display: flex;
   align-items: center;
+  /* The input's padding, for the inline completion laid over it. */
+  --completion-start: 52px;
+  --completion-end: 56px;
 }
 
 .fieldIcon {
@@ -35,7 +38,7 @@
 .input {
   width: 100%;
   min-height: 62px;
-  padding: 0 56px 0 52px;
+  padding: 0 var(--completion-end) 0 var(--completion-start);
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
@@ -54,6 +57,14 @@
 
 /* Hide the browser's own clear button; we draw one with a 44px target. */
 .input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* WebKit pads a search field's text inside its decoration; without these the
+   inline completion laid over it would sit a few pixels off. */
+.input,
+.input::-webkit-search-decoration {
+  -webkit-appearance: none;
   appearance: none;
 }
 
