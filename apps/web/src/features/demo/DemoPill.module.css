@@ -1,14 +1,19 @@
-/* Takes a slim row above the screen and scrolls away with it. Sticky, it sat on
-   the offline banner and the cart reset notice, and over the page once scrolled. */
+/* Floats over the top of the screen and scrolls away with it, so it takes no
+   layout space. Its zero-height row sits after the offline banner and the cart
+   reset notice, so it shows below them instead of over them, and it stays
+   under their z-index once they stick. */
 .wrap {
+  position: relative;
+  z-index: 25;
+  height: 0;
   display: flex;
   justify-content: center;
-  padding-top: max(var(--space-1), env(safe-area-inset-top));
   pointer-events: none;
 }
 
 .pill {
-  position: relative;
+  position: absolute;
+  top: max(var(--space-1), env(safe-area-inset-top));
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
