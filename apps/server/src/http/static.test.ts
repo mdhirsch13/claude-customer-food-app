@@ -69,6 +69,14 @@ describe('static files', () => {
     expect(await res.text()).toBe('brotli bytes');
   });
 
+  it('marks the plain copy as varying by encoding too, so shared caches keep both', async () => {
+    const res = await app.request('/assets/app.js');
+    expect(res.headers.get('Content-Encoding')).toBeNull();
+    expect(res.headers.get('Vary')).toBe('Accept-Encoding');
+    const br = await app.request('/assets/app.js', { headers: { 'Accept-Encoding': 'br' } });
+    expect(br.headers.get('Vary')).toBe('Accept-Encoding');
+  });
+
   it('serves built assets, and the app page for any other navigation', async () => {
     expect(await (await app.request('/assets/app.js')).text()).toBe('console.log(1)');
     const page = await app.request('/restaurants/rose-garden');
