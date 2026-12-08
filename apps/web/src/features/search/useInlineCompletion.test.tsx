@@ -169,4 +169,12 @@ describe('useInlineCompletion', () => {
     fireEvent.compositionEnd(input);
     expect(await screen.findByText('urger')).toBeInTheDocument();
   });
+
+  it("doesn't ask the server past its 80-character limit", async () => {
+    const { input } = renderField();
+    fireEvent.change(input, { target: { value: 'b'.repeat(81) } });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+    expect(asked.some((url) => url.includes('b'.repeat(81)))).toBe(false);
+  });
 });
