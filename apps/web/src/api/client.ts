@@ -26,8 +26,9 @@ export function apiGet<T extends z.ZodType>(
   path: string,
   schema: T,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<z.infer<T>> {
-  return request(path, { signal, headers: { Accept: 'application/json' } }, schema);
+  return request(path, { signal, headers: { Accept: 'application/json', ...headers } }, schema);
 }
 
 /** POSTs a JSON body, e.g. the cart for a quote. */
@@ -36,13 +37,14 @@ export function apiPost<T extends z.ZodType>(
   body: unknown,
   schema: T,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<z.infer<T>> {
   return request(
     path,
     {
       method: 'POST',
       signal,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
     },
     schema,
