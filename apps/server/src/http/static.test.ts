@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { openDatabase } from '../db/connection';
 import { seedDatabase } from '../seed/seed';
-import { installedPhotoUrl, mountStatic } from './static';
+import { acceptedEncodings, installedPhotoUrl, mountStatic } from './static';
 
 const root = mkdtempSync(join(tmpdir(), 'food-static-'));
 const imagesDir = join(root, 'images');
@@ -18,6 +18,7 @@ beforeAll(() => {
   mkdirSync(join(webDistDir, 'assets'), { recursive: true });
   writeFileSync(join(webDistDir, 'index.html'), '<!doctype html><title>app</title>');
   writeFileSync(join(webDistDir, 'assets', 'app.js'), 'console.log(1)');
+  writeFileSync(join(webDistDir, 'assets', 'app.js.br'), 'brotli bytes');
 
   const db = openDatabase(':memory:');
   seedDatabase(db);
@@ -43,6 +44,53 @@ describe('static files', () => {
   it('returns 404 for a missing photo or asset instead of the app page', async () => {
     expect((await app.request('/images/dishes/pad-thai.webp')).status).toBe(404);
     expect((await app.request('/assets/missing.js')).status).toBe(404);
+    // Without an extension too, so the page never picks up the assets' year-long cache.
+    for (const path of ['/assets/', '/assets/missing']) {
+      const res = await app.request(path);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('Cache-Control')).toBeNull();
+    }
+  });
+
+  it('lets browsers keep hashed assets for a year, but always revalidate the app page', async () => {
+    const asset = await app.request('/assets/app.js');
+    expect(asset.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+    for (const path of ['/', '/restaurants/rose-garden']) {
+      expect((await app.request(path)).headers.get('Cache-Control')).toBe('no-cache');
+    }
+    expect((await app.request('/assets/missing.js')).headers.get('Cache-Control')).toBeNull();
+  });
+
+  it("sends the build's Brotli copy to browsers that accept it", async () => {
+    const res = await app.request('/assets/app.js', { headers: { 'Accept-Encoding': 'gzip, br' } });
+    expect(res.headers.get('Content-Encoding')).toBe('br');
+    expect(res.headers.get('Content-Type')).toMatch(/javascript/);
+    expect(res.headers.get('Vary')).toMatch(/Accept-Encoding/);
+    expect(await res.text()).toBe('brotli bytes');
+  });
+
+  it('still compresses when Accept-Encoding has q-values, and honours q=0', async () => {
+    const res = await app.request('/assets/app.js', {
+      headers: { 'Accept-Encoding': 'br;q=1.0, gzip;q=0.8' },
+    });
+    expect(res.headers.get('Content-Encoding')).toBe('br');
+    const refused = await app.request('/assets/app.js', {
+      headers: { 'Accept-Encoding': 'br;q=0, identity' },
+    });
+    expect(refused.headers.get('Content-Encoding')).toBeNull();
+    expect(acceptedEncodings('gzip;q=0.8, BR ; q=1, zstd;q=0.000, deflate')).toEqual([
+      'gzip',
+      'br',
+      'deflate',
+    ]);
+  });
+
+  it('marks the plain copy as varying by encoding too, so shared caches keep both', async () => {
+    const res = await app.request('/assets/app.js');
+    expect(res.headers.get('Content-Encoding')).toBeNull();
+    expect(res.headers.get('Vary')).toBe('Accept-Encoding');
+    const br = await app.request('/assets/app.js', { headers: { 'Accept-Encoding': 'br' } });
+    expect(br.headers.get('Vary')).toBe('Accept-Encoding');
   });
 
   it('serves built assets, and the app page for any other navigation', async () => {
