@@ -17,13 +17,11 @@ interface CommonProps {
  * was added), it gives a small bump (SPEC §11); keying by the value replays
  * the animation on each change, but not on arrival at a screen.
  */
-function Badge({ value }: { value: number }) {
-  const [atMount] = useState(value);
-  const changed = value !== atMount;
+function Badge({ value, bump }: { value: number; bump: boolean }) {
   return (
     <span
       key={value}
-      className={[styles.badge, changed && styles.bump].filter(Boolean).join(' ')}
+      className={[styles.badge, bump && styles.bump].filter(Boolean).join(' ')}
       aria-hidden="true"
     >
       {value > 9 ? '9+' : value}
@@ -31,11 +29,14 @@ function Badge({ value }: { value: number }) {
   );
 }
 
-function Content({ badge, children }: Pick<CommonProps, 'badge' | 'children'>) {
+function Content({ badge = 0, children }: Pick<CommonProps, 'badge' | 'children'>) {
+  // Remembered here rather than in the badge, which only appears once the
+  // count is above 0, so the first item (0 to 1) bumps too.
+  const [atMount] = useState(badge);
   return (
     <>
       {children}
-      {badge ? <Badge value={badge} /> : null}
+      {badge ? <Badge value={badge} bump={badge !== atMount} /> : null}
     </>
   );
 }
