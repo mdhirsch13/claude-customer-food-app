@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-const COMPRESSIBLE = /\.(js|css|html|svg|json)$/;
+const COMPRESSIBLE = /\.(js|css|html|svg|json|map)$/;
 /** Below this, compressing saves less than the extra header costs. */
 const MIN_BYTES = 1024;
 
@@ -43,8 +43,34 @@ function precompress(): Plugin {
 
 const API_URL = process.env.API_URL ?? 'http://localhost:3001';
 
+/**
+ * Source maps are published by every build except production's, so local, dev
+ * and stage builds can be debugged in the browser. Production is built with
+ * APP_ENV=production. (Vite sets NODE_ENV=production for every build, so that
+ * can't tell them apart.)
+ */
+const PUBLISH_SOURCE_MAPS = process.env.APP_ENV?.trim().toLowerCase() !== 'production';
+
 export default defineConfig({
   plugins: [react(), precompress()],
+  build: {
+    // Published next to each file, so an error's stack trace in the browser
+    // points at the TypeScript source. Browsers fetch a map only when devtools
+    // are open, so visitors don't download them.
+    sourcemap: PUBLISH_SOURCE_MAPS,
+    rolldownOptions: {
+      output: {
+        // Maps hold names and line positions only, not the source text, so the
+        // site doesn't publish the code. Stack traces still name the original
+        // file and line. Lighthouse's audit passes and notes a warning.
+        sourcemapExcludeSources: true,
+        // A map can change while its script doesn't (a line moved in the source), so it
+        // gets its own content hash rather than the script's name: /assets is
+        // cached for a year. The script names its map, so its hash follows.
+        sourcemapFileNames: 'assets/[name]-[hash].js.map',
+      },
+    },
+  },
   server: {
     port: 5173,
     // In development the API runs separately; in production it serves this app itself.
