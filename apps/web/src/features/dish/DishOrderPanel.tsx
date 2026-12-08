@@ -5,10 +5,9 @@ import { QuantityStepper } from '../../ui/QuantityStepper';
 import { MAX_QUANTITY } from '../cart/cart';
 import { useAddToCart } from '../cart/useAddToCart';
 import {
+  cartAddAction,
   missingRequiredGroups,
-  selectionLabels,
   totalPriceCents,
-  unitPriceCents,
   type DishSelection,
 } from './dishSelection';
 import styles from './DishOrderPanel.module.css';
@@ -27,14 +26,8 @@ export function DishOrderPanel({
   onChange: (next: DishSelection) => void;
 }) {
   const [added, setAdded] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  // Shown, not just announced, when the add didn't go as asked.
-  const [notice, setNotice] = useState('');
-  const { add, confirmDialog } = useAddToCart(({ status, message }) => {
-    setAnnouncement(status === 'added' ? message : '');
-    setNotice(status === 'added' ? '' : message);
-    setAdded(status !== 'failed');
-  });
+  // The cart sheet shows and announces the result; the button just confirms it.
+  const { add, confirmDialog } = useAddToCart(({ status }) => setAdded(status !== 'failed'));
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
   const setQuantity = (quantity: number) =>
@@ -53,24 +46,7 @@ export function DishOrderPanel({
     return () => clearTimeout(timer);
   }, [added]);
 
-  function addToCart() {
-    add({
-      type: 'add',
-      restaurant: { id: dish.restaurant.id, name: dish.restaurant.name },
-      line: {
-        dishId: dish.id,
-        sizeId: selection.sizeId,
-        optionIds: Object.values(selection.options).flat(),
-        quantity: selection.quantity,
-        snapshot: {
-          name: dish.name,
-          imageUrl: dish.image.url,
-          ...selectionLabels(dish, selection),
-          unitPriceCents: unitPriceCents(dish, selection),
-        },
-      },
-    });
-  }
+  const addToCart = () => add(cartAddAction(dish, selection));
 
   return (
     <div className={styles.panel}>
@@ -89,12 +65,6 @@ export function DishOrderPanel({
       <Button block disabled={blocker !== null} onClick={addToCart}>
         {blocker ?? (added ? 'Added to cart' : 'Add to cart')}
       </Button>
-      <p className={styles.notice} role="alert">
-        {notice}
-      </p>
-      <p className="visually-hidden" role="status">
-        {announcement}
-      </p>
       {confirmDialog}
     </div>
   );

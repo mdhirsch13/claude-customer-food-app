@@ -1,7 +1,8 @@
 import { formatCents, type DishSummary } from '@food/shared';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { FoodImage } from '../../ui/FoodImage';
 import { PlusIcon } from '../../ui/icons';
+import { useQuickAdd } from '../cart/useQuickAdd';
 import styles from './DishCard.module.css';
 
 /** "$9.50", or "from $12.00" when the dish comes in sizes (D5). */
@@ -15,10 +16,23 @@ interface DishCardProps {
   subtitle?: 'restaurant' | 'tagline';
   /** A fallback for the placeholder picture when the name doesn't say, e.g. the menu category. */
   imageHint?: string;
+  onQuickAdd: (dish: DishSummary) => void;
+  /** True while quick add fetches the dish. */
+  adding?: boolean;
 }
 
-export function DishCard({ dish, subtitle = 'restaurant', imageHint }: DishCardProps) {
-  const navigate = useNavigate();
+function addLabel(dish: DishSummary, unavailable: boolean): string {
+  if (unavailable) return `${dish.name} is unavailable`;
+  return dish.canQuickAdd ? `Add ${dish.name} to cart` : `Choose options for ${dish.name}`;
+}
+
+export function DishCard({
+  dish,
+  subtitle = 'restaurant',
+  imageHint,
+  onQuickAdd,
+  adding = false,
+}: DishCardProps) {
   const unavailable = dish.isSoldOut || !dish.restaurant.isOpen;
   const href = `/dishes/${dish.id}`;
 
@@ -40,13 +54,13 @@ export function DishCard({ dish, subtitle = 'restaurant', imageHint }: DishCardP
           {dish.isSoldOut ? <span className={styles.soldOut}>Sold out</span> : dishPriceLabel(dish)}
         </p>
       </Link>
-      {/* Quick add (D4) needs the cart, so for now + opens the dish, like the card does. */}
       <button
         type="button"
         className={styles.add}
         disabled={unavailable}
-        aria-label={unavailable ? `${dish.name} is unavailable` : `Open ${dish.name}`}
-        onClick={() => navigate(href)}
+        aria-label={addLabel(dish, unavailable)}
+        aria-busy={adding || undefined}
+        onClick={() => !adding && onQuickAdd(dish)}
       >
         <span className={styles.addCircle}>
           <PlusIcon size={18} strokeWidth={2.4} />
@@ -66,13 +80,23 @@ export function DishGrid({
   subtitle?: DishCardProps['subtitle'];
   imageHint?: string;
 }) {
+  const { quickAdd, loadingId, confirmDialog } = useQuickAdd();
   return (
-    <ul className={styles.grid}>
-      {dishes.map((dish) => (
-        <li key={dish.id}>
-          <DishCard dish={dish} subtitle={subtitle} imageHint={imageHint} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles.grid}>
+        {dishes.map((dish) => (
+          <li key={dish.id}>
+            <DishCard
+              dish={dish}
+              subtitle={subtitle}
+              imageHint={imageHint}
+              onQuickAdd={quickAdd}
+              adding={loadingId === dish.id}
+            />
+          </li>
+        ))}
+      </ul>
+      {confirmDialog}
+    </>
   );
 }

@@ -31,14 +31,3 @@
 .price {
   font-size: 1.75rem;
 }
-
-.notice {
-  margin-top: calc(var(--space-2) * -1);
-  color: var(--danger);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.notice:empty {
-  display: none;
-}
