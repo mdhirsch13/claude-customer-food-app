@@ -68,4 +68,13 @@ describe('photoCardCopy', () => {
     );
     expect(photoCardCopy('/images/categories/burger.webp')).toBeNull();
   });
+
+  it("keeps the photo's version on its copy", () => {
+    expect(photoCardCopy('/images/dishes/green-fork/cobb-salad.webp?v=0123abcdef')).toBe(
+      '/images/dishes/green-fork/cobb-salad.600w.webp?v=0123abcdef',
+    );
+    expect(photoSrcSet('/images/restaurants/rose-garden.webp?v=0123abcdef')).toBe(
+      '/images/restaurants/rose-garden.800w.webp?v=0123abcdef 800w, /images/restaurants/rose-garden.webp?v=0123abcdef 1600w',
+    );
+  });
 });

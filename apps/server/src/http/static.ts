@@ -1,16 +1,35 @@
 /** Static files: bundled photos (D10) and, in production, the built web app. */
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Hono } from 'hono';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PhotoUrl } from '../services/rows';
 
 /**
- * Photos are added by hand (D14, D15). Missing ones are reported as null so the
- * web app draws its placeholder straight away instead of requesting a file that 404s.
+ * Photos are added by hand (D14, D15). Each URL carries a version from the
+ * photo's content (`?v=<hash>`), so a replaced photo gets a new URL and shows
+ * up at once instead of after the browser's cached copy expires. Missing ones
+ * are reported as null so the web app draws its placeholder straight away
+ * instead of requesting a file that 404s.
  */
 export function installedPhotoUrl(imagesDir: string): PhotoUrl {
-  return (path) => (existsSync(join(imagesDir, path.replace(/^\/images\//, ''))) ? path : null);
+  // Hashed again only when a file's size or time changes, so a photo replaced
+  // while the server runs gets its new version on the next request.
+  const versions = new Map<string, { stamp: string; version: string }>();
+  return (path) => {
+    const file = join(imagesDir, path.replace(/^\/images\//, ''));
+    if (!existsSync(file)) return null;
+    const { size, mtimeMs } = statSync(file);
+    const stamp = `${size}:${mtimeMs}`;
+    let entry = versions.get(file);
+    if (entry?.stamp !== stamp) {
+      const version = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+      entry = { stamp, version };
+      versions.set(file, entry);
+    }
+    return `${path}?v=${entry.version}`;
+  };
 }
 
 /** The encodings an Accept-Encoding header allows, without parameters; those with q=0 are refused. */
@@ -23,12 +42,17 @@ export function acceptedEncodings(header: string): string[] {
 }
 
 export function mountStatic(app: Hono, dirs: { imagesDir: string; webDistDir: string }): void {
-  // Photos are named after the dish or restaurant, so a replaced photo keeps its
-  // URL (D10). Cache for an hour, not forever, so a new photo shows up the same day.
+  // The API names photos with a content version (?v=, see installedPhotoUrl), so
+  // a replaced photo gets a new URL and a versioned one can be kept for a year.
+  // A bare URL keeps its file name when the photo is replaced: cache it for an hour.
   // (serveStatic's onFound runs after the response is built, too late to add a header.)
   app.use('/images/*', async (c, next) => {
     await next();
-    if (c.res.ok) c.header('Cache-Control', 'public, max-age=3600');
+    if (!c.res.ok) return;
+    c.header(
+      'Cache-Control',
+      c.req.query('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
+    );
   });
   app.use(
     '/images/*',
