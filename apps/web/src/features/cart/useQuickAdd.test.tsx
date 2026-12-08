@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pizza } from '../../test/fixtures';
 import { DishGrid } from '../catalog/DishCard';
@@ -12,12 +12,13 @@ function renderGrid(...dishes: (typeof pizza)[]) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <Routes>
-          <Route path="/" element={<DishGrid dishes={dishes} />} />
-          <Route path="/dishes/:id" element={<h1>Dish details</h1>} />
-        </Routes>
-      </MemoryRouter>
+      {/* A data router, as in the app: dish cards open their page with a view transition. */}
+      <RouterProvider
+        router={createMemoryRouter([
+          { path: '/', element: <DishGrid dishes={dishes} /> },
+          { path: '/dishes/:id', element: <h1>Dish details</h1> },
+        ])}
+      />
     </QueryClientProvider>,
   );
 }

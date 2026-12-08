@@ -1,6 +1,6 @@
 import type { DishDetail } from '@food/shared';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { useDish } from '../../api/catalog';
 import { useDocumentTitle } from '../../lib/hooks';
 import { FoodImage } from '../../ui/FoodImage';
@@ -10,6 +10,7 @@ import { ErrorState } from '../../ui/StatusPanel';
 import { HeroActions } from '../catalog/HeroActions';
 import { DishOrderPanel } from './DishOrderPanel';
 import { OptionGroupPicker, SizePicker } from './DishPickers';
+import { DISH_IMAGE_TRANSITION, dishPreviewFrom } from './dishPreview';
 import { defaultSelection, type DishSelection } from './dishSelection';
 import styles from './DishScreen.module.css';
 
@@ -56,6 +57,7 @@ function DishDetails({ dish }: { dish: DishDetail }) {
           hint={dish.name}
           className={styles.image}
           priority
+          transitionName={DISH_IMAGE_TRANSITION}
         />
       </div>
 
@@ -119,16 +121,40 @@ function DishDetails({ dish }: { dish: DishDetail }) {
   );
 }
 
+/**
+ * While the dish loads. Opened from a card, the card's picture is shown at
+ * once, outside the loading region's 150ms delay, so it can take the hero's
+ * place as the page opens.
+ */
 function DishSkeleton() {
+  const preview = dishPreviewFrom(useLocation().state);
   return (
-    <LoadingRegion label="Loading dish">
-      <Skeleton style={{ height: 'clamp(260px, 40vh, 380px)', borderRadius: '0 0 32px 32px' }} />
-      <div className={styles.details} style={{ padding: 24 }}>
-        <Skeleton style={{ width: '55%', height: 28 }} />
-        <Skeleton style={{ height: 48 }} />
-        <Skeleton style={{ width: '70%', height: 22 }} />
-        <Skeleton style={{ width: '40%', height: 44, borderRadius: 999 }} />
-      </div>
-    </LoadingRegion>
+    <>
+      {preview ? (
+        <div className={styles.hero}>
+          <FoodImage
+            src={preview.imageUrl}
+            alt=""
+            hint={preview.hint}
+            className={styles.image}
+            priority
+            transitionName={DISH_IMAGE_TRANSITION}
+          />
+        </div>
+      ) : null}
+      <LoadingRegion label="Loading dish">
+        {preview ? null : (
+          <Skeleton
+            style={{ height: 'clamp(260px, 40vh, 380px)', borderRadius: '0 0 32px 32px' }}
+          />
+        )}
+        <div className={styles.details} style={{ padding: 24 }}>
+          <Skeleton style={{ width: '55%', height: 28 }} />
+          <Skeleton style={{ height: 48 }} />
+          <Skeleton style={{ width: '70%', height: 22 }} />
+          <Skeleton style={{ width: '40%', height: 44, borderRadius: 999 }} />
+        </div>
+      </LoadingRegion>
+    </>
   );
 }

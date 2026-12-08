@@ -116,7 +116,28 @@ img {
   animation-delay: 200ms;
 }
 
+/* A dish card's picture expands into the dish page (SPEC §11). The rest of
+   the page cross-fades. Browsers without view transitions just navigate. */
+::view-transition-group(dish-image) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--duration-fast);
+  }
+
   *,
   *::before,
   *::after {
