@@ -492,9 +492,10 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       slug: 'iced-coffee',
       name: 'Cold Brew',
       tagline: '18-hour steep',
-      description: 'Smooth cold brew over ice, 16 oz bottle. Add milk on request.',
+      description:
+        'Smooth cold brew poured over ice in a tall glass and topped with a splash of cream.',
       priceCents: 449,
-      ingredients: ['coffee', 'ice'],
+      ingredients: ['coffee', 'ice', 'milk'],
     },
     {
       slug: 'milkshake',
