@@ -1,6 +1,7 @@
 import { formatCents, type DishSummary } from '@food/shared';
 import { Link, useViewTransitionState } from 'react-router';
 import { DISH_IMAGE_TRANSITION, type DishPreview } from '../dish/dishPreview';
+import { useDishLinkPrefetch } from '../dish/openDish';
 import { FoodImage } from '../../ui/FoodImage';
 import { PlusIcon } from '../../ui/icons';
 import { useQuickAdd } from '../cart/useQuickAdd';
@@ -40,12 +41,19 @@ export function DishCard({
   // Only the card being opened carries the name: names must be unique on the page.
   const opening = useViewTransitionState(href);
   const preview: DishPreview = { imageUrl: dish.image.url, hint };
+  const prefetch = useDishLinkPrefetch(dish.id);
 
   return (
     <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
       {/* The whole card is one link; the + button sits outside it (no nested controls). */}
       {/* The picture expands into the dish page's (SPEC §11). */}
-      <Link to={href} className={styles.link} viewTransition state={{ dishPreview: preview }}>
+      <Link
+        to={href}
+        className={styles.link}
+        viewTransition
+        state={{ dishPreview: preview }}
+        {...prefetch}
+      >
         <FoodImage
           src={dish.image.url}
           alt=""

@@ -632,6 +632,8 @@ All durations and easing curves live in `tokens.css` (and a matching TS constant
 
 > **2026-12-08 (M5 part 2):** no `motion` library was added, so the "Motion `layoutId`, spring" and "TS constant for Motion" above no longer apply. The card-to-dish expand is a View Transition that eases out over 320ms, durations and easing live only in `tokens.css`, and reduced motion now gives 150ms fades. See "How the motion is built" in the decision log.
 
+> **2026-12-08 (perf, PR #22):** on phones, Home's header (menu, Deliver to, cart) is drawn at once, outside the cascade; only the greeting, search box and sections below it cascade in. When everything on the first frame started at opacity 0, Chrome could record no first contentful paint, and Lighthouse's mobile run failed with NO_FCP. Rule: never fade in everything on a screen's first frame; keep something contentful, such as the header, outside the cascade.
+
 ---
 
 ## 12. Seed data
@@ -657,3 +659,13 @@ Each milestone ends with a summary, how to check it, and open questions, then st
 | **M3** | Cart: context + persistence, quick add, Add to cart, cart sheet and bar, second-restaurant dialog, cart/checkout screen with quote. | Add items, reload, switch restaurant, see stale-cart handling. |
 | **M4** | Orders: place order with idempotency and validation, Demo Mode with every §8.1 scenario, status page with timeline, order history. | Place orders, watch status advance, trigger each failure. |
 | **M5** | Polish: motion, desktop layout including the §10 top bar (D11), a11y pass (axe + manual), Playwright mobile flows, README with run instructions and architecture overview, optional deploy. | Playwright report, Lighthouse a11y ≥ 95 on main screens. |
+
+## 14. Future improvements
+
+Not planned for this project. Recorded so the reasoning isn't lost.
+
+**Mobile performance to 100 (2026-12-08).** After the cache, compression and first-paint fixes (PRs #21 and #22) and route splitting, Lighthouse scores 100 on desktop and 92 on mobile. The mobile profile simulates slow 4G and a 4x slower CPU, so nothing paints until the whole script has downloaded and run. In order of effort:
+
+1. **Inline the main stylesheet** (about 9 KB compressed) into `index.html`, so it no longer blocks the first render. Lighthouse estimates up to 300 ms off first paint.
+2. **Switch the shared schemas to `zod/mini`.** Zod is about 83 KB of the 525 KB main script, and its schemas are built at startup, part of a 242 ms long task on a slow phone. `zod/mini` keeps the same runtime checks of every API response with a smaller, tree-shakable API, but every schema in `packages/shared` and the server routes that use them must be rewritten.
+3. **Prerender Home's first screen at build time**, so a phone paints the header and greeting from the HTML before any JavaScript runs. This is the step most likely to reach 100. It adds a build step and hydration, which a client-only app doesn't have today.

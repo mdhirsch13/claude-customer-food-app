@@ -50,7 +50,16 @@ npm start       # one process on http://localhost:3001 serves the API and the bu
 npm run preview # both steps in one
 ```
 
-The server sends files under `/assets` with a one-year immutable cache (their names carry a content hash) and the app page with `no-cache`, so a new build shows up on the next load. The build also writes Brotli and gzip copies of text files, and the server sends whichever the browser accepts.
+The server sends files under `/assets` with a one-year immutable cache (their names carry a content hash) and the app page with `no-cache`, so a new build shows up on the next load. The build also writes Brotli and gzip copies of text files, and the server sends whichever the browser accepts. Outside production, source maps are published next to each script, so errors in the browser name the TypeScript file and line. They leave out the source text itself, and browsers only fetch them while devtools are open.
+
+Build for production with `APP_ENV=production`, which publishes no source maps (local, dev and stage builds leave it unset or set it to something else):
+
+```bash
+APP_ENV=production npm run build          # macOS, Linux, Git Bash
+$env:APP_ENV='production'; npm run build  # PowerShell
+```
+
+Lighthouse's best-practices check "Page has valid source maps" fails on a production build for that reason. That is expected; it passes on any other build.
 
 ### Demo Mode
 
