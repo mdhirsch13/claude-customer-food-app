@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import styles from './IconButton.module.css';
 
@@ -12,15 +12,31 @@ interface CommonProps {
   children: ReactNode;
 }
 
-function Content({ badge, children }: Pick<CommonProps, 'badge' | 'children'>) {
+/**
+ * The count in the corner. When it changes after the screen opened (an item
+ * was added), it gives a small bump (SPEC §11); keying by the value replays
+ * the animation on each change, but not on arrival at a screen.
+ */
+function Badge({ value, bump }: { value: number; bump: boolean }) {
+  return (
+    <span
+      key={value}
+      className={[styles.badge, bump && styles.bump].filter(Boolean).join(' ')}
+      aria-hidden="true"
+    >
+      {value > 9 ? '9+' : value}
+    </span>
+  );
+}
+
+function Content({ badge = 0, children }: Pick<CommonProps, 'badge' | 'children'>) {
+  // Remembered here rather than in the badge, which only appears once the
+  // count is above 0, so the first item (0 to 1) bumps too.
+  const [atMount] = useState(badge);
   return (
     <>
       {children}
-      {badge ? (
-        <span className={styles.badge} aria-hidden="true">
-          {badge > 9 ? '9+' : badge}
-        </span>
-      ) : null}
+      {badge ? <Badge value={badge} bump={badge !== atMount} /> : null}
     </>
   );
 }

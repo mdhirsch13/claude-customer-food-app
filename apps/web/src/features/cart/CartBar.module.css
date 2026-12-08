@@ -13,7 +13,7 @@
 @keyframes settle {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(calc(16px * var(--motion)));
   }
 }
 

@@ -1,5 +1,6 @@
 import { formatCents, type DishSummary } from '@food/shared';
-import { Link } from 'react-router';
+import { Link, useViewTransitionState } from 'react-router';
+import { DISH_IMAGE_TRANSITION, type DishPreview } from '../dish/dishPreview';
 import { FoodImage } from '../../ui/FoodImage';
 import { PlusIcon } from '../../ui/icons';
 import { useQuickAdd } from '../cart/useQuickAdd';
@@ -35,16 +36,22 @@ export function DishCard({
 }: DishCardProps) {
   const unavailable = dish.isSoldOut || !dish.restaurant.isOpen;
   const href = `/dishes/${dish.id}`;
+  const hint = imageHint ? [dish.name, imageHint] : dish.name;
+  // Only the card being opened carries the name: names must be unique on the page.
+  const opening = useViewTransitionState(href);
+  const preview: DishPreview = { imageUrl: dish.image.url, hint };
 
   return (
     <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
       {/* The whole card is one link; the + button sits outside it (no nested controls). */}
-      <Link to={href} className={styles.link}>
+      {/* The picture expands into the dish page's (SPEC §11). */}
+      <Link to={href} className={styles.link} viewTransition state={{ dishPreview: preview }}>
         <FoodImage
           src={dish.image.url}
           alt=""
-          hint={imageHint ? [dish.name, imageHint] : dish.name}
+          hint={hint}
           className={styles.image}
+          transitionName={opening ? DISH_IMAGE_TRANSITION : undefined}
         />
         <h3 className={styles.name}>{dish.name}</h3>
         <p className={styles.subtitle}>

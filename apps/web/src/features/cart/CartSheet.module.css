@@ -14,12 +14,13 @@
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--surface);
   box-shadow: 0 -12px 40px rgb(24 28 46 / 0.18);
-  animation: slide-up var(--duration-base) var(--ease-out) both;
+  animation: slide-up var(--duration-slide) var(--ease-out) both;
 }
 
 @keyframes slide-up {
   from {
-    transform: translateY(100%);
+    opacity: var(--motion);
+    transform: translateY(calc(100% * var(--motion)));
   }
 }
 

@@ -18,3 +18,10 @@
     background-position: -100% 0;
   }
 }
+
+/* Reduced motion: a still placeholder (the loading text is still announced). */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
