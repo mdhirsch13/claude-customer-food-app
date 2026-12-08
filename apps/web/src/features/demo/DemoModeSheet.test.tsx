@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError, apiGet } from '../../api/client';
@@ -7,6 +7,7 @@ import { demoHeaders } from '../../lib/demoMode';
 import { DemoModeSheet } from './DemoModeSheet';
 import { DemoPill } from './DemoPill';
 import { setDemoSheetOpen } from './demoSheet';
+import { useDemoOffline } from './useDemoOffline';
 import { z } from 'zod';
 
 function renderDemo() {
@@ -84,5 +85,17 @@ describe('Demo Mode', () => {
     await expect(failed).rejects.toBeInstanceOf(ApiRequestError);
     await expect(failed).rejects.toMatchObject({ code: 'NETWORK' });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('offline tells TanStack Query the app is offline, so loaded screens keep their data', () => {
+    localStorage.setItem('food.demo.v1', JSON.stringify({ scenario: 'offline', latencyMs: 0 }));
+    const { unmount } = renderHook(() => useDemoOffline());
+    expect(onlineManager.isOnline()).toBe(false);
+
+    localStorage.setItem('food.demo.v1', JSON.stringify({ scenario: null, latencyMs: 0 }));
+    act(() => window.dispatchEvent(new StorageEvent('storage')));
+    expect(onlineManager.isOnline()).toBe(true);
+    unmount();
+    localStorage.removeItem('food.demo.v1');
   });
 });
