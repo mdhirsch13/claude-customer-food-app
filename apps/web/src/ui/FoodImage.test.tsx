@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { FoodImage, photoSrcSet } from './FoodImage';
+import { FoodImage, photoCardCopy, photoSrcSet } from './FoodImage';
 
 describe('FoodImage', () => {
   it('loads a priority photo eagerly at high fetch priority', () => {
@@ -55,5 +55,17 @@ describe('photoSrcSet', () => {
     expect(photoSrcSet('/images/categories/burger.webp')).toBeNull();
     expect(photoSrcSet('https://example.com/burger.webp')).toBeNull();
     expect(photoSrcSet('/images/dishes/smokin-burger.600w.webp')).toBeNull();
+  });
+});
+
+describe('photoCardCopy', () => {
+  it('names the card-size copy of a dish or restaurant photo', () => {
+    expect(photoCardCopy('/images/dishes/rose-garden/smokin-burger.webp')).toBe(
+      '/images/dishes/rose-garden/smokin-burger.600w.webp',
+    );
+    expect(photoCardCopy('/images/restaurants/rose-garden.webp')).toBe(
+      '/images/restaurants/rose-garden.800w.webp',
+    );
+    expect(photoCardCopy('/images/categories/burger.webp')).toBeNull();
   });
 });
