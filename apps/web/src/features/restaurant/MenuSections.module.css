@@ -1,0 +1,49 @@
+/* Category chips stay reachable while scrolling a long menu. */
+.chips {
+  position: sticky;
+  top: var(--sticky-top);
+  z-index: 5;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--space-3) var(--gutter);
+  overflow-x: auto;
+  background: var(--surface);
+  scrollbar-width: none;
+}
+
+.chipList {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.chip {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  text-decoration: none;
+}
+
+/* With a mouse, a wheel can't scroll sideways: show a thin scrollbar to drag. */
+@media (hover: hover) and (pointer: fine) {
+  .chips {
+    scrollbar-width: thin;
+    scrollbar-color: var(--placeholder) transparent;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.section + .section {
+  margin-top: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+/* Focus lands here after a chip is chosen; a ring around a heading would only distract. */
+.title:focus:not(:focus-visible) {
+  outline: none;
+}
