@@ -7,7 +7,7 @@
  * phone opens the same URL as an ordinary page.
  */
 import { createContext, useContext } from 'react';
-import { useLocation, type Location } from 'react-router';
+import { useLocation, useNavigate, type Location } from 'react-router';
 import { useMediaQuery } from '../lib/hooks';
 
 export const DESKTOP_QUERY = '(min-width: 1024px)';
@@ -21,15 +21,8 @@ export function overlayBackground(location: Location): Location | null {
   return (location.state as OverlayState | null)?.overlay?.background ?? null;
 }
 
-/**
- * Props for a Link whose screen opens over this one on desktop. Inside an
- * overlay the screen underneath stays the same, so a dish's "View cart"
- * opens the drawer over the page, not over the dish. On phones it adds only
- * `extraState`, and the link opens a page as before.
- */
-export function useOverlayLink(extraState?: object) {
-  const location = useLocation();
-  const desktop = useMediaQuery(DESKTOP_QUERY);
+/** Link or navigate() options that open a screen over `location` on desktop, or as a page on phones. */
+function overlayOptions(location: Location, desktop: boolean, extraState?: object) {
   if (!desktop) return { state: extraState };
   const background = overlayBackground(location) ?? location;
   return {
@@ -39,6 +32,25 @@ export function useOverlayLink(extraState?: object) {
     // The modal has its own entrance; the card-to-page View Transition is for pages.
     viewTransition: false,
   };
+}
+
+/**
+ * Props for a Link whose screen opens over this one on desktop. Inside an
+ * overlay the screen underneath stays the same, so a dish's "View cart"
+ * opens the drawer over the page, not over the dish. On phones it adds only
+ * `extraState`, and the link opens a page as before.
+ */
+export function useOverlayLink(extraState?: object) {
+  return overlayOptions(useLocation(), useMediaQuery(DESKTOP_QUERY), extraState);
+}
+
+/** navigate() for a screen that opens over this one on desktop, like `useOverlayLink` (quick add's details). */
+export function useOverlayNavigate() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  return (to: string, extraState?: object) =>
+    navigate(to, overlayOptions(location, desktop, extraState));
 }
 
 /** Closes the overlay this screen is shown in (with its exit animation); null on a page. */
