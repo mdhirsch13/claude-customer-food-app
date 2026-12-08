@@ -33,21 +33,36 @@ beforeAll(() => {
 describe('installedPhotoUrl', () => {
   it('keeps the URL of a photo that exists and reports a missing one as null', () => {
     const photoUrl = installedPhotoUrl(imagesDir);
-    expect(photoUrl('/images/dishes/cobb-salad.webp')).toBe('/images/dishes/cobb-salad.webp');
+    expect(photoUrl('/images/dishes/cobb-salad.webp')).toMatch(
+      /^\/images\/dishes\/cobb-salad\.webp\?v=[0-9a-f]{10}$/,
+    );
     expect(photoUrl('/images/dishes/pad-thai.webp')).toBeNull();
     // A restaurant's own photo; another restaurant's photo of the dish never stands in for it.
-    expect(photoUrl('/images/dishes/green-fork/cobb-salad.webp')).toBe(
-      '/images/dishes/green-fork/cobb-salad.webp',
+    expect(photoUrl('/images/dishes/green-fork/cobb-salad.webp')).toMatch(
+      /^\/images\/dishes\/green-fork\/cobb-salad\.webp\?v=/,
     );
     expect(photoUrl('/images/dishes/rose-garden/cobb-salad.webp')).toBeNull();
+  });
+
+  it('gives a replaced photo a new URL, so browsers fetch it instead of a cached copy', () => {
+    const photoUrl = installedPhotoUrl(imagesDir);
+    const path = '/images/dishes/green-fork/caesar-salad.webp';
+    const file = join(imagesDir, 'dishes', 'green-fork', 'caesar-salad.webp');
+    writeFileSync(file, 'old photo');
+    const before = photoUrl(path);
+    expect(photoUrl(path)).toBe(before);
+    writeFileSync(file, 'new photo, re-shot');
+    expect(photoUrl(path)).not.toBe(before);
   });
 });
 
 describe('static files', () => {
-  it('serves photos with a one-hour cache', async () => {
-    const res = await app.request('/images/dishes/cobb-salad.webp');
-    expect(res.status).toBe(200);
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600');
+  it('caches a versioned photo for a year and a bare one for an hour', async () => {
+    const versioned = await app.request('/images/dishes/cobb-salad.webp?v=0123456789');
+    expect(versioned.status).toBe(200);
+    expect(versioned.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+    const bare = await app.request('/images/dishes/cobb-salad.webp');
+    expect(bare.headers.get('Cache-Control')).toBe('public, max-age=3600');
   });
 
   it('returns 404 for a missing photo or asset instead of the app page', async () => {

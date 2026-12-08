@@ -27,27 +27,32 @@ const PHOTO_WIDTHS = {
   restaurants: { full: 1600, card: 800 },
 } as const;
 
+/** A bundled dish or restaurant photo, with the API's optional content version (`?v=`). */
+const BUNDLED_PHOTO = /^\/images\/(dishes|restaurants)\/(?:[^/.]+\/)?[^/.?]+\.webp(\?v=[\w-]+)?$/;
+
 /**
  * A srcset offering a bundled dish or restaurant photo and its card-size copy
  * (`<name>.<width>w.webp` beside it), so small cards don't decode the full
  * photo. Dish photos may sit in a restaurant's folder. Null for any other picture.
  */
 export function photoSrcSet(src: string): string | null {
-  const match = /^\/images\/(dishes|restaurants)\/(?:[^/.]+\/)?[^/.]+\.webp$/.exec(src);
-  if (!match) return null;
-  const widths = PHOTO_WIDTHS[match[1] as keyof typeof PHOTO_WIDTHS];
-  return `${cardCopyUrl(src)} ${widths.card}w, ${src} ${widths.full}w`;
+  const copy = photoCardCopy(src);
+  if (!copy) return null;
+  const widths = PHOTO_WIDTHS[src.startsWith('/images/dishes/') ? 'dishes' : 'restaurants'];
+  return `${copy} ${widths.card}w, ${src} ${widths.full}w`;
 }
 
-/** The card-size copy of a bundled dish or restaurant photo, or null for any other picture. */
+/**
+ * The card-size copy of a bundled dish or restaurant photo, or null for any
+ * other picture. It keeps the photo's version: a copy is remade whenever its photo changes.
+ */
 export function photoCardCopy(src: string): string | null {
-  const match = /^\/images\/(dishes|restaurants)\/(?:[^/.]+\/)?[^/.]+\.webp$/.exec(src);
-  return match ? cardCopyUrl(src) : null;
-}
-
-function cardCopyUrl(src: string): string {
-  const folder = src.startsWith('/images/dishes/') ? 'dishes' : 'restaurants';
-  return `${src.slice(0, -'.webp'.length)}.${PHOTO_WIDTHS[folder].card}w.webp`;
+  const match = BUNDLED_PHOTO.exec(src);
+  if (!match) return null;
+  const folder = match[1] as keyof typeof PHOTO_WIDTHS;
+  const version = match[2] ?? '';
+  const base = src.slice(0, src.length - version.length - '.webp'.length);
+  return `${base}.${PHOTO_WIDTHS[folder].card}w.webp${version}`;
 }
 
 interface FoodImageProps {
