@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addOutcome,
   cartReducer,
   EMPTY_CART,
   estimatedSubtotalCents,
@@ -79,6 +80,25 @@ describe('cartReducer', () => {
     let cart = cartReducer(EMPTY_CART, { type: 'add', restaurant: roseGarden, line: line() });
     cart = cartReducer(cart, { type: 'remove', key: cart.lines[0]!.key });
     expect(cart).toEqual(EMPTY_CART);
+  });
+});
+
+describe('addOutcome', () => {
+  it('reports when an add stops at a limit', () => {
+    const add = (l: NewLine) => ({ type: 'add' as const, restaurant: roseGarden, line: l });
+    const cart = cartReducer(EMPTY_CART, add(line({ quantity: 15 })));
+    expect(addOutcome(cart, add(line({ quantity: 5 })))).toBe('added');
+    expect(addOutcome(cart, add(line({ quantity: 10 })))).toBe('limited');
+
+    const full = {
+      ...cart,
+      lines: Array.from({ length: 50 }, (_, i) => ({ ...cart.lines[0]!, key: `k${i}` })),
+    };
+    expect(addOutcome(full, add(line({ dishId: 'fries' })))).toBe('full');
+    // Another restaurant's add starts a new cart, so it always fits.
+    expect(
+      addOutcome(full, { type: 'add', restaurant: bistro, line: line({ dishId: 'fries' }) }),
+    ).toBe('added');
   });
 });
 
