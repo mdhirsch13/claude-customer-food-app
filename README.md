@@ -50,7 +50,7 @@ npm start       # one process on http://localhost:3001 serves the API and the bu
 npm run preview # both steps in one
 ```
 
-The server sends files under `/assets` with a one-year immutable cache (their names carry a content hash) and the app page with `no-cache`, so a new build shows up on the next load. The build also writes Brotli and gzip copies of text files, and the server sends whichever the browser accepts. Source maps are published next to each script, so errors in the browser point at the TypeScript source; browsers only fetch them while devtools are open.
+The server sends files under `/assets` with a one-year immutable cache (their names carry a content hash) and the app page with `no-cache`, so a new build shows up on the next load. The build also writes Brotli and gzip copies of text files, and the server sends whichever the browser accepts. Source maps are published next to each script, so errors in the browser name the TypeScript file and line; they leave out the source text itself, and browsers only fetch them while devtools are open.
 
 ### Demo Mode
 
