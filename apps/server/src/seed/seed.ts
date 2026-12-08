@@ -25,26 +25,22 @@ const templatesBySlug = new Map<string, { template: SeedDishTemplate; categoryId
   ),
 );
 
-const MIN_CAROUSEL_DISHES = 3;
-
 /**
  * Dishes for a restaurant's carousel: one from each category it offers (its
  * first popular dish there, else its first dish), in the restaurant's category
- * order, topped up from the rest of the menu when it has fewer than three
- * categories. SPEC §12 allows 2 to 4 dish photos; restaurants have at most 4
- * categories.
+ * order. Never two from one category: a second hot dog after the hot dog reads
+ * as a repeat (Maxwell, 2026-12-08). SPEC §12 allows 2 to 4 dish photos, and
+ * restaurants offer 2 to 4 categories.
  */
 export function carouselDishes(
   r: Pick<SeedRestaurant, 'categories' | 'dishes' | 'popular'>,
 ): string[] {
   const categoryOf = (slug: string) => templatesBySlug.get(slug)?.categoryId;
-  const picked = r.categories.flatMap((categoryId) => {
+  return r.categories.flatMap((categoryId) => {
     const inCategory = r.dishes.filter((slug) => categoryOf(slug) === categoryId);
     const pick = inCategory.find((slug) => r.popular.includes(slug)) ?? inCategory[0];
     return pick ? [pick] : [];
   });
-  const rest = r.dishes.filter((slug) => !picked.includes(slug));
-  return [...picked, ...rest.slice(0, Math.max(0, MIN_CAROUSEL_DISHES - picked.length))];
 }
 
 /** Rebuilds the schema and fills it from the seed catalog in one transaction. */

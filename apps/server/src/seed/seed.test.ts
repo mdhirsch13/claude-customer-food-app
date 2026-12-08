@@ -55,14 +55,14 @@ describe('seed data', () => {
     }
   });
 
-  it('never repeats a dish in a carousel', () => {
+  it('shows one dish per category in a carousel, never two', () => {
     for (const r of restaurants) {
       const slugs = carouselDishes(r);
-      expect(new Set(slugs).size, r.id).toBe(slugs.length);
+      expect(slugs.length, r.id).toBe(r.categories.length);
     }
   });
 
-  it("picks each category's popular dish, then tops up to three from the menu", () => {
+  it("picks each category's popular dish and nothing more", () => {
     const menu = ['margherita-pizza', 'pepperoni-pizza', 'fresh-lemonade', 'fountain-soda'];
     expect(
       carouselDishes({
@@ -70,7 +70,7 @@ describe('seed data', () => {
         dishes: menu,
         popular: ['pepperoni-pizza'],
       }),
-    ).toEqual(['pepperoni-pizza', 'fresh-lemonade', 'margherita-pizza']);
+    ).toEqual(['pepperoni-pizza', 'fresh-lemonade']);
   });
 
   it("falls back to a category's first dish when none there is popular", () => {
