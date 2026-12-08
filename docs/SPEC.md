@@ -494,7 +494,7 @@ type Order = {
 
 ### Static
 
-`GET /images/*` serves bundled images with cache headers. (2026-12-07: one hour rather than a year, because photo URLs are file names, not content hashes, and photos will be replaced while D10 is open.) `GET /api/health` returns `{ ok: true }`.
+`GET /images/*` serves bundled images with cache headers. The API names each photo with a version from its content (`?v=<hash>`), so a replaced photo gets a new URL: versioned URLs are cached for a year (immutable), and a bare URL for an hour. (2026-12-08: before, every URL was cached for an hour, so a re-shot photo didn't show until the cached copy expired.) `GET /api/health` returns `{ ok: true }`.
 
 ---
 
