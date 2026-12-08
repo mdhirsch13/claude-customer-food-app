@@ -2,11 +2,16 @@
   font-size: var(--text-md);
 }
 
+/* On wide screens, a centered 640px column, header included (SPEC §10). */
+.screen {
+  max-width: calc(640px + 2 * var(--gutter));
+  margin-inline: auto;
+}
+
 .content {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  max-width: 640px;
   padding: 0 var(--gutter) var(--space-6);
 }
 
