@@ -134,9 +134,10 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
           sizeLabel: line.sizeLabel,
           unitPriceCents: line.unitPriceCents,
           quantity: line.quantity,
-          options: line.optionIds.map((optionId) => {
+          // Snapshot the label the cart showed ("Doneness: Medium"), not the bare option name.
+          options: line.optionIds.map((optionId, i) => {
             const option = optionsById.get(optionId)!;
-            return { id: option.id, name: option.name, priceCents: option.price_cents };
+            return { id: option.id, name: line.optionNames[i]!, priceCents: option.price_cents };
           }),
         })),
       });

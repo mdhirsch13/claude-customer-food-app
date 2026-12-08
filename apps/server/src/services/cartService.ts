@@ -3,6 +3,7 @@
  * against the catalog as it is now and says what stops it being ordered.
  * Stateless: nothing is stored.
  */
+import { choiceLabel } from '@food/shared';
 import type {
   ErrorCode,
   LineProblem,
@@ -131,7 +132,10 @@ export function createCartService(repo: CatalogRepository, photoUrl: PhotoUrl) {
       optionIds: item.optionIds,
       name: entry?.dish.name ?? 'Unavailable item',
       sizeLabel: size?.label ?? null,
-      optionNames: options.map((o) => o.name),
+      optionNames: options.map((o) => {
+        const group = entry?.groups.find((g) => g.id === o.group_id);
+        return group ? choiceLabel(group, o.name) : o.name;
+      }),
       imageUrl: entry ? photoUrl(entry.dish.image_url) : null,
       unitPriceCents,
       quantity: item.quantity,

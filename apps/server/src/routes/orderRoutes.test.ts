@@ -89,7 +89,7 @@ describe('POST /api/orders', () => {
           optionIds: pizza.optionIds,
           name: 'Margherita',
           sizeLabel: '16″',
-          optionNames: ['Classic', 'Olives'],
+          optionNames: ['Crust: Classic', 'Olives'],
           unitPriceCents: 2449,
           quantity: 2,
         },

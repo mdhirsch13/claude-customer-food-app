@@ -68,7 +68,7 @@ describe('POST /api/cart/quote', () => {
     expect(body.lines[0]).toMatchObject({
       name: 'Margherita',
       sizeLabel: '16″',
-      optionNames: ['Classic', 'Olives', 'Extra mozzarella'],
+      optionNames: ['Crust: Classic', 'Olives', 'Extra mozzarella'],
       unitPriceCents: 2649,
       lineTotalCents: 5298,
       problem: null,
