@@ -1,6 +1,7 @@
 import { formatCents } from '@food/shared';
 import { useState } from 'react';
 import { Link, useMatches } from 'react-router';
+import { useOverlayLink } from '../../app/overlay';
 import { BagIcon, ChevronRightIcon } from '../../ui/icons';
 import { estimatedSubtotalCents, itemCount } from './cart';
 import { useCartFeedback } from './cartFeedback';
@@ -45,9 +46,10 @@ export function CartBar() {
 /** Its own component, so it mounts (and checks for a page change) each time the bar appears. */
 function CartDock({ summary }: { summary: string }) {
   const [steady] = useState(mountedDuringViewTransition);
+  const overlayLink = useOverlayLink();
   return (
     <div className={steady ? `${styles.dock} ${styles.steady}` : styles.dock}>
-      <Link to="/cart" className={styles.bar}>
+      <Link to="/cart" className={styles.bar} {...overlayLink}>
         <BagIcon size={20} />
         <span className={styles.summary}>{summary}</span>
         <span className={styles.action}>

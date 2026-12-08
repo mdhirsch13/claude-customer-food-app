@@ -16,7 +16,7 @@ The full specification, including every product decision and the reason for it, 
 - **Cart:** quick add from any card, or choose options on the dish page. Adding from a second restaurant asks first. The cart is priced by the server, flags anything that changed (sold out, new price, restaurant closed), and offers delivery or pickup.
 - **Order:** Place order sends the cart once, safely retried with the same key, and the status page follows it step by step. Orders keeps your history, with **Order again**.
 - **Fail on purpose:** Demo Mode (below) plays out slow networks and every failure the spec lists.
-- **Any screen size:** designed for phones first. From 1024px a top bar adds inline search, and dish grids grow to four columns.
+- **Any screen size:** designed for phones first. From 1024px a top bar adds inline search, dish grids grow to four columns, a dish opens as a modal over the menu, and the cart as a drawer.
 - **Accessible:** keyboard and screen reader friendly, with reduced motion respected. axe checks every screen and dialog in the e2e suite.
 
 ## Requirements
@@ -61,6 +61,8 @@ $env:APP_ENV='production'; npm run build  # PowerShell
 
 Lighthouse's best-practices check "Page has valid source maps" fails on a production build for that reason. That is expected; it passes on any other build.
 
+Every response carries browser security headers (a Content Security Policy that allows only this origin, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy` and a `Permissions-Policy`), and the API refuses request bodies over 64 KB. HTTPS, and with it HSTS, is left to whatever hosts the app.
+
 ### Demo Mode
 
 There is no kitchen, payment provider or flaky network to make things go wrong, so the app can fail on purpose. Open the Home menu (top left), then **Demo Mode**:
@@ -76,7 +78,7 @@ While anything is on, a "Demo: …" pill shows at the top of every screen. Tap i
 npm run db:reset
 ```
 
-This deletes the database file's contents and reseeds it. The server also reseeds automatically when the schema or the menu data (in `apps/server/src/seed/`) changes.
+This deletes the database file's contents and reseeds it. The server also reseeds automatically when the schema or the menu data (in `apps/server/src/seed/`) changes. Either way every order is deleted too, so Orders starts empty: the database only holds demo data, and old orders would point at dishes that may no longer exist.
 
 ## Test and check
 
@@ -190,7 +192,7 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 | M4 | Placing orders, Demo Mode failure scenarios, order status and history | Done: orders API, Place order, the status page, order history, Demo Mode with every §8.1 scenario, and Order again |
 | M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), an animated in-progress step on the order tracker (D13), accessibility audit, Playwright end-to-end flows | Done, in five PRs: equal confirm buttons (D12), the animated tracker step (D13), motion (dish cards expand into the dish page, dialogs ease out, the cart badge bumps, reduced motion fades), the desktop top bar (D11), Playwright flows with an axe audit of every screen and dialog, CI, and this README |
 
-D14 closes the photo decision (D10). From SPEC §10, the desktop dish modal and cart drawer aren't built: the dish page and `/cart` open as pages at every width.
+D14 closes the photo decision (D10). From 1024px, a dish opened in the app shows as a modal over the screen it came from, and the cart as a drawer from the right (SPEC §10); a deep link, a reload or a phone opens them as pages.
 
 ## How it was built
 

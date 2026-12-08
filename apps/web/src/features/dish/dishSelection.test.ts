@@ -46,7 +46,7 @@ describe('dish selection', () => {
     const selection = { sizeId: 1, options: { 10: [101], 20: [202] }, quantity: 1 };
     expect(selectionLabels(pizza, selection)).toEqual({
       sizeLabel: '10″',
-      optionNames: ['Gluten-free', 'Basil'],
+      optionNames: ['Crust: Gluten-free', 'Basil'],
     });
   });
 

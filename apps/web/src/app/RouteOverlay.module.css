@@ -1,0 +1,98 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--backdrop);
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.content {
+  position: fixed;
+  z-index: 41;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  outline: none;
+  /* Nothing of the app's sticky top bar is inside: sticky parts of the screen stick to the top. */
+  --sticky-top: 0px;
+}
+
+.content :global(h1:focus) {
+  outline: none;
+}
+
+/* The dish: a large centered card, two columns (SPEC §10). */
+.modal {
+  top: 50%;
+  left: 50%;
+  width: min(calc(100vw - 64px), 1040px);
+  max-height: calc(100dvh - 64px);
+  border-radius: var(--radius-lg);
+  transform: translate(-50%, -50%);
+  animation: pop-in var(--duration-base) var(--ease-out);
+}
+
+/* The cart: a 400px drawer from the right. */
+.drawer {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  animation: slide-left-in var(--duration-slide) var(--ease-out);
+}
+
+.backdrop[data-state='closed'] {
+  animation: fade-out var(--duration-exit) var(--ease-in) both;
+}
+
+.modal[data-state='closed'] {
+  animation: pop-out var(--duration-exit) var(--ease-in) both;
+}
+
+.drawer[data-state='closed'] {
+  animation: slide-right-out var(--duration-exit) var(--ease-in) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 2% * var(--motion)))
+      scale(calc(1 - 0.04 * var(--motion)));
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 2% * var(--motion)))
+      scale(calc(1 - 0.04 * var(--motion)));
+  }
+}
+
+@keyframes slide-left-in {
+  from {
+    opacity: var(--motion);
+    transform: translateX(calc(100% * var(--motion)));
+  }
+}
+
+@keyframes slide-right-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% * var(--motion)));
+  }
+}
