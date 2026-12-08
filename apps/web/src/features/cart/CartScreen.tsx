@@ -6,7 +6,7 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import { BagIcon, ChevronRightIcon } from '../../ui/icons';
 import { StatusPanel } from '../../ui/StatusPanel';
 import { ScreenHeader } from '../catalog/ScreenHeader';
-import { estimatedSubtotalCents, itemCount } from './cart';
+import { cartReducer, estimatedSubtotalCents, itemCount } from './cart';
 import { CartLineItem } from './CartLineItem';
 import { useCart } from './useCart';
 import styles from './CartScreen.module.css';
@@ -23,6 +23,14 @@ export function CartScreen() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const count = itemCount(cart);
+
+  function setQuantity(key: string, name: string, quantity: number) {
+    const action = { type: 'setQuantity', key, quantity } as const;
+    const next = cartReducer(cart, action);
+    dispatch(action);
+    // One message with context, rather than a bare number from each stepper.
+    setAnnouncement(`${name}, ${quantity}. Subtotal ${formatCents(estimatedSubtotalCents(next))}`);
+  }
 
   function remove(key: string, name: string) {
     const last = cart.lines.length === 1;
@@ -72,7 +80,7 @@ export function CartScreen() {
                   key={line.key}
                   line={line}
                   onQuantityChange={(quantity) =>
-                    dispatch({ type: 'setQuantity', key: line.key, quantity })
+                    setQuantity(line.key, line.snapshot.name, quantity)
                   }
                   onRemove={() => remove(line.key, line.snapshot.name)}
                 />
@@ -82,7 +90,7 @@ export function CartScreen() {
           <div className={styles.subtotal}>
             <p className={styles.subtotalRow}>
               <span>Subtotal (estimated)</span>
-              <span aria-live="polite">{formatCents(estimatedSubtotalCents(cart))}</span>
+              <span>{formatCents(estimatedSubtotalCents(cart))}</span>
             </p>
             <p className={styles.note}>Prices and delivery fee are confirmed at checkout.</p>
           </div>

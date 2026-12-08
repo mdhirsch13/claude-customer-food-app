@@ -47,7 +47,7 @@ export function CartLineItem({
             >
               <MinusIcon size={14} strokeWidth={2.4} />
             </button>
-            <output aria-live="polite">{line.quantity}</output>
+            <span className={styles.count}>{line.quantity}</span>
             <button
               type="button"
               aria-label={`Increase ${name}`}
