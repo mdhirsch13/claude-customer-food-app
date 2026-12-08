@@ -1,0 +1,149 @@
+{
+ "label": "before",
+ "routes": {
+  "Home": {
+   "jsFiles": 1,
+   "transferredFirstKB": 649.3,
+   "transferredRepeatKB": 4.4,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 570.6,
+   "jsUnusedKB": 398,
+   "cssRawKB": 50.5,
+   "cssUnusedKB": 42.5,
+   "assets": [
+    {
+     "file": "index-DyfifJ3x.css",
+     "kb": 50.7,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "index-BNQDhj3j.js",
+     "kb": 570.8,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.2,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.8,
+     "encoding": "none",
+     "cache": "none"
+    }
+   ]
+  },
+  "Restaurant": {
+   "jsFiles": 1,
+   "transferredFirstKB": 648.8,
+   "transferredRepeatKB": 4.7,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 570.6,
+   "jsUnusedKB": 394.1,
+   "cssRawKB": 50.5,
+   "cssUnusedKB": 41.2,
+   "assets": [
+    {
+     "file": "index-DyfifJ3x.css",
+     "kb": 50.7,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "index-BNQDhj3j.js",
+     "kb": 570.8,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.2,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.8,
+     "encoding": "none",
+     "cache": "none"
+    }
+   ]
+  },
+  "Dish": {
+   "jsFiles": 1,
+   "transferredFirstKB": 647.5,
+   "transferredRepeatKB": 3.4,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 570.6,
+   "jsUnusedKB": 393.6,
+   "cssRawKB": 50.5,
+   "cssUnusedKB": 40.8,
+   "assets": [
+    {
+     "file": "index-DyfifJ3x.css",
+     "kb": 50.7,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "index-BNQDhj3j.js",
+     "kb": 570.8,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.2,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.8,
+     "encoding": "none",
+     "cache": "none"
+    }
+   ]
+  },
+  "Cart": {
+   "jsFiles": 1,
+   "transferredFirstKB": 645.4,
+   "transferredRepeatKB": 1.3,
+   "repeatRequestsToServer": 0,
+   "jsRawKB": 570.6,
+   "jsUnusedKB": 406,
+   "cssRawKB": 50.5,
+   "cssUnusedKB": 45.4,
+   "assets": [
+    {
+     "file": "index-DyfifJ3x.css",
+     "kb": 50.7,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "index-BNQDhj3j.js",
+     "kb": 570.8,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-700-normal-BHR1dUyN.woff2",
+     "kb": 11.2,
+     "encoding": "none",
+     "cache": "none"
+    },
+    {
+     "file": "sen-latin-400-normal-cI8tQZRW.woff2",
+     "kb": 10.8,
+     "encoding": "none",
+     "cache": "none"
+    }
+   ]
+  }
+ }
+}
