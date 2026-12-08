@@ -2,6 +2,8 @@ import type { Db } from '../db/connection';
 import { createSchema, markSchemaCurrent } from '../db/connection';
 import {
   categories,
+  dishDescriptions,
+  dishNames,
   dishTemplates,
   ingredients,
   restaurants,
@@ -31,6 +33,11 @@ const templatesBySlug = new Map<string, { template: SeedDishTemplate; categoryId
     list.map((template) => [template.slug, { template, categoryId }] as const),
   ),
 );
+
+/** A restaurant's name for a dish: its own (unique across restaurants), else the template's. */
+export function dishName(restaurantId: string, slug: string): string {
+  return dishNames[restaurantId]?.[slug] ?? templatesBySlug.get(slug)?.template.name ?? slug;
+}
 
 /**
  * Dishes for a restaurant's carousel: one from each category it offers (its
@@ -121,7 +128,7 @@ export function seedDatabase(db: Db): void {
         { url: `/images/restaurants/${r.id}.webp`, alt: `Inside ${r.name}` },
         ...carouselDishes(r).map((slug) => ({
           url: dishPhotoUrl(r.id, slug),
-          alt: templatesBySlug.get(slug)?.template.name ?? slug,
+          alt: dishName(r.id, slug),
         })),
       ];
       carousel.forEach((img, i) => insert.restaurantImage.run(r.id, i, img.url, img.alt));
@@ -134,15 +141,16 @@ export function seedDatabase(db: Db): void {
         }
         const { template: t, categoryId } = entry;
         const id = dishId(r.id, slug);
+        const name = dishName(r.id, slug);
         insert.dish.run({
           id,
           restaurantId: r.id,
           categoryId,
-          name: t.name,
+          name,
           tagline: t.tagline,
-          description: t.description,
+          description: dishDescriptions[r.id]?.[slug] ?? t.description,
           imageUrl: dishPhotoUrl(r.id, slug),
-          imageAlt: `${t.name}: ${t.tagline}`,
+          imageAlt: `${name}: ${t.tagline}`,
           basePriceCents: menuPrice(t.priceCents, r.priceLevel),
           // Stable per-dish variation around the restaurant's rating.
           rating: Math.min(5, Math.round((r.rating - 0.2 + (sortOrder % 4) * 0.1) * 10) / 10),
