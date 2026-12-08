@@ -131,7 +131,6 @@ export function CartScreen() {
           />
           <CartTotals
             quote={quote.data}
-            fulfillment={fulfillment}
             updating={quote.isFetching}
             failed={quote.isError}
             onRetry={() => void quote.refetch()}

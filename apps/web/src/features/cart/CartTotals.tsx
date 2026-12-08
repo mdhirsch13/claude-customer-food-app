@@ -1,12 +1,12 @@
-import { formatCents, type Fulfillment, type QuoteResponse } from '@food/shared';
+import { formatCents } from '@food/shared';
+import type { CartQuote } from '../../api/cart';
 import { Button } from '../../ui/Button';
 import { LoadingRegion, Skeleton } from '../../ui/Skeleton';
 import styles from './CartTotals.module.css';
 
 interface CartTotalsProps {
-  quote: QuoteResponse | undefined;
-  /** Pickup has no delivery fee row. */
-  fulfillment: Fulfillment;
+  /** Pickup quotes have no delivery fee row. */
+  quote: CartQuote | undefined;
   /** True while a newer quote is on its way; the last one stays, dimmed. */
   updating: boolean;
   failed: boolean;
@@ -17,7 +17,7 @@ interface CartTotalsProps {
  * Subtotal, delivery fee and total, from the server's quote only: the prices
  * saved in the cart are never used for a total (SPEC §1).
  */
-export function CartTotals({ quote, fulfillment, updating, failed, onRetry }: CartTotalsProps) {
+export function CartTotals({ quote, updating, failed, onRetry }: CartTotalsProps) {
   if (!quote && failed) {
     return (
       <div className={styles.failed} role="alert">
@@ -46,7 +46,7 @@ export function CartTotals({ quote, fulfillment, updating, failed, onRetry }: Ca
         <dt>Subtotal</dt>
         <dd>{formatCents(quote.subtotalCents)}</dd>
       </div>
-      {fulfillment === 'delivery' ? (
+      {quote.fulfillment === 'delivery' ? (
         <div className={styles.row}>
           <dt>Delivery fee</dt>
           <dd>{quote.deliveryFeeCents === 0 ? 'Free' : formatCents(quote.deliveryFeeCents)}</dd>

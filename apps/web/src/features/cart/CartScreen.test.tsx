@@ -113,6 +113,8 @@ describe('CartScreen', () => {
     expect(screen.getByText('Pay on delivery')).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: 'Pick up' }));
+    // The delivery quote is still on screen, so its fee row stays with it.
+    expect(screen.getByText('Delivery fee')).toBeInTheDocument();
     // Subtotal and total both $13.00 once the pickup quote is in.
     await vi.waitFor(() =>
       expect(screen.getAllByText('$13.00', { selector: 'dd' })).toHaveLength(2),
