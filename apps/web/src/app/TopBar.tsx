@@ -1,20 +1,22 @@
 import { useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useSelectedAddress } from '../lib/addresses';
 import { AddressSheet } from '../features/address/AddressSheet';
 import { CartButton } from '../features/cart/CartButton';
 import { SideMenu } from '../features/home/SideMenu';
+import { TopBarSearch } from '../features/search/TopBarSearch';
 import { IconButton } from '../ui/IconButton';
 import { CaretDownIcon, MenuIcon } from '../ui/icons';
 import styles from './TopBar.module.css';
 
 /**
  * The persistent desktop top bar (SPEC §10, D11): menu, logo, address, inline
- * Orders and Cart. It shows from 1024px; narrower screens hide it with
+ * search, Orders and Cart. It shows from 1024px; narrower screens hide it with
  * CSS and keep each screen's own header.
  */
 export function TopBar() {
   const { address } = useSelectedAddress();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [addressOpen, setAddressOpen] = useState(false);
   const addressButtonRef = useRef<HTMLButtonElement>(null);
@@ -42,7 +44,8 @@ export function TopBar() {
           </span>
           <span className="visually-hidden">, change delivery address</span>
         </button>
-        <div className={styles.spacer} />
+        {/* The Search screen has its own field; one is enough there. */}
+        {pathname === '/search' ? <div className={styles.spacer} /> : <TopBarSearch />}
         <NavLink to="/orders" className={styles.orders}>
           Orders
         </NavLink>
