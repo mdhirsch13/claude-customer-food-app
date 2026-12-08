@@ -31,7 +31,7 @@ interface FoodImageProps {
    */
   hint: string | string[];
   className?: string;
-  /** Above-the-fold images load eagerly; everything else is lazy. */
+  /** Above-the-fold images load eagerly at high fetch priority; everything else is lazy. */
   priority?: boolean;
   /** Pairs this picture with one on the next screen, so it moves there (SPEC §11). */
   transitionName?: string;
@@ -68,6 +68,8 @@ export function FoodImage({
           src={src}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
+          // The first photo on a screen is usually its largest paint, so fetch it ahead of other images.
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           onError={() => setFailed(true)}
         />
