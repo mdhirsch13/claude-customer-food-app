@@ -63,3 +63,32 @@
 .price {
   font-weight: 700;
 }
+
+/* A line the server says can't be ordered: dimmed, with the reason. */
+.blocked .image,
+.blocked .name,
+.blocked .details,
+.blocked .price {
+  opacity: 0.5;
+}
+
+.problem {
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.oldPrice {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.newPrice {
+  color: var(--brand-strong);
+}
+
+.changed {
+  color: var(--brand-strong);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
