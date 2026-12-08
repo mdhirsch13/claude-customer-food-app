@@ -73,6 +73,8 @@ export function TopBarSearch() {
     <div
       ref={rootRef}
       className={styles.root}
+      // A dish opened from a suggestion returns focus here on close; the suggestion is gone by then.
+      data-overlay-return-to="top-search-input"
       onKeyDown={onKeyDown}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);

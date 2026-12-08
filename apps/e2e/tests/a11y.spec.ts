@@ -192,6 +192,18 @@ test.describe('no axe violations in dialogs and overlays', () => {
     await expectNoViolations(page);
   });
 
+  test('dish modal and cart drawer (desktop)', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'They are pages below 1024px');
+    await open(page, '/restaurants/pansi-restaurant', 'Pansi Restaurant');
+    await page.getByRole('link', { name: /^Margherita/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Dish details' })).toBeVisible();
+    await expectNoViolations(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: /^Cart/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Your cart' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('top bar suggestions (desktop)', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The top bar shows from 1024px');
     await open(page, '/', /Hey Viome/);
