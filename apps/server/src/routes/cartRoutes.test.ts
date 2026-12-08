@@ -115,6 +115,12 @@ describe('POST /api/cart/quote', () => {
     ]);
   });
 
+  it('charges no delivery fee when nothing in the cart can be ordered', async () => {
+    const body = QuoteResponse.parse(await quote(pansi([pizza({ dishId: 'gone' })])));
+    expect(body).toMatchObject({ subtotalCents: 0, deliveryFeeCents: 0, totalCents: 0 });
+    expect(body.canPlaceOrder).toBe(false);
+  });
+
   it('flags a sold-out dish by name', async () => {
     const body = QuoteResponse.parse(
       await quote({

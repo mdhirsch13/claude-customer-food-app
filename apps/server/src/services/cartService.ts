@@ -163,8 +163,10 @@ export function createCartService(repo: CatalogRepository, photoUrl: PhotoUrl) {
       }
 
       const subtotalCents = lines.reduce((sum, l) => sum + l.lineTotalCents, 0);
+      // No fee for pickup, or when nothing in the cart can be ordered.
+      const hasOrderableLine = lines.some((l) => l.problem === null);
       const deliveryFeeCents =
-        request.fulfillment === 'delivery' ? restaurant.delivery_fee_cents : 0;
+        request.fulfillment === 'delivery' && hasOrderableLine ? restaurant.delivery_fee_cents : 0;
       return {
         lines,
         subtotalCents,
