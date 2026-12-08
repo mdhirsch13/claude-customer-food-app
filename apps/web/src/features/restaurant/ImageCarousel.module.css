@@ -39,15 +39,20 @@
 /*
  * At desktop widths the carousel is about 3:1, so cover would cut the top and
  * bottom off a square dish photo and enlarge it past its 1200px source. Show the
- * whole photo instead, its sides faded into a backdrop the colour of the photos'
- * stone surface.
+ * whole photo instead, its sides faded into a blurred copy of the same photo, so
+ * the backdrop takes each restaurant's colours (D15). --backdrop is set per slide.
  */
 @media (min-width: 1024px) {
-  .image.dish {
-    background: #e6dbd1;
+  .image.dish::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: var(--backdrop, none) center / cover;
+    filter: blur(32px) brightness(0.85);
   }
 
   .image.dish img {
+    position: relative;
     display: block;
     width: auto;
     aspect-ratio: 1;

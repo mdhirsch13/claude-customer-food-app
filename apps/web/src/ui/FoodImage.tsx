@@ -36,8 +36,18 @@ export function photoSrcSet(src: string): string | null {
   const match = /^\/images\/(dishes|restaurants)\/(?:[^/.]+\/)?[^/.]+\.webp$/.exec(src);
   if (!match) return null;
   const widths = PHOTO_WIDTHS[match[1] as keyof typeof PHOTO_WIDTHS];
-  const base = src.slice(0, -'.webp'.length);
-  return `${base}.${widths.card}w.webp ${widths.card}w, ${src} ${widths.full}w`;
+  return `${cardCopyUrl(src)} ${widths.card}w, ${src} ${widths.full}w`;
+}
+
+/** The card-size copy of a bundled dish or restaurant photo, or null for any other picture. */
+export function photoCardCopy(src: string): string | null {
+  const match = /^\/images\/(dishes|restaurants)\/(?:[^/.]+\/)?[^/.]+\.webp$/.exec(src);
+  return match ? cardCopyUrl(src) : null;
+}
+
+function cardCopyUrl(src: string): string {
+  const folder = src.startsWith('/images/dishes/') ? 'dishes' : 'restaurants';
+  return `${src.slice(0, -'.webp'.length)}.${PHOTO_WIDTHS[folder].card}w.webp`;
 }
 
 interface FoodImageProps {
