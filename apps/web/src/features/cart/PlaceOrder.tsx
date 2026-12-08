@@ -4,6 +4,7 @@ import {
   type PlaceOrderRequest,
   type QuoteRequest,
 } from '@food/shared';
+import { useEffect } from 'react';
 import type { CartQuote } from '../../api/cart';
 import { useSelectedAddress } from '../../lib/addresses';
 import { Button } from '../../ui/Button';
@@ -27,7 +28,12 @@ interface PlaceOrderProps {
  */
 export function PlaceOrder({ request, fulfillment, quote, updating, onRefused }: PlaceOrderProps) {
   const { address } = useSelectedAddress();
-  const { submit, isPending, failure } = usePlaceOrder({ onRefused });
+  const { submit, isPending, failure, reset } = usePlaceOrder({ onRefused });
+  // A failure is about the cart it was sent with: once the customer changes the
+  // cart or fulfillment, it no longer applies. A refreshed quote alone keeps it,
+  // so the "Prices changed" note stays beside the new total.
+  const cartKey = JSON.stringify(request);
+  useEffect(() => reset(), [cartKey, reset]);
   const ready =
     request !== null &&
     quote !== undefined &&
