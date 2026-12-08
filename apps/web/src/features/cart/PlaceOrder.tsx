@@ -56,9 +56,9 @@ export function PlaceOrder({ request, fulfillment, quote, updating, onRefused }:
       {failure ? (
         <div className={styles.failure} role="alert">
           <p>{failure.message}</p>
-          {failure.canRetry ? (
+          {failure.retry ? (
             <Button variant="secondary" onClick={onClick} disabled={!ready || isPending}>
-              Try again
+              {failure.retry}
             </Button>
           ) : null}
         </div>

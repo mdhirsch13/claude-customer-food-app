@@ -1,6 +1,12 @@
-import { DEMO_LATENCIES_MS, type ServerScenario } from '@food/shared';
+import { DEMO_LATENCIES_MS } from '@food/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { DEMO_OFF, useDemoMode, type DemoLatency, type DemoSettings } from '../../lib/demoMode';
+import {
+  DEMO_OFF,
+  useDemoMode,
+  type DemoLatency,
+  type DemoScenario,
+  type DemoSettings,
+} from '../../lib/demoMode';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { RadioGroup } from '../../ui/RadioGroup';
@@ -39,7 +45,7 @@ export function DemoModeSheet() {
     setSettings(next);
     void queryClient.invalidateQueries();
   }
-  const setScenario = (scenario: ServerScenario | null) => update({ ...settings, scenario });
+  const setScenario = (scenario: DemoScenario | null) => update({ ...settings, scenario });
   const setLatency = (latencyMs: DemoLatency) => update({ ...settings, latencyMs });
 
   return (
@@ -86,7 +92,7 @@ export function DemoModeSheet() {
             aria-labelledby="demo-scenario-heading"
             className={styles.scenarios}
             onValueChange={(value) =>
-              setScenario(value === 'none' ? null : (value as ServerScenario))
+              setScenario(value === 'none' ? null : (value as DemoScenario))
             }
           >
             {[{ id: 'none', label: 'None', note: 'Everything works.' }, ...SCENARIOS].map((s) => {
@@ -99,7 +105,7 @@ export function DemoModeSheet() {
                   aria-checked={checked}
                   data-value={s.id}
                   className={styles.option}
-                  onClick={() => setScenario(s.id === 'none' ? null : (s.id as ServerScenario))}
+                  onClick={() => setScenario(s.id === 'none' ? null : (s.id as DemoScenario))}
                 >
                   <span className={styles.radio} aria-hidden="true" />
                   <span>

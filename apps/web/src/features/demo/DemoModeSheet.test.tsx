@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiGet } from '../../api/client';
+import { ApiRequestError, apiGet } from '../../api/client';
 import { demoHeaders } from '../../lib/demoMode';
 import { DemoModeSheet } from './DemoModeSheet';
 import { DemoPill } from './DemoPill';
@@ -74,5 +74,15 @@ describe('Demo Mode', () => {
   it('ignores saved settings it does not recognise', () => {
     localStorage.setItem('food.demo.v1', JSON.stringify({ scenario: 'drop_db', latencyMs: 0 }));
     expect(demoHeaders()).toEqual({});
+  });
+
+  it('plays offline out in the client: nothing is sent, and the server is never told', async () => {
+    localStorage.setItem('food.demo.v1', JSON.stringify({ scenario: 'offline', latencyMs: 1500 }));
+    expect(demoHeaders()).toEqual({ 'X-Demo-Latency': '1500' });
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    const failed = apiGet('/health', z.object({ ok: z.boolean() }));
+    await expect(failed).rejects.toBeInstanceOf(ApiRequestError);
+    await expect(failed).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
