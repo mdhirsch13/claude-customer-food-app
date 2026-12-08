@@ -152,6 +152,9 @@ apps/
 packages/
   shared/src/       API schemas and types, filter URL format, money formatting
 docs/SPEC.md        the specification and decision log
+docs/prompts/       the prompts that made the menu photos
+designs/            the design PNGs
+CLAUDE.md           conventions for working in this repo
 .github/workflows/  CI: check, build and e2e on every pull request
 ```
 
@@ -200,8 +203,9 @@ D14 closes the photo decision (D10). From 1024px, a dish opened in the app shows
 
 ## How it was built
 
-Built with Claude Code, one milestone at a time, with a review stop after each:
+Built with Claude Code, one milestone at a time, with a review stop after each. [`CLAUDE.md`](CLAUDE.md) holds the conventions it followed.
 
 - **Spec first.** M1 wrote `docs/SPEC.md`: a review of the designs, the architecture, and every open question as a numbered decision (D1 to D9). Later decisions (D10 onward) and changes were added as dated rows in its decision log, never edited in silently.
 - **Small pull requests.** Each milestone was split into PRs of a few small commits, each with screenshots or GIFs of what changed.
+- **Photo pipeline.** The menu photos are AI-generated (D14 to D16). The prompts that made them are in [`docs/prompts/`](docs/prompts/README.md), in the order they were run, and [image credits](apps/server/public/images/CREDITS.md) name the generator of each file.
 - **Independent review.** A separate Claude session reviewed each PR against the spec, without seeing how it was written. It pushed one commit per finding and replied under each comment, and the PR description lists those fixes.
