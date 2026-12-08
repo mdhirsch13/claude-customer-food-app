@@ -10,15 +10,18 @@ import { ResultsScreen } from '../features/results/ResultsScreen';
 import { SearchScreen } from '../features/search/SearchScreen';
 import { AppShell } from './AppShell';
 
+/** Browse screens show the cart bar while the cart has items. */
+const browse = { cartBar: true };
+
 export const routes = [
   {
     element: <AppShell />,
     children: [
-      { path: '/', element: <HomeScreen /> },
-      { path: '/search', element: <SearchScreen /> },
-      { path: '/results', element: <ResultsScreen /> },
-      { path: '/categories', element: <CategoriesScreen /> },
-      { path: '/restaurants/:restaurantId', element: <RestaurantScreen /> },
+      { path: '/', handle: browse, element: <HomeScreen /> },
+      { path: '/search', handle: browse, element: <SearchScreen /> },
+      { path: '/results', handle: browse, element: <ResultsScreen /> },
+      { path: '/categories', handle: browse, element: <CategoriesScreen /> },
+      { path: '/restaurants/:restaurantId', handle: browse, element: <RestaurantScreen /> },
       { path: '/dishes/:dishId', element: <DishScreen /> },
       { path: '/cart', element: <CartScreen /> },
       { path: '*', element: <NotFoundScreen /> },

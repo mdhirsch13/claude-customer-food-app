@@ -567,7 +567,7 @@ Target: **WCAG 2.2 AA**, checked with axe in Playwright tests and a manual Voice
 - **Contrast:** text 4.5:1, large text and UI component boundaries 3:1. See D2 for the palette changes. Placeholder text meets 4.5:1 too. Selected chips are distinguished by more than colour (fill + bold text + `aria-pressed`/`aria-checked`).
 - **Labels:** every icon-only button has an `aria-label` ("Back", "Open menu", "Cart, 2 items", "Add Smokin' Burger to cart", "Increase quantity"). Images have meaningful `alt` text for dishes and restaurants; decorative ones use `alt=""`. Ratings read "Rated 4.7 out of 5". Delivery info reads "Free delivery, 20 minutes".
 - **Semantics:** one `h1` per screen, sections with `h2`, lists as `ul`, cards as a single link (no nested interactive elements except the "+" button, placed outside the link). Size selector and delivery-time filter are radio groups; offers and price are checkbox-style toggle buttons; rating uses a radio group labelled "Minimum rating".
-- **Focus:** visible focus ring (2px, 3:1 contrast, `:focus-visible` only) on every control. Dialogs and sheets trap focus, close on Escape, and return focus to the trigger. On route change, focus moves to the new screen's `h1` and the document title updates ("Burger Bistro · Food App").
+- **Focus:** visible focus ring (2px, 3:1 contrast, `:focus-visible` only) on every control. Dialogs and sheets trap focus, close on Escape, and return focus to the trigger. The cart sheet is the exception: it is a non-modal confirmation that doesn't take or trap focus (see the note in §11). On route change, focus moves to the new screen's `h1` and the document title updates ("Burger Bistro · Food App").
 - **Announcements:** a polite live region announces "Added Smokin' Burger to cart. 3 items, $42.00", quantity changes, and order status changes.
 - **Motion:** honour `prefers-reduced-motion`: cascade, expand and sheet animations collapse to simple fades ≤ 150ms. Carousel never auto-advances.
 - **Zoom and text size:** layouts work at 200% zoom and with large system font size; no fixed heights on text containers; `user-scalable` is never disabled.
@@ -586,7 +586,7 @@ Decided in D3: fully responsive, designed mobile-first for every width.
 | 641 to 1023px (tablet) | Same chrome. Dish grids 3 columns, restaurant list becomes a 2-column grid. Filters as centered dialog (max 480px). |
 | ≥ 1024px (desktop) | Content centered, max 1120px. Persistent top bar: logo, address, search field (inline, not a separate screen; typing opens a suggestions popover), Orders, Cart. Dish grids 4 columns, restaurants 3 columns. Restaurant hero carousel is shorter (max 360px tall) with prev/next buttons. Dish details become a 2-column layout (image left, options and Add to cart right), opened as a large centered modal over the previous screen when navigated from a card (with its own URL). Cart opens as a right-side drawer (400px); `/cart` as a page is a centered single column (max 640px). Hover states on cards. |
 
-Everything is built mobile-first with CSS grid and `min-width` media queries. No separate desktop components except the top bar and the drawer variant of the cart sheet.
+Everything is built mobile-first with CSS grid and `min-width` media queries. No separate desktop components except the top bar. From 641px the cart sheet is a floating card, centered and 640px at most (note in §11).
 
 ---
 
@@ -598,10 +598,12 @@ All durations and easing curves live in `tokens.css` (and a matching TS constant
 |--------|--------|------|
 | Screen content appears (Home, annotated) | Cascade: sections fade + rise 12px, staggered | 40ms stagger, 240ms, ease-out `cubic-bezier(0.2, 0.8, 0.2, 1)`; once per visit, not on back navigation |
 | Dish card → details (annotated "expand from center out") | Shared-element: card image expands into the hero image, content fades in | Motion `layoutId`, spring (stiffness 300, damping 30). On direct load: fade only |
-| Add to cart (annotated "bottom sheet expands bottom to top, with easing") | Cart sheet slides up from bottom, then auto-collapses into the cart bar after 3s or on swipe down | 320ms ease-out in, 240ms ease-in out; cart badge does a small scale bump |
+| Add to cart (annotated "bottom sheet expands bottom to top, with easing") | Cart sheet slides up from bottom, then auto-collapses into the cart bar after 4s (not while the pointer or focus is on it), or on Close or Escape | 320ms ease-out in, 240ms ease-in out; cart badge does a small scale bump |
 | Filters dialog | Fade backdrop + scale 0.96 → 1 | 200ms |
 | Chip selection | Background colour transition | 150ms |
 | Reduced motion | All of the above become 150ms opacity fades; no transforms | |
+
+> **2026-12-08:** the cart sheet was built differently from this plan in M3 part 2 (PR #8): it stays **4s** rather than 3s, so the dish name and subtotal can be read, and waits while the pointer or focus is on it. There is **no swipe down**: Close and Escape dismiss it, and every add is also announced in a live region. It is **non-modal**, so it doesn't trap focus or block browsing; closing it returns focus to the button that added. From 641px it is a **centered floating card** instead of a drawer. Until Motion arrives in M5, reduced motion makes the slide near-instant rather than a 150ms fade.
 
 ---
 
