@@ -210,3 +210,4 @@ Built with Claude Code, one milestone at a time, with a review stop after each. 
 - **Small pull requests.** Each milestone was split into PRs of a few small commits, each with screenshots or GIFs of what changed.
 - **Photo pipeline.** The menu photos are AI-generated (D14 to D16). The prompts that made them are in [`docs/prompts/`](docs/prompts/README.md), in the order they were run, and [image credits](apps/server/public/images/CREDITS.md) name the generator of each file.
 - **Independent review.** A separate Claude session reviewed each PR against the spec, without seeing how it was written. It pushed one commit per finding and replied under each comment, and the PR description lists those fixes.
+- **Transcripts.** Every working session, the build thread and each review thread, is in [`docs/transcripts/`](docs/transcripts/README.md), with the kickoff message and notes on what was trimmed or redacted.
