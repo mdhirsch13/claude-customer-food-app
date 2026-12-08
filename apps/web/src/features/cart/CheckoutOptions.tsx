@@ -16,12 +16,15 @@ export function CheckoutOptions({
   onFulfillmentChange,
   restaurant,
   restaurantName,
+  notice,
 }: {
   fulfillment: Fulfillment;
   onFulfillmentChange: (fulfillment: Fulfillment) => void;
   /** From the quote; until it arrives, both options are offered. */
   restaurant: QuoteResponse['restaurant'] | undefined;
   restaurantName: string;
+  /** Why the choice was switched for the customer, if it was. */
+  notice?: string | null;
 }) {
   const { address } = useSelectedAddress();
   const [addressOpen, setAddressOpen] = useState(false);
@@ -57,6 +60,7 @@ export function CheckoutOptions({
           </button>
         ))}
       </RadioGroup>
+      {notice ? <p className={styles.notice}>{notice}</p> : null}
 
       <div className={styles.row}>
         {fulfillment === 'delivery' ? (

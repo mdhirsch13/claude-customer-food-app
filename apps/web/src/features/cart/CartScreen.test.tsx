@@ -124,6 +124,25 @@ describe('CartScreen', () => {
     expect(localStorage.getItem('food.fulfillment.v1')).toBe('"pickup"');
   });
 
+  it('switches a saved pickup choice to delivery where pickup is not offered, and says so', async () => {
+    localStorage.setItem('food.fulfillment.v1', '"pickup"');
+    vi.mocked(fetch).mockImplementation(
+      quoteFetch({ prices: { pizza: 1300 }, offersPickup: false }),
+    );
+    renderCart({
+      ...EMPTY_CART,
+      restaurant: { id: 'pansi', name: 'Pansi' },
+      lines: [line('pizza', 'Pizza', 1200)],
+    });
+    expect(
+      await screen.findByText("Pansi doesn't offer pickup, so we switched to Delivery."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Delivery' })).toHaveAttribute('aria-checked', 'true');
+    expect(await screen.findByText('Pay on delivery')).toBeInTheDocument();
+    // Kept for the next restaurant that does offer pickup.
+    expect(localStorage.getItem('food.fulfillment.v1')).toBe('"pickup"');
+  });
+
   it("can't switch to pickup where the restaurant doesn't offer it", async () => {
     vi.mocked(fetch).mockImplementation(
       quoteFetch({ prices: { pizza: 1300 }, offersPickup: false }),
