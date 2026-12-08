@@ -89,7 +89,6 @@ export function TopBarSearch() {
           enterKeyHint="search"
           autoComplete="off"
           placeholder="Search dishes, restaurants"
-          aria-expanded={showing}
           aria-controls={popoverId}
           value={text}
           onChange={(e) => {

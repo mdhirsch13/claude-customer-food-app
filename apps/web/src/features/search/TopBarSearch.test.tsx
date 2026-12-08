@@ -51,11 +51,11 @@ describe('TopBarSearch', () => {
     const input = screen.getByRole('searchbox', { name: 'Search dishes and restaurants' });
     await user.type(input, 'piz');
     expect(await screen.findByRole('link', { name: /Pizza/ })).toHaveAttribute('href', '/dishes/p');
-    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(input.getAttribute('aria-controls')!)).toBeVisible();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('link', { name: /Pizza/ })).not.toBeInTheDocument();
-    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(input.getAttribute('aria-controls')!)).not.toBeVisible();
     expect(input).toHaveFocus();
   });
 
@@ -70,7 +70,7 @@ describe('TopBarSearch', () => {
     expect(screen.getByRole('link', { name: /Pizza/ })).toHaveFocus();
     await user.keyboard('{Escape}');
     expect(input).toHaveFocus();
-    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(input.getAttribute('aria-controls')!)).not.toBeVisible();
   });
 
   it('keeps focus in the field when a suggestion is pressed, so Safari still gets the click', async () => {
