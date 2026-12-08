@@ -1,7 +1,6 @@
 import { formatCents } from '@food/shared';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Button } from '../../ui/Button';
-import { Dialog } from '../../ui/Dialog';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import {
   addOutcome,
   cartReducer,
@@ -13,7 +12,6 @@ import {
 } from './cart';
 import { showCartFeedback } from './cartFeedback';
 import { useCart } from './useCart';
-import styles from './useAddToCart.module.css';
 
 type AddAction = Extract<CartAction, { type: 'add' }>;
 
@@ -32,7 +30,6 @@ export type AddResult = { status: 'added' | 'limited' | 'failed'; message: strin
 export function useAddToCart(onResult?: (result: AddResult) => void) {
   const { cart, dispatch } = useCart();
   const [pending, setPending] = useState<AddAction | null>(null);
-  const keepButtonRef = useRef<HTMLButtonElement>(null);
   // The cart as of now, not as of the render that made `add`: quick add awaits
   // a fetch first, and another add may have landed meanwhile (D1).
   const cartRef = useRef(cart);
@@ -87,7 +84,7 @@ export function useAddToCart(onResult?: (result: AddResult) => void) {
   }
 
   const confirmDialog = (
-    <Dialog
+    <ConfirmDialog
       open={pending !== null}
       onOpenChange={(open) => !open && setPending(null)}
       title="Start a new order?"
@@ -97,29 +94,13 @@ export function useAddToCart(onResult?: (result: AddResult) => void) {
           them.
         </>
       }
-      alert
-      variant="center"
-      onOpenAutoFocus={(event) => {
-        // The safe choice gets focus, so Enter doesn't clear the cart (D1).
-        event.preventDefault();
-        keepButtonRef.current?.focus();
+      keepLabel="Keep current cart"
+      confirmLabel="Start new order"
+      onConfirm={() => {
+        if (pending) commit(pending);
+        setPending(null);
       }}
-    >
-      <div className={styles.actions}>
-        <Button
-          block
-          onClick={() => {
-            if (pending) commit(pending);
-            setPending(null);
-          }}
-        >
-          Start new order
-        </Button>
-        <Button ref={keepButtonRef} variant="secondary" block onClick={() => setPending(null)}>
-          Keep current cart
-        </Button>
-      </div>
-    </Dialog>
+    />
   );
 
   return { add, confirmDialog };
