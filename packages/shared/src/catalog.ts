@@ -150,3 +150,20 @@ export const SearchResponse = z.object({
   totalWithoutFilters: z.number().int().nonnegative(),
 });
 export type SearchResponse = z.infer<typeof SearchResponse>;
+
+/** GET /api/typeahead: names that start with what was typed, for the search field's inline completion. */
+export const TypeaheadQuery = z.object({
+  q: z.string().trim().min(1).max(80),
+  limit: z.coerce.number().int().min(1).max(10).default(5),
+});
+export type TypeaheadQuery = z.infer<typeof TypeaheadQuery>;
+
+export const TypeaheadSuggestion = z.object({
+  /** The full name, e.g. "Burger" for "b". It always starts with the query, ignoring case. */
+  text: z.string(),
+  kind: z.enum(['category', 'restaurant', 'dish']),
+});
+export type TypeaheadSuggestion = z.infer<typeof TypeaheadSuggestion>;
+
+export const TypeaheadResponse = z.object({ suggestions: z.array(TypeaheadSuggestion) });
+export type TypeaheadResponse = z.infer<typeof TypeaheadResponse>;
