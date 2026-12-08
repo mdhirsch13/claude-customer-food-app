@@ -19,6 +19,7 @@ export const ServerScenario = z.enum([
   'option_unavailable',
   'delivery_unavailable',
   'server_error',
+  'restaurant_cancels',
 ]);
 export type ServerScenario = z.infer<typeof ServerScenario>;
 

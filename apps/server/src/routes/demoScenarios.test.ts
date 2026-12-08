@@ -194,6 +194,37 @@ describe('Demo Mode scenarios', () => {
     );
   });
 
+  it('restaurant_cancels: the order is cancelled when it would start preparing', async () => {
+    let now = new Date('2026-12-08T12:00:00Z');
+    const clock = createApp(db, { demoMode: true, now: () => now });
+    const { totalCents } = await quote([lemonade], null);
+    const headers = { 'X-Client-Id': randomUUID(), 'Idempotency-Key': randomUUID() };
+    const placed = await clock.request('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers, ...demo('restaurant_cancels') },
+      body: JSON.stringify({
+        ...cart([lemonade]),
+        addressLabel: 'Home',
+        expectedTotalCents: totalCents,
+      }),
+    });
+    expect(placed.status).toBe(201);
+    const { order } = OrderResponse.parse(await placed.json());
+    expect(order.status).toBe('confirmed');
+
+    // Reading it later, with no scenario header, still shows the cancellation.
+    now = new Date(now.getTime() + 31_000);
+    const later = OrderResponse.parse(
+      await (
+        await clock.request(`/api/orders/${order.id}`, {
+          headers: { 'X-Client-Id': headers['X-Client-Id'] },
+        })
+      ).json(),
+    ).order;
+    expect(later).toMatchObject({ status: 'cancelled', isActive: false });
+    expect(later.timeline.map((s) => s.status)).toEqual(['confirmed', 'cancelled']);
+  });
+
   it('delays responses by an allowed latency, and ignores any other', async () => {
     const start = Date.now();
     await app.request('/api/health', { headers: { 'X-Demo-Latency': '1500' } });
