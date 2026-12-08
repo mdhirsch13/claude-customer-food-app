@@ -92,6 +92,11 @@ describe('seed data', () => {
     expect(missing).toEqual([]);
   });
 
+  it('names every dish uniquely across restaurants', () => {
+    const names = db.prepare('SELECT name FROM dishes').pluck().all() as string[];
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
   it('flags an allergen on every dish that has it', () => {
     const flagged = db
       .prepare('SELECT DISTINCT ingredient_id FROM dish_ingredients WHERE is_allergen = 1')

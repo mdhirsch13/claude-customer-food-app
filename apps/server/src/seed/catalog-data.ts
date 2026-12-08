@@ -857,3 +857,110 @@ export const restaurants: SeedRestaurant[] = [
     popular: ['cobb-salad'],
   },
 ];
+
+/**
+ * Every dish name is unique across restaurants (Maxwell, 2026-12-08), so a
+ * search result or an order line names one restaurant's dish. One restaurant
+ * keeps each template's name; these are everyone else's names for it.
+ */
+export const dishNames: Record<string, Record<string, string>> = {
+  'rose-garden': {
+    'smokin-burger': 'Hickory Bacon Burger',
+    'classic-cheeseburger': 'Sunday Cheeseburger',
+    'buffalo-wings': 'Back Porch Buffalo Wings',
+    'crispy-tenders': 'Buttermilk Chicken Tenders',
+    'cobb-salad': 'Garden Cobb Salad',
+    'caesar-salad': 'Homestyle Caesar Salad',
+  },
+  'burger-bistro': {
+    'spicy-jalapeno-burger': 'Bistro Jalapeño Burger',
+    'margherita-pizza': 'Wood-Fired Margherita',
+    'pepperoni-pizza': 'Hot Honey Pepperoni',
+    'fountain-soda': 'Bistro Fountain Soda',
+    milkshake: 'Bistro Vanilla Shake',
+  },
+  'tasty-treat-gallery': {
+    'caprese-panini': 'Gallery Caprese Panini',
+    'club-sandwich': 'Gallery Club',
+    'iced-coffee': 'Gallery Cold Brew',
+  },
+  'pansi-restaurant': {
+    'caesar-salad': 'Trattoria Caesar Salad',
+    'greek-salad': 'Mediterranean Greek Salad',
+    'fresh-lemonade': 'Amalfi Lemonade',
+  },
+  'american-spicy-burger-shop': {
+    'classic-cheeseburger': 'Counter Cheeseburger',
+    'buffalo-wings': 'Red Counter Buffalo Wings',
+    'crispy-tenders': 'Counter Crispy Tenders',
+    'fountain-soda': 'Ice-Cold Counter Soda',
+    milkshake: 'Frosted Vanilla Shake',
+  },
+  'cafenio-coffee-club': {
+    'grilled-cheese': 'Pressed Grilled Cheese',
+    'club-sandwich': 'Coffee Club Triple',
+    'margherita-pizza': 'Café Margherita',
+    'brownie-sundae': 'Glasshouse Brownie Sundae',
+    'fresh-lemonade': 'Glasshouse Lemonade',
+  },
+  'kaji-firm-kitchen': {
+    'mushroom-swiss-burger': 'Barn Mushroom Swiss Burger',
+    'veggie-burger': 'Harvest Bean Burger',
+    'classic-cheeseburger': 'Farmhouse Cheeseburger',
+    'grilled-chicken-plate': 'Herb Garden Chicken & Rice',
+    'fried-chicken-bucket': 'Farmhouse Fried Chicken',
+    'cobb-salad': 'Farmstand Cobb Salad',
+    'greek-salad': 'Farmstand Greek Salad',
+  },
+  'kabab-restaurant': {
+    'smokin-burger': 'Coal-Fired Bacon Burger',
+    'rockin-burger': 'Double Coal Burger',
+    'crispy-tenders': 'Kabab House Tenders',
+    'philly-cheesesteak': 'Charcoal Cheesesteak',
+    'fresh-lemonade': 'Courtyard Lemonade',
+  },
+  'uttora-coffee-house': {
+    'pepperoni-pizza': 'Night Train Pepperoni',
+    'veggie-supreme-pizza': 'Dining Car Veggie Supreme',
+    'chocolate-lava-cake': 'Midnight Lava Cake',
+    cheesecake: 'Dining Car Cheesecake',
+    'iced-coffee': 'Night Train Cold Brew',
+    'fountain-soda': 'Dining Car Soda',
+  },
+  'dog-days-stand': {
+    'fresh-lemonade': 'Ballpark Lemonade',
+    'fountain-soda': 'Ballpark Soda',
+  },
+  'slice-republic': {
+    'pepperoni-pizza': 'New York Pepperoni',
+    'margherita-pizza': 'New York Margherita',
+    'veggie-supreme-pizza': 'New York Veggie Supreme',
+    'caesar-salad': 'Deli Caesar Salad',
+    'classic-hot-dog': 'Corner Hot Dog',
+  },
+  cafecafachino: {
+    'grilled-cheese': 'Parlour Grilled Cheese',
+    'rockin-burger': 'Parlour Double Burger',
+    cheesecake: 'Strawberry Parlour Cheesecake',
+    'brownie-sundae': 'Parlour Brownie Sundae',
+    'iced-coffee': 'Parlour Cold Brew',
+    milkshake: 'Parlour Vanilla Shake',
+  },
+  'the-golden-coop': {
+    'club-sandwich': 'Diner Triple Club',
+    'fresh-lemonade': 'Diner Lemonade',
+    'fountain-soda': 'Diner Fountain Soda',
+  },
+  'green-fork': {
+    'caprese-panini': 'Greenhouse Caprese Panini',
+    'fresh-lemonade': 'Greenhouse Lemonade',
+  },
+};
+
+/** Where one restaurant's photo of a dish differs from the template, its own description. */
+export const dishDescriptions: Record<string, Record<string, string>> = {
+  'kaji-firm-kitchen': {
+    'veggie-burger':
+      'House-made black bean and quinoa patty with avocado, lettuce, tomato and lemon-herb mayo on a multigrain bun topped with sunflower and flax seeds.',
+  },
+};
