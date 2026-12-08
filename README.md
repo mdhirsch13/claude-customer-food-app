@@ -61,6 +61,8 @@ $env:APP_ENV='production'; npm run build  # PowerShell
 
 Lighthouse's best-practices check "Page has valid source maps" fails on a production build for that reason. That is expected; it passes on any other build.
 
+Every response carries browser security headers (a Content Security Policy that allows only this origin, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy` and a `Permissions-Policy`), and the API refuses request bodies over 64 KB. HTTPS, and with it HSTS, is left to whatever hosts the app.
+
 ### Demo Mode
 
 There is no kitchen, payment provider or flaky network to make things go wrong, so the app can fail on purpose. Open the Home menu (top left), then **Demo Mode**:
@@ -76,7 +78,7 @@ While anything is on, a "Demo: …" pill shows at the top of every screen. Tap i
 npm run db:reset
 ```
 
-This deletes the database file's contents and reseeds it. The server also reseeds automatically when the schema or the menu data (in `apps/server/src/seed/`) changes.
+This deletes the database file's contents and reseeds it. The server also reseeds automatically when the schema or the menu data (in `apps/server/src/seed/`) changes. Either way every order is deleted too, so Orders starts empty: the database only holds demo data, and old orders would point at dishes that may no longer exist.
 
 ## Test and check
 

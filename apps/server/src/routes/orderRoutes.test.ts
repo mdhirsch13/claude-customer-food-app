@@ -89,7 +89,7 @@ describe('POST /api/orders', () => {
           optionIds: pizza.optionIds,
           name: 'Margherita',
           sizeLabel: '16″',
-          optionNames: ['Classic', 'Olives'],
+          optionNames: ['Crust: Classic', 'Olives'],
           unitPriceCents: 2449,
           quantity: 2,
         },
@@ -116,6 +116,17 @@ describe('POST /api/orders', () => {
     // The key belongs to one browser: another browser's key is its own.
     const other = await placeOrder(body, { key, client: randomUUID() });
     expect(other.status).toBe(201);
+  });
+
+  it('refuses a key that was used for a different order, and places nothing', async () => {
+    const body = await checkout();
+    const key = randomUUID();
+    expect((await placeOrder(body, { key })).status).toBe(201);
+    const before = orderCount();
+    const changed = await checkout({ items: [{ ...pizza, quantity: 3 }] });
+    const error = await errorOf(await placeOrder(changed, { key }), 422);
+    expect(error.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect(orderCount()).toBe(before);
   });
 
   it('places one order when a double tap sends the same key twice at once', async () => {

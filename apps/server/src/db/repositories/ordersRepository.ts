@@ -10,6 +10,7 @@ export interface OrderRow {
   id: string;
   client_id: string;
   idempotency_key: string;
+  request_hash: string;
   restaurant_id: string;
   restaurant_name: string;
   restaurant_image_url: string | null;
@@ -44,6 +45,7 @@ export interface NewOrder {
   id: string;
   clientId: string;
   idempotencyKey: string;
+  requestHash: string;
   restaurantId: string;
   fulfillment: Fulfillment;
   addressLabel: string | null;
@@ -75,9 +77,9 @@ export const ORDER_HISTORY_LIMIT = 50;
 
 export function createOrdersRepository(db: Db) {
   const insertOrder = db.prepare(
-    `INSERT INTO orders (id, client_id, idempotency_key, restaurant_id, fulfillment, address_label,
+    `INSERT INTO orders (id, client_id, idempotency_key, request_hash, restaurant_id, fulfillment, address_label,
        subtotal_cents, delivery_fee_cents, total_cents, placed_at, cancel_at_step)
-     VALUES (@id, @clientId, @idempotencyKey, @restaurantId, @fulfillment, @addressLabel,
+     VALUES (@id, @clientId, @idempotencyKey, @requestHash, @restaurantId, @fulfillment, @addressLabel,
        @subtotalCents, @deliveryFeeCents, @totalCents, @placedAt, @cancelAtStep)`,
   );
   const insertItem = db.prepare(

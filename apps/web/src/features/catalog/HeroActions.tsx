@@ -1,11 +1,13 @@
 import { useShare } from '../../lib/hooks';
-import { BackIcon, MoreIcon } from '../../ui/icons';
+import { BackIcon, MoreIcon, ShareIcon } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
+import { MenuButton } from '../../ui/Menu';
 import { useBack } from './ScreenHeader';
 import styles from './HeroActions.module.css';
 
 /**
- * Floating back and share buttons over a hero image (Restaurant and Dish screens).
+ * Floating Back and ⋯ buttons over a hero image (Restaurant and Dish screens).
+ * ⋯ opens a small menu whose one action today is Share (SPEC §1, §4).
  * Without a shareTitle (e.g. on an error page) only Back shows.
  */
 export function HeroActions({ shareTitle }: { shareTitle?: string }) {
@@ -17,13 +19,18 @@ export function HeroActions({ shareTitle }: { shareTitle?: string }) {
         <BackIcon />
       </IconButton>
       {shareTitle ? (
-        <IconButton
-          label={`Share ${shareTitle}`}
+        <MenuButton
+          label={`More actions for ${shareTitle}`}
           variant="floating"
-          onClick={() => share(shareTitle)}
-        >
-          <MoreIcon />
-        </IconButton>
+          icon={<MoreIcon />}
+          items={[
+            {
+              label: 'Share',
+              icon: <ShareIcon />,
+              onSelect: () => void share(shareTitle),
+            },
+          ]}
+        />
       ) : null}
       <p role="status" className={message ? styles.toast : 'visually-hidden'}>
         {message}
