@@ -27,14 +27,8 @@ export function DishOrderPanel({
   onChange: (next: DishSelection) => void;
 }) {
   const [added, setAdded] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  // Shown, not just announced, when the add didn't go as asked.
-  const [notice, setNotice] = useState('');
-  const { add, confirmDialog } = useAddToCart(({ status, message }) => {
-    setAnnouncement(status === 'added' ? message : '');
-    setNotice(status === 'added' ? '' : message);
-    setAdded(status !== 'failed');
-  });
+  // The cart sheet shows and announces the result; the button just confirms it.
+  const { add, confirmDialog } = useAddToCart(({ status }) => setAdded(status !== 'failed'));
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
   const setQuantity = (quantity: number) =>
@@ -89,12 +83,6 @@ export function DishOrderPanel({
       <Button block disabled={blocker !== null} onClick={addToCart}>
         {blocker ?? (added ? 'Added to cart' : 'Add to cart')}
       </Button>
-      <p className={styles.notice} role="alert">
-        {notice}
-      </p>
-      <p className="visually-hidden" role="status">
-        {announcement}
-      </p>
       {confirmDialog}
     </div>
   );
