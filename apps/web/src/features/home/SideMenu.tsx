@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { Dialog } from '../../ui/Dialog';
 import { isDemoActive, useDemoMode } from '../../lib/demoMode';
@@ -21,11 +22,39 @@ export function SideMenu({
 }) {
   const [demo] = useDemoMode();
   const demoDetail = isDemoActive(demo) ? demoSummary(demo) : 'Off';
+  // Set when a link here opens another screen: focus then belongs on that
+  // screen's heading, not back on the menu button (which stays in the desktop top bar).
+  const navigatedRef = useRef(false);
+
+  function handleCloseAutoFocus(event: Event) {
+    if (!navigatedRef.current) return;
+    navigatedRef.current = false;
+    event.preventDefault();
+    // If the screen is still loading, AppShell focuses its heading once it appears.
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Menu" variant="drawer">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Menu"
+      variant="drawer"
+      onCloseAutoFocus={handleCloseAutoFocus}
+    >
       <ul className={styles.items}>
         <li>
-          <Link to="/orders" className={styles.item}>
+          <Link
+            to="/orders"
+            className={styles.item}
+            onClick={() => {
+              navigatedRef.current = true;
+              onOpenChange(false);
+            }}
+          >
             <span>
               Orders
               <span className={styles.detail}>Track and see past orders</span>
