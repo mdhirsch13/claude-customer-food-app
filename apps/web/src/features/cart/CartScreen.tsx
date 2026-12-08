@@ -2,6 +2,7 @@ import type { Fulfillment, QuoteLine, QuoteRequest, QuoteResponse } from '@food/
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useCartQuote } from '../../api/cart';
+import { useCloseIfUnderneath } from '../../app/overlay';
 import { useDocumentTitle } from '../../lib/hooks';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { BagIcon, ChevronRightIcon } from '../../ui/icons';
@@ -50,6 +51,8 @@ function availableFulfillment(
 export function CartScreen() {
   useDocumentTitle('Cart');
   const { cart, dispatch } = useCart();
+  // In the desktop drawer over this restaurant's menu, its link just closes the drawer.
+  const closeIfUnderneath = useCloseIfUnderneath(`/restaurants/${cart.restaurant?.id}`);
   const [announcement, setAnnouncement] = useState('');
   const titleRef = useRef<HTMLHeadingElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -131,7 +134,11 @@ export function CartScreen() {
               >
                 Your order · {count} {count === 1 ? 'item' : 'items'}
               </h2>
-              <Link to={`/restaurants/${cart.restaurant.id}`} className={styles.restaurant}>
+              <Link
+                to={`/restaurants/${cart.restaurant.id}`}
+                className={styles.restaurant}
+                onClick={closeIfUnderneath}
+              >
                 {cart.restaurant.name}
                 <ChevronRightIcon size={16} />
               </Link>

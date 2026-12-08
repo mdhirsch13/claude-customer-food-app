@@ -6,7 +6,7 @@
  * on display and shows the new one over it. A deep link, a reload or a
  * phone opens the same URL as an ordinary page.
  */
-import { createContext, useContext } from 'react';
+import { createContext, useContext, type MouseEvent } from 'react';
 import { useLocation, useNavigate, type Location } from 'react-router';
 import { useMediaQuery } from '../lib/hooks';
 
@@ -57,3 +57,21 @@ export function useOverlayNavigate() {
 export const OverlayCloseContext = createContext<(() => void) | null>(null);
 
 export const useCloseOverlay = () => useContext(OverlayCloseContext);
+
+/**
+ * onClick for a link inside an overlay (the dish's restaurant, the cart's
+ * restaurant). When it points at the screen already underneath, it closes
+ * the overlay instead of opening that screen a second time. A modified click
+ * (new tab) still follows the link.
+ */
+export function useCloseIfUnderneath(to: string) {
+  const close = useCloseOverlay();
+  const background = overlayBackground(useLocation());
+  if (!close || background?.pathname !== to) return undefined;
+  return (event: MouseEvent) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    close();
+  };
+}
