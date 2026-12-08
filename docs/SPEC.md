@@ -203,7 +203,8 @@ Where I'd push back on the usual shape of a "TS monorepo":
 │   ├── web/              React SPA (Vite)
 │   │   └── src/
 │   │       ├── app/          router, layout shell, desktop overlays, offline banner, top bar
-│   │       ├── features/     home/, search/, results/, restaurant/, dish/, cart/, orders/
+│   │       ├── features/     home/, search/, results/, categories/, catalog/, restaurant/, dish/,
+│   │       │                 cart/, orders/, address/, demo/, not-found/
 │   │       │                 each: screen components + hooks + feature-local components
 │   │       ├── ui/           design-system primitives: Button, Chip, IconButton, Dialog, Menu, Skeleton, ...
 │   │       ├── api/          typed fetch client + TanStack Query hooks
