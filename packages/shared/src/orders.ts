@@ -12,7 +12,7 @@ export const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key';
 
 export const PlaceOrderRequest = QuoteRequest.extend({
   /** The delivery address's name ("Home"); null for pickup. */
-  addressLabel: z.string().min(1).max(80).nullable(),
+  addressLabel: z.string().trim().min(1).max(80).nullable(),
   /** The total the customer saw. A different total from the server is 409 PRICE_CHANGED. */
   expectedTotalCents: z.number().int().nonnegative(),
 });
