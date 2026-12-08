@@ -1,3 +1,4 @@
+import { useCloseOverlay } from '../../app/overlay';
 import { formatCents, type DishDetail } from '@food/shared';
 import { useEffect, useState } from 'react';
 import { Button } from '../../ui/Button';
@@ -27,7 +28,12 @@ export function DishOrderPanel({
 }) {
   const [added, setAdded] = useState(false);
   // The cart sheet shows and announces the result; the button just confirms it.
-  const { add, confirmDialog } = useAddToCart(({ status }) => setAdded(status !== 'failed'));
+  // In the desktop modal, any result closes it, so the cart sheet shows on the page underneath.
+  const closeOverlay = useCloseOverlay();
+  const { add, confirmDialog } = useAddToCart(({ status }) => {
+    setAdded(status !== 'failed');
+    closeOverlay?.();
+  });
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
   const setQuantity = (quantity: number) =>

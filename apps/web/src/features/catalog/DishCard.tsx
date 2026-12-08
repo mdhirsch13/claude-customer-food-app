@@ -1,6 +1,7 @@
 import { formatCents, type DishSummary } from '@food/shared';
 import { Link, useViewTransitionState } from 'react-router';
 import { DISH_IMAGE_TRANSITION, type DishPreview } from '../dish/dishPreview';
+import { useOverlayLink } from '../../app/overlay';
 import { useDishLinkPrefetch } from '../dish/openDish';
 import { FoodImage } from '../../ui/FoodImage';
 import { PlusIcon } from '../../ui/icons';
@@ -42,18 +43,14 @@ export function DishCard({
   const opening = useViewTransitionState(href);
   const preview: DishPreview = { imageUrl: dish.image.url, hint };
   const prefetch = useDishLinkPrefetch(dish.id);
+  // On desktop the dish opens as a modal over this screen (SPEC §10).
+  const overlayLink = useOverlayLink({ dishPreview: preview });
 
   return (
     <article className={[styles.card, unavailable && styles.unavailable].filter(Boolean).join(' ')}>
       {/* The whole card is one link; the + button sits outside it (no nested controls). */}
       {/* The picture expands into the dish page's (SPEC §11). */}
-      <Link
-        to={href}
-        className={styles.link}
-        viewTransition
-        state={{ dishPreview: preview }}
-        {...prefetch}
-      >
+      <Link to={href} className={styles.link} viewTransition {...overlayLink} {...prefetch}>
         <FoodImage
           src={dish.image.url}
           alt=""
