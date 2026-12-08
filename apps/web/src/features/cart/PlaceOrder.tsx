@@ -56,9 +56,9 @@ export function PlaceOrder({ request, fulfillment, quote, updating, onRefused }:
       {failure ? (
         <div className={styles.failure} role="alert">
           <p>{failure.message}</p>
-          {failure.canRetry ? (
+          {failure.retry && !failure.unsure ? (
             <Button variant="secondary" onClick={onClick} disabled={!ready || isPending}>
-              Try again
+              {failure.retry}
             </Button>
           ) : null}
         </div>
@@ -69,6 +69,9 @@ export function PlaceOrder({ request, fulfillment, quote, updating, onRefused }:
             <span className={styles.spinner} aria-hidden="true" />
             Placing order…
           </>
+        ) : failure?.unsure ? (
+          // "Place order" here would read as a second order; this resends the same one.
+          failure.retry
         ) : quote && ready ? (
           `Place order · ${formatCents(quote.totalCents)}`
         ) : (

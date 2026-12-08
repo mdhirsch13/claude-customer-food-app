@@ -154,11 +154,17 @@
 }
 
 /* A text link padded to a 44px target. */
-.allOrders {
+.textLink {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: var(--tap);
   color: var(--brand-strong);
   font-weight: 700;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
 }

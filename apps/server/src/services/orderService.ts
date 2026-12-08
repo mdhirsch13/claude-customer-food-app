@@ -2,7 +2,7 @@
  * Placing and reading orders (SPEC §1, §6). An order is priced again with the
  * cart quote, so the server, not the device, decides what is charged.
  */
-import type { Order, PlaceOrderRequest } from '@food/shared';
+import type { Order, OrderStatus, PlaceOrderRequest } from '@food/shared';
 import { randomUUID } from 'node:crypto';
 import type { CatalogRepository } from '../db/repositories/catalogRepository';
 import type { OrderRow, OrdersRepository } from '../db/repositories/ordersRepository';
@@ -77,6 +77,8 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
       clientId: string,
       idempotencyKey: string,
       request: PlaceOrderRequest,
+      /** Demo Mode `restaurant_cancels`: the step at which the restaurant will cancel it. */
+      cancelAtStep: OrderStatus | null = null,
     ): { order: Order; created: boolean } {
       const existing = orders.findByIdempotencyKey(clientId, idempotencyKey);
       if (existing) return { order: toOrder(existing), created: false };
@@ -124,7 +126,7 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
         deliveryFeeCents: quote.deliveryFeeCents,
         totalCents: quote.totalCents,
         placedAt: now().toISOString(),
-        cancelAtStep: null,
+        cancelAtStep,
         items: quote.lines.map((line) => ({
           dishId: line.dishId,
           sizeId: line.sizeId,

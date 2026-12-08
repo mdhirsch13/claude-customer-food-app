@@ -76,6 +76,20 @@ describe('cartReducer', () => {
     expect(cart.lines[0]!.quantity).toBe(1);
   });
 
+  it('refills a new cart from past lines, replacing what was there', () => {
+    const before = cartReducer(EMPTY_CART, { type: 'add', restaurant: roseGarden, line: line() });
+    const cart = cartReducer(before, {
+      type: 'refill',
+      restaurant: bistro,
+      lines: [line({ quantity: 2 }), line({ quantity: 1 }), line({ dishId: 'fries' })],
+    });
+    expect(cart.restaurant).toEqual(bistro);
+    expect(cart.lines.map((l) => [l.dishId, l.quantity])).toEqual([
+      ['burger', 3],
+      ['fries', 1],
+    ]);
+  });
+
   it('forgets the restaurant when the last line is removed', () => {
     let cart = cartReducer(EMPTY_CART, { type: 'add', restaurant: roseGarden, line: line() });
     cart = cartReducer(cart, { type: 'remove', key: cart.lines[0]!.key });

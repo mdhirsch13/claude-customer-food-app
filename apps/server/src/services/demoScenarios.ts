@@ -21,14 +21,14 @@ const raise = (cents: number) => Math.round(cents * 1.1);
 const closed = (r: RestaurantRow): RestaurantRow => ({ ...r, is_open: 0, opens_at: DEMO_OPENS_AT });
 
 /**
- * The catalog as this request should see it. `cartItem` is the first line of
- * the cart for a quote or an order; scenarios about "the cart" apply only then,
- * so browsing stays as it is.
+ * The catalog as this request should see it. `cartItems` are the cart's lines
+ * for a quote or an order; scenarios about "the cart" apply only then, so
+ * browsing stays as it is.
  */
 export function scenarioRepository(
   repo: CatalogRepository,
   scenario: ServerScenario,
-  cartItem?: QuoteItem,
+  cartItems?: QuoteItem[],
 ): CatalogRepository {
   switch (scenario) {
     case 'all_closed':
@@ -47,7 +47,8 @@ export function scenarioRepository(
         getDishes: (ids) => repo.getDishes(ids).map((d) => ({ ...d, restaurant_is_open: 0 })),
       };
   }
-  if (!cartItem) return repo;
+  const cartItem = cartItems?.[0];
+  if (!cartItems || !cartItem) return repo;
 
   switch (scenario) {
     case 'restaurant_closed':
@@ -87,8 +88,10 @@ export function scenarioRepository(
           repo.getOptions(ids).map((o) => ({ ...o, price_cents: raise(o.price_cents) })),
       };
     case 'option_unavailable': {
-      // The first line's first option, or else its size. A line with neither is left alone.
-      const optionId = cartItem.optionIds[0];
+      // The first option picked in the cart, or else the first size: a line with
+      // neither can't lose a choice, so it is skipped rather than left unflagged.
+      const optionId = cartItems.find((item) => item.optionIds.length > 0)?.optionIds[0];
+      const sizeId = cartItems.find((item) => item.sizeId !== null)?.sizeId ?? null;
       if (optionId !== undefined) {
         const off = (o: OptionRow): OptionRow =>
           o.id === optionId ? { ...o, is_available: 0 } : o;
@@ -98,10 +101,10 @@ export function scenarioRepository(
           getOptions: (ids) => repo.getOptions(ids).map(off),
         };
       }
-      if (cartItem.sizeId !== null) {
+      if (sizeId !== null) {
         return {
           ...repo,
-          listSizes: (ids) => repo.listSizes(ids).filter((s) => s.id !== cartItem.sizeId),
+          listSizes: (ids) => repo.listSizes(ids).filter((s) => s.id !== sizeId),
         };
       }
       return repo;

@@ -9,7 +9,7 @@ import {
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { ApiError, parseOrThrow } from '../http/errors';
-import { failOrderIfAsked, type ForRequest } from '../http/demo';
+import { cancelAtStepFor, failOrderIfAsked, type ForRequest } from '../http/demo';
 
 /** A required UUID header, or a 422 that names it. */
 function uuidHeader(c: Context, name: string): string {
@@ -42,10 +42,15 @@ export function orderRoutes(scope: ForRequest) {
         throw new ApiError(422, 'VALIDATION', 'The request body must be JSON.');
       });
       const request = parseOrThrow(PlaceOrderRequest, json);
-      const { services, scenario } = scope(c, request.items[0]);
+      const { services, scenario } = scope(c, request.items);
       // A retry of an order that exists still gets it back: "Nothing was charged" would be untrue.
       if (!services.orders.wasPlaced(clientId, key)) failOrderIfAsked(scenario);
-      const { order, created } = services.orders.place(clientId, key, request);
+      const { order, created } = services.orders.place(
+        clientId,
+        key,
+        request,
+        cancelAtStepFor(scenario),
+      );
       const body: OrderResponse = { order };
       // 200, not 201, when the key was already used: this is the order placed before.
       return c.json(body, created ? 201 : 200);

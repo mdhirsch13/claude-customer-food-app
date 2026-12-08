@@ -1,8 +1,7 @@
-import type { ServerScenario } from '@food/shared';
-import type { DemoSettings } from '../../lib/demoMode';
+import type { DemoScenario, DemoSettings } from '../../lib/demoMode';
 
 /** What each scenario is called in the panel, and what a tester will see (SPEC §8.1). */
-export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = [
+export const SCENARIOS: { id: DemoScenario; label: string; note: string }[] = [
   {
     id: 'restaurant_closed',
     label: 'Restaurant closed',
@@ -21,7 +20,7 @@ export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = 
   {
     id: 'option_unavailable',
     label: 'Choice unavailable',
-    note: "A size or option you picked for the first item can't be had.",
+    note: "A size or option you picked can't be had, on the first item that has one.",
   },
   {
     id: 'delivery_unavailable',
@@ -32,6 +31,21 @@ export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = 
     id: 'server_error',
     label: 'Server error',
     note: 'Placing an order fails. Try again keeps your cart.',
+  },
+  {
+    id: 'timeout',
+    label: 'Order times out',
+    note: 'The order is placed, but its answer never arrives. Check again finds it, with no duplicate.',
+  },
+  {
+    id: 'restaurant_cancels',
+    label: 'Restaurant cancels',
+    note: 'Orders placed now are cancelled when they would start preparing. Order again refills the cart.',
+  },
+  {
+    id: 'offline',
+    label: 'Offline',
+    note: "Every request fails as if there were no connection. Screens you've seen still show.",
   },
   {
     id: 'all_closed',
@@ -45,8 +59,7 @@ export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = 
   },
 ];
 
-export const scenarioLabel = (id: ServerScenario) =>
-  SCENARIOS.find((s) => s.id === id)?.label ?? id;
+export const scenarioLabel = (id: DemoScenario) => SCENARIOS.find((s) => s.id === id)?.label ?? id;
 
 /** What is on, such as "Restaurant closed · 5s delay", for the pill and the side menu. */
 export function demoSummary(settings: DemoSettings): string {
