@@ -22,6 +22,25 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  container-type: inline-size;
+}
+
+/* "Your order · 1000 items" is about 13.7em wide. Narrower than that (a small
+   phone, or large text), the title could wrap only once the count grows, so
+   the count always gets its own line there. The " · " stays for screen readers. */
+@container (max-width: 14em) {
+  .separator {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .count {
+    display: block;
+  }
 }
 
 .orderTitle {
