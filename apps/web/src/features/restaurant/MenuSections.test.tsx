@@ -85,6 +85,13 @@ describe('MenuSections', () => {
     expect(current()).toBe('Burger');
   });
 
+  it('moves on as soon as a section has scrolled under the chips', async () => {
+    renderMenu();
+    // Burger ends at 98px, just under the chips' 100px edge; Pizza's heading is still 30px below.
+    await scrollTo({ burger: -302, pizza: 130, drinks: 700 });
+    expect(current()).toBe('Pizza');
+  });
+
   it('a chip scrolls to its section, below the chips, and moves focus there', async () => {
     const user = userEvent.setup();
     const chips = renderMenu();
