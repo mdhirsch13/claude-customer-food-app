@@ -1,14 +1,18 @@
-/* Floats over the top of every screen, clear of the header buttons' centre line. */
+/* Takes a slim row above the screen, so it never covers the header, and stays
+   in view while the page scrolls. */
 .wrap {
-  position: fixed;
-  top: max(var(--space-1), env(safe-area-inset-top));
-  left: 50%;
+  position: sticky;
+  top: 0;
   z-index: 40;
-  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  padding-top: max(var(--space-1), env(safe-area-inset-top));
+  pointer-events: none;
 }
 
 .pill {
   position: relative;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
