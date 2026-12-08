@@ -24,6 +24,7 @@ export class ApiError extends Error {
 const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   VALIDATION: 422,
   MIXED_RESTAURANTS: 422,
+  IDEMPOTENCY_KEY_REUSED: 422,
   NOT_FOUND: 404,
   ITEM_SOLD_OUT: 409,
   RESTAURANT_CLOSED: 409,
