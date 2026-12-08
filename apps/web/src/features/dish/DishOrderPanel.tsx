@@ -1,17 +1,22 @@
 import { formatCents, type DishDetail } from '@food/shared';
+import { useEffect, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { MinusIcon, PlusIcon } from '../../ui/icons';
+import { cartReducer, estimatedSubtotalCents, itemCount, type CartAction } from '../cart/cart';
+import { useCart } from '../cart/useCart';
 import {
   MAX_QUANTITY,
   missingRequiredGroups,
+  selectionLabels,
   totalPriceCents,
+  unitPriceCents,
   type DishSelection,
 } from './dishSelection';
 import styles from './DishOrderPanel.module.css';
 
 /**
- * Bottom panel: live price, quantity stepper and the main action. There's no
- * cart yet, so the button stays disabled and names what would block the order.
+ * Bottom panel: live price, quantity stepper and Add to cart. When something
+ * blocks the order, the button is disabled and says what it is.
  */
 export function DishOrderPanel({
   dish,
@@ -22,6 +27,9 @@ export function DishOrderPanel({
   selection: DishSelection;
   onChange: (next: DishSelection) => void;
 }) {
+  const { cart, dispatch } = useCart();
+  const [added, setAdded] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
   const setQuantity = (quantity: number) =>
@@ -32,6 +40,39 @@ export function DishOrderPanel({
   else if (closed) blocker = `Closed · Opens ${dish.restaurant.opensAt ?? 'later'}`;
   else if (missing.length > 0)
     blocker = `Choose ${missing.map((g) => g.name.toLowerCase()).join(' and ')}`;
+
+  // The button reads "Added" briefly, then goes back to "Add to cart".
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 2000);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  function addToCart() {
+    const action: CartAction = {
+      type: 'add',
+      restaurant: { id: dish.restaurant.id, name: dish.restaurant.name },
+      line: {
+        dishId: dish.id,
+        sizeId: selection.sizeId,
+        optionIds: Object.values(selection.options).flat(),
+        quantity: selection.quantity,
+        snapshot: {
+          name: dish.name,
+          imageUrl: dish.image.url,
+          ...selectionLabels(dish, selection),
+          unitPriceCents: unitPriceCents(dish, selection),
+        },
+      },
+    };
+    dispatch(action);
+    // Announce from the cart as it will be, so the numbers match the badge.
+    const next = cartReducer(cart, action);
+    setAnnouncement(
+      `Added ${dish.name} to cart. ${itemCount(next)} ${itemCount(next) === 1 ? 'item' : 'items'}, ${formatCents(estimatedSubtotalCents(next))}`,
+    );
+    setAdded(true);
+  }
 
   return (
     <div className={styles.panel}>
@@ -62,11 +103,11 @@ export function DishOrderPanel({
           </button>
         </div>
       </div>
-      <Button block disabled aria-describedby="add-note">
-        {blocker ?? 'Add to cart'}
+      <Button block disabled={blocker !== null} onClick={addToCart}>
+        {blocker ?? (added ? 'Added to cart' : 'Add to cart')}
       </Button>
-      <p id="add-note" className={styles.note}>
-        {blocker ? null : "Adding to the cart isn't available yet."}
+      <p className="visually-hidden" role="status">
+        {announcement}
       </p>
     </div>
   );

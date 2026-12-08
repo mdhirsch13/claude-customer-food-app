@@ -63,7 +63,7 @@ What the tests cover today:
 
 - **`packages/shared`**: filters round-tripping through the URL, and query validation.
 - **`apps/server`**: every catalog endpoint, called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
-- **`apps/web`**: the time-of-day greeting, the earliest opening time, dish prices with sizes, options and quantity, and which required choices are missing, arrow-key focus in the radio group, the address sheet keeping itself open while the arrow keys change the address, opening it from the side menu, the Filters dialog applying a draft only on Filter, and recent searches (Testing Library, the way a user would use it).
+- **`apps/web`**: the time-of-day greeting, the earliest opening time, dish prices with sizes, options and quantity, and which required choices are missing, the cart merging lines and keeping quantities in range, arrow-key focus in the radio group, the address sheet keeping itself open while the arrow keys change the address, opening it from the side menu, the Filters dialog applying a draft only on Filter, and recent searches (Testing Library, the way a user would use it).
 
 ## Project layout
 
