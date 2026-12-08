@@ -11,6 +11,7 @@ import {
   MAX_QUANTITY,
   type CartAction,
 } from './cart';
+import { showCartFeedback } from './cartFeedback';
 import { useCart } from './useCart';
 import styles from './useAddToCart.module.css';
 
@@ -25,25 +26,32 @@ export type AddResult = { status: 'added' | 'limited' | 'failed'; message: strin
 /**
  * Adds to the cart, asking first when the cart holds another restaurant's
  * items (D1). Render `confirmDialog` next to the button that calls `add`.
- * `onResult` gets what happened, e.g. "Added Margherita to cart. 2 items, $37.98".
+ * Every result goes to the cart sheet, e.g. "Added Margherita to cart. 2 items,
+ * $37.98"; `onResult` also gets it, for feedback on the button itself.
  */
-export function useAddToCart(onResult: (result: AddResult) => void) {
+export function useAddToCart(onResult?: (result: AddResult) => void) {
   const { cart, dispatch } = useCart();
   const [pending, setPending] = useState<AddAction | null>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
+
+  function report(action: AddAction, result: AddResult) {
+    const { name, imageUrl } = action.line.snapshot;
+    showCartFeedback({ ...result, item: { name, imageUrl } });
+    onResult?.(result);
+  }
 
   function commit(action: AddAction) {
     const { name } = action.line.snapshot;
     const outcome = addOutcome(cart, action);
     if (outcome === 'full') {
-      onResult({
+      report(action, {
         status: 'failed',
         message: `Your cart can hold up to ${MAX_LINES} different items. Remove one to add ${name}.`,
       });
       return;
     }
     if (!dispatch(action)) {
-      onResult({
+      report(action, {
         status: 'failed',
         message: "Couldn't save your cart on this device. Check that site storage is allowed.",
       });
@@ -52,7 +60,8 @@ export function useAddToCart(onResult: (result: AddResult) => void) {
     const next = cartReducer(cart, action);
     const count = itemCount(next);
     const summary = `${count} ${count === 1 ? 'item' : 'items'}, ${formatCents(estimatedSubtotalCents(next))}`;
-    onResult(
+    report(
+      action,
       outcome === 'limited'
         ? {
             status: 'limited',

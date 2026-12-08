@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { CartResetNotice } from '../features/cart/CartResetNotice';
+import { CartSheet } from '../features/cart/CartSheet';
 import { OfflineBanner } from './OfflineBanner';
 import styles from './AppShell.module.css';
 
@@ -59,6 +60,7 @@ export function AppShell() {
       <main id="main" ref={mainRef} className={styles.main}>
         <Outlet />
       </main>
+      <CartSheet />
       <ScrollRestoration />
     </>
   );

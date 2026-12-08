@@ -1,0 +1,87 @@
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY_CART, type Cart } from './cart';
+import { showCartFeedback } from './cartFeedback';
+import { CartSheet, SHEET_MS } from './CartSheet';
+
+const cart: Cart = {
+  ...EMPTY_CART,
+  restaurant: { id: 'pansi', name: 'Pansi' },
+  lines: [
+    {
+      key: 'pizza|-|',
+      dishId: 'pizza',
+      sizeId: null,
+      optionIds: [],
+      quantity: 2,
+      snapshot: {
+        name: 'Pizza',
+        imageUrl: null,
+        sizeLabel: null,
+        optionNames: [],
+        unitPriceCents: 1200,
+      },
+    },
+  ],
+};
+
+function renderSheet(path = '/') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <CartSheet />
+    </MemoryRouter>,
+  );
+}
+
+describe('CartSheet', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.setItem('food.cart', JSON.stringify(cart));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('slides up after an add, announces it, and goes away by itself', () => {
+    renderSheet();
+    act(() =>
+      showCartFeedback({
+        status: 'added',
+        message: 'Added Pizza to cart. 2 items, $24.00',
+        item: { name: 'Pizza', imageUrl: null },
+      }),
+    );
+    const sheet = screen.getByRole('region', { name: 'Cart' });
+    expect(sheet).toHaveTextContent('2 items · $24.00');
+    expect(screen.getByRole('link', { name: 'View cart' })).toHaveAttribute('href', '/cart');
+    expect(screen.getByRole('status')).toHaveTextContent('Added Pizza to cart. 2 items, $24.00');
+
+    act(() => vi.advanceTimersByTime(SHEET_MS));
+    expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
+  });
+
+  it('stays while focus is on it, and a failure stays until closed', () => {
+    renderSheet();
+    act(() =>
+      showCartFeedback({
+        status: 'added',
+        message: 'Added',
+        item: { name: 'Pizza', imageUrl: null },
+      }),
+    );
+    act(() => screen.getByRole('link', { name: 'View cart' }).focus());
+    act(() => vi.advanceTimersByTime(SHEET_MS * 2));
+    expect(screen.getByRole('region', { name: 'Cart' })).toBeInTheDocument();
+
+    act(() =>
+      showCartFeedback({
+        status: 'failed',
+        message: "Couldn't save your cart on this device.",
+        item: { name: 'Soda', imageUrl: null },
+      }),
+    );
+    act(() => vi.advanceTimersByTime(SHEET_MS * 2));
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save your cart");
+    act(() => screen.getByRole('button', { name: 'Close' }).click());
+    expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
+  });
+});
