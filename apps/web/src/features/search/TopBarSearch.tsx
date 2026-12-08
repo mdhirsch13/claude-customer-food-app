@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { useDebouncedValue } from '../../lib/hooks';
 import { ClearIcon, SearchIcon } from '../../ui/icons';
 import { LiveSuggestions } from './LiveSuggestions';
+import { useInlineCompletion } from './useInlineCompletion';
 import { useSubmitSearch } from './useSubmitSearch';
 import styles from './TopBarSearch.module.css';
 
@@ -23,6 +24,7 @@ export function TopBarSearch() {
   // Escape hands focus back to the field; that focus must not reopen the popover.
   const closingRef = useRef(false);
   const popoverId = useId();
+  const completion = useInlineCompletion({ text, setText, inputRef });
 
   const query = useDebouncedValue(text.trim(), 250);
   const showing = open && query.length >= MIN_QUERY;
@@ -54,7 +56,7 @@ export function TopBarSearch() {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    run(text);
+    run(completion.textToSearch);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -95,10 +97,13 @@ export function TopBarSearch() {
             setText(e.target.value);
             setOpen(true);
           }}
+          {...completion.inputProps}
           onFocus={() => {
+            completion.inputProps.onFocus();
             if (!closingRef.current) setOpen(true);
           }}
         />
+        {completion.ghost}
         {text ? (
           <button
             type="button"

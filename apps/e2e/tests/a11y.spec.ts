@@ -195,8 +195,21 @@ test.describe('no axe violations in dialogs and overlays', () => {
   test('top bar suggestions (desktop)', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The top bar shows from 1024px');
     await open(page, '/', /Hey Viome/);
-    await page.getByRole('banner').getByRole('searchbox').fill('burg');
-    await expect(page.getByRole('link', { name: /Burger Bistro/ })).toBeVisible();
+    const bar = page.getByRole('banner');
+    await bar.getByRole('searchbox').fill('burg');
+    // Home lists Burger Bistro too, so wait for the popover's own restaurant row
+    // (the dish row "Rockin' Burger · Burger Bistro" matches a looser name).
+    await expect(bar.getByRole('link', { name: /^Burger Bistro/ })).toBeVisible();
+    // Visible isn't enough: mid fade-in the popover is part transparent and axe
+    // can measure low contrast. Scan once its animations have finished.
+    await page.locator('#top-search-input').evaluate((input) =>
+      Promise.all(
+        document
+          .getElementById(input.getAttribute('aria-controls') ?? '')!
+          .getAnimations({ subtree: true })
+          .map((a) => a.finished),
+      ),
+    );
     await expectNoViolations(page);
   });
 });

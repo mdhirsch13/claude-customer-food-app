@@ -11,6 +11,8 @@ import {
   type RestaurantResponse,
   type RestaurantsResponse,
   type SearchResponse,
+  TypeaheadQuery,
+  type TypeaheadResponse,
 } from '@food/shared';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
@@ -86,6 +88,14 @@ export function catalogRoutes(scope: ForRequest) {
     .get('/search', (c) => {
       const catalog = catalogFor(scope, c);
       const body: SearchResponse = catalog.search(parseOrThrow(SearchQuery, c.req.query()));
+      return c.json(body);
+    })
+
+    .get('/typeahead', (c) => {
+      const catalog = catalogFor(scope, c);
+      const body: TypeaheadResponse = catalog.typeahead(
+        parseOrThrow(TypeaheadQuery, c.req.query()),
+      );
       return c.json(body);
     });
 }

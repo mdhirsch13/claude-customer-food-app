@@ -34,9 +34,14 @@ function renderSearch() {
 }
 
 describe('TopBarSearch', () => {
+  // What GET /api/typeahead answers; none unless a test sets them.
+  let completions: { text: string; kind: string }[] = [];
+
   beforeEach(() => {
+    completions = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
+      if (url.includes('/typeahead')) return Response.json({ suggestions: completions });
       if (url.includes('/categories')) {
         return Response.json({ categories: [{ id: 'pizza', name: 'Pizza', imageUrl: null }] });
       }
@@ -127,5 +132,31 @@ describe('TopBarSearch', () => {
     await new Promise((r) => setTimeout(r, 0));
     await user.type(input, 'pizza{Enter}');
     expect(screen.getByTestId('where')).toHaveTextContent('/results?category=pizza');
+  });
+
+  it('completes what is typed inline, and Enter searches the completion', async () => {
+    completions = [{ text: 'Pizza', kind: 'category' }];
+    const user = userEvent.setup();
+    renderSearch();
+    const input = screen.getByRole('searchbox');
+    await user.type(input, 'pi');
+    expect(await screen.findByText('zza')).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(screen.getByTestId('where')).toHaveTextContent('/results?category=pizza');
+  });
+
+  it('the first Escape hides the completion, the second closes the popover', async () => {
+    completions = [{ text: 'Pizza', kind: 'category' }];
+    const user = userEvent.setup();
+    renderSearch();
+    const input = screen.getByRole('searchbox');
+    await user.type(input, 'piz');
+    await screen.findByText('za');
+    await screen.findByRole('link', { name: /Pizza/ });
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('za')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pizza/ })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('link', { name: /Pizza/ })).not.toBeInTheDocument();
   });
 });
