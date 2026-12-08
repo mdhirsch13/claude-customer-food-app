@@ -139,6 +139,47 @@ describe('POST /api/cart/quote', () => {
     }
   });
 
+  it('flags a duplicated option, a size on a dish without sizes and too many extras', async () => {
+    const burgerId = 'american-spicy-burger-shop--smokin-burger';
+    const res = await app.request(`/api/dishes/${burgerId}`);
+    const burger = DishResponse.parse(await res.json()).dish;
+    const burgerOption = (name: string) =>
+      burger.optionGroups.flatMap((g) => g.options).find((o) => o.name === name)!.id;
+    const medium = burgerOption('Medium');
+    const extras = ['Bacon', 'Extra cheese', 'Avocado', 'Fried egg'].map(burgerOption);
+    const line = (overrides: Partial<QuoteItem>): QuoteItem => ({
+      dishId: burgerId,
+      sizeId: null,
+      optionIds: [medium],
+      quantity: 1,
+      ...overrides,
+    });
+
+    const body = QuoteResponse.parse(
+      await quote({
+        restaurantId: 'american-spicy-burger-shop',
+        fulfillment: 'delivery',
+        items: [
+          line({}),
+          line({ sizeId: size('16″') }), // a pizza size on a burger
+          line({ optionIds: [medium, ...extras] }), // 4 extras, at most 3
+        ],
+      }),
+    );
+    expect(body.lines.map((l) => l.problem)).toEqual([
+      null,
+      'SIZE_UNAVAILABLE',
+      'OPTION_UNAVAILABLE',
+    ]);
+
+    const dup = QuoteResponse.parse(
+      await quote(
+        pansi([pizza({ optionIds: [option('Classic'), option('Olives'), option('Olives')] })]),
+      ),
+    );
+    expect(dup.lines[0]!.problem).toBe('OPTION_UNAVAILABLE');
+  });
+
   it('flags a sold-out dish by name', async () => {
     const body = QuoteResponse.parse(
       await quote({
