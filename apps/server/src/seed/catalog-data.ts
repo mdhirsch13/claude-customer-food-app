@@ -183,7 +183,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Flame-grilled beef stacked with smoked bacon, aged cheddar, crispy onions and a sticky hickory BBQ glaze.',
       priceCents: 1299,
-      ingredients: ['beef', 'bacon', 'cheese!', 'onion', 'bun!'],
+      ingredients: ['beef', 'bacon', 'pork', 'cheese!', 'onion', 'bun!'],
       optionGroups: burgerOptions,
     },
     {
@@ -345,7 +345,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Turkey, bacon, avocado',
       description: 'Roast turkey, crispy bacon, avocado, lettuce and tomato on toasted sourdough.',
       priceCents: 1149,
-      ingredients: ['turkey', 'bacon', 'avocado', 'lettuce', 'tomato', 'bun!'],
+      ingredients: ['turkey', 'bacon', 'pork', 'avocado', 'lettuce', 'tomato', 'bun!'],
     },
     {
       slug: 'grilled-cheese',
@@ -446,7 +446,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Chicken, bacon, egg, avocado',
       description: 'Grilled chicken, bacon, egg, avocado, tomato and blue cheese over greens.',
       priceCents: 1249,
-      ingredients: ['chicken', 'bacon', 'egg!', 'avocado', 'tomato', 'cheese!'],
+      ingredients: ['chicken', 'bacon', 'pork', 'egg!', 'avocado', 'tomato', 'cheese!'],
     },
   ],
   dessert: [
