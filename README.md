@@ -1,6 +1,6 @@
 # Customer Food App
 
-A mobile-first food ordering web app: browse restaurants and dishes, search and filter, and pick sizes and options. Ordering arrives in Milestone 3. It is a demo, so the restaurants, dishes and prices are made up.
+A mobile-first food ordering web app: browse restaurants and dishes, search and filter, pick sizes and options, build a cart, place an order and follow it until it arrives. It is a demo, so the restaurants, dishes and prices are made up, and nothing is charged.
 
 - **Front end:** React 19 + Vite SPA (`apps/web`)
 - **Back end:** Hono HTTP API on Node (`apps/server`)
@@ -8,6 +8,16 @@ A mobile-first food ordering web app: browse restaurants and dishes, search and 
 - **Shared contract:** zod schemas and TypeScript types used by both sides (`packages/shared`)
 
 The full specification, including every product decision and the reason for it, is in [`docs/SPEC.md`](docs/SPEC.md). The original designs are in [`Designs/`](Designs).
+
+## What you can do
+
+- **Browse:** Home lists categories and the restaurants open now. Restaurants have a menu filtered by category chips, and each dish has its sizes and options.
+- **Search and filter:** suggestions as you type, recent searches, and Results with filters (rating, price, delivery time, offers) kept in the URL, so Back and shared links work.
+- **Cart:** quick add from any card, or choose options on the dish page. Adding from a second restaurant asks first. The cart is priced by the server, flags anything that changed (sold out, new price, restaurant closed), and offers delivery or pickup.
+- **Order:** Place order sends the cart once, safely retried with the same key, and the status page follows it step by step. Orders keeps your history, with **Order again**.
+- **Fail on purpose:** Demo Mode (below) plays out slow networks and every failure the spec lists.
+- **Any screen size:** designed for phones first. From 1024px a top bar adds inline search, and dish grids grow to four columns.
+- **Accessible:** keyboard and screen reader friendly, with reduced motion respected. axe checks every screen and dialog in the e2e suite.
 
 ## Requirements
 
@@ -76,7 +86,7 @@ npm run e2e                       # builds the app, starts it on port 4310, runs
 npm run e2e -- --project=phone    # one width only (or desktop); add --ui to watch them run
 ```
 
-The HTML report lands in `apps/e2e/playwright-report/`. `npm run check` doesn't include them, because they need a browser and a build.
+The HTML report lands in `apps/e2e/playwright-report/`. `npm run check` doesn't include them, because they need a browser and a build. CI runs both on every pull request.
 
 What the tests cover today:
 
@@ -84,6 +94,28 @@ What the tests cover today:
 - **`apps/server`**: every catalog endpoint, the cart quote (prices, delivery fee, stale lines, a closed restaurant, pickup it doesn't offer, bad requests), and orders (placing at the server's price, a retried idempotency key returning the first order, refusing a changed total or a flagged cart, reading only your own orders, status moving along an injected clock), and each Demo Mode scenario (what it changes, that browsing stays as it is when only the cart is meant to fail, and that a cancelled order stays cancelled when read later without the header), called in-process with `app.request()` against an in-memory SQLite database. Each response is validated against the shared zod schema, so the API and its contract can't drift. Seed data invariants are checked too, such as one default size per sized dish. Static serving (photos, their cache header, and the production app's page fallback) is tested against temporary folders.
 - **`apps/web`**: the time-of-day greeting, the earliest opening time, dish prices with sizes, options and quantity, and which required choices are missing, the cart merging lines and keeping quantities in range, the "Start a new order?" dialog focusing Keep and replacing the cart only on Start new order, the shared confirm dialog making Keep the filled primary at the same size as the other button (D12), the cart screen totalling from the server quote (and quoting again after a change, or retrying when it fails), flagging sold-out lines, changed prices and a closed restaurant, switching to pickup and disabling an option the restaurant doesn't offer, changing quantities, removing lines and keeping focus in the list, quick add using the default size and options or opening the details when a choice is needed, the cart sheet sliding away after an add unless it has focus (a failure stays until closed), the cart bar showing only on browse screens with items in the cart, arrow-key focus in the radio group, the address sheet keeping itself open while the arrow keys change the address, opening it from the side menu, the Filters dialog applying a draft only on Filter, recent searches, placing an order with the quoted total (then emptying the cart and opening its status), retrying a failed order with the same idempotency key and a changed total with a new one, the dish page showing the card's picture while it loads, the cart badge bumping only when its count changes, the desktop top bar's search (suggestions as you type, Escape and focus leaving close them, Enter opening Results or a category), the order status page (tracker with the step underway marked, cancelled and not-found states, polling only while active), the client id surviving reloads, the Orders list (in progress before past, empty and error states, and the side menu link), the Demo Mode panel (saving settings, sending them as headers, the pill, and Reset all), Demo offline failing before anything is sent, a timed-out order found again by Check again with the same key, Order again refilling the cart (asking first when the cart has items), and dialogs returning focus to the button that opened them (Testing Library, the way a user would use it).
 - **`apps/e2e`** (`npm run e2e`): in a real browser at phone and desktop width, browsing to a restaurant, quick add, the cart, placing an order and finding it in Orders; changing a quantity; searching (the top bar on desktop) and opening a suggestion; Keep current cart in Start a new order?; the sold-out and offline Demo Mode scenarios; focus staying clear of the offline banner; search, menu and cart showing once per screen; and axe scans (WCAG 2.2 A and AA) of every screen and every dialog, sheet and overlay.
+
+## Architecture
+
+```
+Browser (React SPA)                         Node (one process in production)
+┌──────────────────────────────┐            ┌─────────────────────────────────────┐
+│ screens (features/*)          │  /api/*    │ routes/    parse input, shape output │
+│ TanStack Query: server state  │ ─────────▶ │ services/  pricing, search, orders   │
+│ localStorage: cart, address,  │  JSON,     │ db/        SQL repositories          │
+│   recent searches, Demo Mode  │  zod-typed │ SQLite (better-sqlite3), auto-seeded │
+└──────────────────────────────┘            └─────────────────────────────────────┘
+                  ▲                                         ▲
+                  └────────── packages/shared (zod schemas) ┘
+```
+
+- **One contract.** Every request and response has a zod schema in `packages/shared`. The server validates input with it and the web app parses responses with it, so the two can't drift apart quietly.
+- **The server owns prices.** The cart lives on the device, but the server quotes it (`POST /api/cart/quote`) and places orders at the quoted total. A changed price or a sold-out dish comes back as a problem on its cart line instead of a surprise at checkout.
+- **Orders are idempotent.** Each Place order carries a key. A retry after a timeout returns the first order rather than a second one.
+- **Server state vs client state.** TanStack Query caches everything that comes from the API. The cart, the chosen address, recent searches and Demo Mode settings are client state in `localStorage`, shared across tabs.
+- **URLs are state.** Search queries, filters and categories live in the URL, so Back, reload and deep links all work.
+
+SPEC §3 explains why this stack was picked, and §7 explains the state split.
 
 ## Project layout
 
@@ -102,9 +134,11 @@ apps/
     ui/             design-system primitives: Button, Chip, Dialog, Skeleton, ...
     styles/         design tokens and global CSS
     lib/            small hooks and helpers (localStorage, recent searches, addresses)
+  e2e/tests/        Playwright flows and axe scans, at phone and desktop width
 packages/
   shared/src/       API schemas and types, filter URL format, money formatting
 docs/SPEC.md        the specification and decision log
+.github/workflows/  CI: check, build and e2e on every pull request
 ```
 
 Dependencies flow one way: `web → shared ← server`. Inside the server: `routes → services → repositories`.
@@ -132,7 +166,7 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 - **`npm install` fails with `EBADENGINE`, or `npm run dev` says `Cannot find module ...concurrently...`.** Your Node is too old (for example Node 18). Install Node 24 LTS (on Windows: the installer from nodejs.org, or `nvm install 24` with nvm-windows), check `node -v`, then delete `node_modules` and run `npm install` again. `.npmrc` sets `engine-strict` so an old Node now stops the install up front.
 - **`npm install` fails building `better-sqlite3`.** It shouldn't need building: the package bundles Node-API binaries for Windows, macOS and Linux (x64 and arm64), which work on every Node version this repo supports, with no download or compiler. If it still tries to compile, you're on another platform (for example 32-bit Windows or FreeBSD) and need a C++ toolchain.
 - **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
-- **Photos show illustrated placeholders.** That's expected for now: real photos are tracked as an open question in the spec (D10). Every image falls back to an illustration if it is missing.
+- **Photos show illustrated placeholders.** That's expected: real photos are an open question in the spec (D10). A `.webp` file at `apps/server/public/images/dishes/<slug>.webp` (or `restaurants/<id>.webp`, `categories/<id>.webp`) replaces that illustration on the next server start. Any image that's missing falls back to one.
 
 ## Status
 
@@ -140,6 +174,16 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 |---|---|---|
 | M1 | Design review, architecture, `docs/SPEC.md` | Done |
 | M2 | Catalog API, database and seed, browsing screens (Home, Search, Results, Filters, Categories, Restaurant, Dish), loading, empty and error states | Done, in five PRs |
-| M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | Done, in four PRs (Place order arrives with M4) |
+| M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | Done, in four PRs |
 | M4 | Placing orders, Demo Mode failure scenarios, order status and history | Done: orders API, Place order, the status page, order history, Demo Mode with every §8.1 scenario, and Order again |
-| M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), an animated in-progress step on the order tracker (D13), accessibility audit, Playwright end-to-end flows | In progress: equal confirm buttons (D12), the animated tracker step (D13), motion (dish cards expand into the dish page, dialogs ease out, the cart badge bumps, reduced motion fades), the desktop top bar (D11: menu, address, inline search with suggestions, Orders, Cart), and Playwright flows with an axe audit of every screen and dialog (and the fixes it found) |
+| M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), an animated in-progress step on the order tracker (D13), accessibility audit, Playwright end-to-end flows | Done, in five PRs: equal confirm buttons (D12), the animated tracker step (D13), motion (dish cards expand into the dish page, dialogs ease out, the cart badge bumps, reduced motion fades), the desktop top bar (D11), Playwright flows with an axe audit of every screen and dialog, CI, and this README |
+
+Still open: real photos (D10). From SPEC §10, the desktop dish modal and cart drawer aren't built: the dish page and `/cart` open as pages at every width.
+
+## How it was built
+
+Built with Claude Code, one milestone at a time, with a review stop after each:
+
+- **Spec first.** M1 wrote `docs/SPEC.md`: a review of the designs, the architecture, and every open question as a numbered decision (D1 to D13). Later changes were added as dated rows in its decision log, never edited in silently.
+- **Small pull requests.** Each milestone was split into PRs of a few small commits, each with screenshots or GIFs of what changed.
+- **Independent review.** A separate Claude session reviewed each PR against the spec, without seeing how it was written. It pushed one commit per finding and replied under each comment, and the PR description lists those fixes.
