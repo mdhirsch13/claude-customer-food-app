@@ -117,7 +117,7 @@ New questions go here first, then move to the decision log once answered.
 
 ### Where the build differs from this document, and which way is better (2026-12-08)
 
-After the codebase review, Maxwell asked for each place where the code differs from the body of this document to be weighed rather than silently patched. In every case the built approach is the better one, so the body now follows the code, and the rows above keep the reasoning.
+After the codebase review, Maxwell asked for each place where the code differs from the body of this document to be weighed rather than silently patched. In every case the built approach is the better one, so the body now follows the code, and the rows above keep the reasoning. Smaller divergences are weighed only in their Decided defaults rows above: options on quote and order lines, the 8s wait on every order, Order again on every finished order, and the menu button in the desktop top bar.
 
 | Topic | This document first said | Built | Why the built way wins |
 |-------|--------------------------|-------|------------------------|
