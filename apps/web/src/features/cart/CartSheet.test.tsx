@@ -59,6 +59,26 @@ describe('CartSheet', () => {
     expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
   });
 
+  it('slides back down when it closes, as a hidden copy that is then removed', () => {
+    const { container } = renderSheet();
+    act(() =>
+      showCartFeedback({
+        status: 'added',
+        message: 'Added',
+        item: { name: 'Pizza', imageUrl: null },
+      }),
+    );
+    act(() => vi.advanceTimersByTime(SHEET_MS));
+    // Gone for assistive tech and the keyboard at once, still on screen while it slides.
+    expect(screen.queryByRole('region', { name: 'Cart' })).not.toBeInTheDocument();
+    const leaving = container.querySelector('section[aria-hidden="true"]');
+    expect(leaving).toHaveAttribute('inert');
+    expect(leaving?.className).toMatch(/leaving/);
+    // jsdom plays no animations, so the fallback timer removes it.
+    act(() => vi.advanceTimersByTime(400));
+    expect(container.querySelector('section')).toBeNull();
+  });
+
   it('stays while focus is on it, and a failure stays until closed', () => {
     renderSheet();
     act(() =>

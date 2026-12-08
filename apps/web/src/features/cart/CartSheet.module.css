@@ -17,6 +17,19 @@
   animation: slide-up var(--duration-slide) var(--ease-out) both;
 }
 
+/* Closing slides back down (SPEC §11: 240ms ease-in out); reduced motion makes it a fade. */
+.leaving {
+  pointer-events: none;
+  animation: slide-down var(--duration-exit) var(--ease-in) both;
+}
+
+@keyframes slide-down {
+  to {
+    opacity: 0;
+    transform: translateY(calc(100% * var(--motion)));
+  }
+}
+
 @keyframes slide-up {
   from {
     opacity: var(--motion);
