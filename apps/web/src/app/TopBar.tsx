@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useSelectedAddress } from '../lib/addresses';
+import { useMediaQuery } from '../lib/hooks';
 import { AddressSheet } from '../features/address/AddressSheet';
 import { CartButton } from '../features/cart/CartButton';
 import { SideMenu } from '../features/home/SideMenu';
@@ -11,10 +12,18 @@ import styles from './TopBar.module.css';
 
 /**
  * The persistent desktop top bar (SPEC §10, D11): menu, logo, address, inline
- * search, Orders and Cart. It shows from 1024px; narrower screens hide it with
- * CSS and keep each screen's own header.
+ * search, Orders and Cart. It shows from 1024px; narrower screens don't render
+ * it at all (so its search loads nothing there) and keep each screen's own header.
  */
 export function TopBar() {
+  const desktop = useMediaQuery(DESKTOP);
+  return desktop ? <Bar /> : null;
+}
+
+/** Matches the 1024px breakpoint in the CSS (SPEC §10). */
+const DESKTOP = '(min-width: 1024px)';
+
+function Bar() {
   const { address } = useSelectedAddress();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
