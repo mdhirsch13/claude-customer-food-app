@@ -59,8 +59,8 @@ export function AppShell() {
         Skip to content
       </a>
       <OfflineBanner />
-      <DemoPill />
       <CartResetNotice />
+      <DemoPill />
       <main id="main" ref={mainRef} className={styles.main}>
         <Outlet />
       </main>

@@ -56,7 +56,7 @@
   right: 0;
   bottom: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  animation: slide-up 320ms var(--ease-out);
+  animation: slide-up var(--duration-slide) var(--ease-out);
 }
 
 @media (min-width: 641px) {
@@ -80,7 +80,7 @@
   max-height: none;
   border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   padding-top: env(safe-area-inset-top);
-  animation: slide-right 280ms var(--ease-out);
+  animation: slide-right var(--duration-slide) var(--ease-out);
 }
 
 @keyframes fade-in {
@@ -92,19 +92,75 @@
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.96);
+    transform: translate(-50%, calc(-50% + 2% * var(--motion)))
+      scale(calc(1 - 0.04 * var(--motion)));
   }
 }
 
 @keyframes slide-up {
   from {
-    transform: translateY(100%);
+    opacity: var(--motion);
+    transform: translateY(calc(100% * var(--motion)));
   }
 }
 
 @keyframes slide-right {
   from {
-    transform: translateX(-100%);
+    opacity: var(--motion);
+    transform: translateX(calc(-100% * var(--motion)));
+  }
+}
+
+/* Closing plays the opening in reverse, a little faster and easing in (SPEC §11).
+   Radix keeps the dialog mounted until the animation ends; it only notices
+   one whose name differs from the opening's, hence the -out keyframes. */
+.overlay[data-state='closed'] {
+  animation: fade-out var(--duration-exit) var(--ease-in) both;
+}
+
+.center[data-state='closed'] {
+  animation: pop-out var(--duration-exit) var(--ease-in) both;
+}
+
+.sheet[data-state='closed'] {
+  animation: slide-down var(--duration-exit) var(--ease-in) both;
+}
+
+@media (min-width: 641px) {
+  .sheet[data-state='closed'] {
+    animation: pop-out var(--duration-exit) var(--ease-in) both;
+  }
+}
+
+.drawer[data-state='closed'] {
+  animation: slide-left var(--duration-exit) var(--ease-in) both;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 2% * var(--motion)))
+      scale(calc(1 - 0.04 * var(--motion)));
+  }
+}
+
+@keyframes slide-down {
+  to {
+    opacity: var(--motion);
+    transform: translateY(calc(100% * var(--motion)));
+  }
+}
+
+@keyframes slide-left {
+  to {
+    opacity: var(--motion);
+    transform: translateX(calc(-100% * var(--motion)));
   }
 }
 

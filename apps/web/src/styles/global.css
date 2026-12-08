@@ -93,7 +93,7 @@ img {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(calc(12px * var(--motion)));
   }
 }
 
@@ -116,11 +116,32 @@ img {
   animation-delay: 200ms;
 }
 
+/* A dish card's picture expands into the dish page (SPEC §11). The rest of
+   the page cross-fades. Browsers without view transitions just navigate. */
+::view-transition-group(dish-image) {
+  animation-duration: var(--duration-slide);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--duration-fast);
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 1ms !important;
+    /* Durations come from the tokens (150ms fades); only the cascade's stagger goes. */
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;

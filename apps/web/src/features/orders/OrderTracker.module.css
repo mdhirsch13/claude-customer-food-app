@@ -118,8 +118,7 @@
   }
 }
 
-/* Reduced motion: a still ring instead (D13). Set here because the global
-   rule would otherwise loop these animations every millisecond. */
+/* Reduced motion: a still ring instead (D13), with no loop. */
 @media (prefers-reduced-motion: reduce) {
   .step[data-leads-on]:not(:last-child)::before,
   .step[data-underway] .dot::after {
