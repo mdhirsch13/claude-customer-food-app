@@ -48,8 +48,16 @@ export default defineConfig({
   build: {
     // Published next to each file, so an error's stack trace in the browser
     // points at the TypeScript source. Browsers fetch a map only when devtools
-    // are open, so visitors don't download them. The repo is the source anyway.
+    // are open, so visitors don't download them.
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Maps hold names and line positions only, not the source text, so the
+        // site doesn't publish the code. Stack traces still name the original
+        // file and line. Lighthouse's audit passes and notes a warning.
+        sourcemapExcludeSources: true,
+      },
+    },
   },
   server: {
     port: 5173,
