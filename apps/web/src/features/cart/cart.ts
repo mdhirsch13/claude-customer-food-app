@@ -3,13 +3,14 @@
  * snapshot of names and prices so it renders instantly. The snapshot is for
  * display only; the server prices the order (SPEC §1).
  */
+import { MAX_LINES, MAX_QUANTITY } from '@food/shared';
 import { z } from 'zod';
+
+/** The same limits the quote API accepts, so a saved cart can always be priced. */
+export { MAX_LINES, MAX_QUANTITY };
 
 /** Bump when the stored shape changes; carts saved under another version are dropped. */
 export const CART_VERSION = 1;
-export const MAX_LINES = 50;
-/** Most of one line (dish, size and options) in the cart. */
-export const MAX_QUANTITY = 20;
 
 const CartLine = z.object({
   /** Same dish, size and options share a key, so adding them again merges the lines. */
