@@ -34,3 +34,32 @@ test('a dish opens with its content, not a skeleton, the first time', async ({ p
     await page.evaluate(() => (window as unknown as { sawSkeleton: boolean }).sawSkeleton),
   ).toBe(false);
 });
+
+test('a deep link to a dish shows the page at once, without waiting for the dish', async ({
+  page,
+}) => {
+  // Within the loader's wait, so waiting would hide the page until the dish arrives.
+  await page.route(
+    (url) => url.pathname.startsWith('/api/dishes/'),
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      await route.continue();
+    },
+  );
+  await page.addInitScript(() => {
+    const w = window as unknown as { sawSkeleton: boolean };
+    w.sawSkeleton = false;
+    const check = () => {
+      if (document.body?.innerText.includes('Loading dish')) w.sawSkeleton = true;
+      else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+
+  await page.goto('/dishes/pansi-restaurant--margherita-pizza');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Margherita' })).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as unknown as { sawSkeleton: boolean }).sawSkeleton),
+  ).toBe(true);
+});

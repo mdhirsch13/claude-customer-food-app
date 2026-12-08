@@ -17,6 +17,8 @@ async function stateAfter(load: Promise<unknown>, ms: number) {
   return outcome;
 }
 
+const notFirstLoad = () => false;
+
 describe('dishLoader', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -29,7 +31,7 @@ describe('dishLoader', () => {
     queryClient.setQueryData(catalogKeys.dish('p'), {
       dish: { ...pizza, image: { url: null, alt: '' } },
     });
-    await expect(dishLoader(queryClient)(args('p'))).resolves.toBeNull();
+    await expect(dishLoader(queryClient, notFirstLoad)(args('p'))).resolves.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -42,7 +44,7 @@ describe('dishLoader', () => {
       { dish: { ...pizza, image: { url: null, alt: '' } } },
       { updatedAt: Date.now() - 60 * 60_000 },
     );
-    expect(await stateAfter(dishLoader(queryClient)(args('p')), 1)).toBe('settled');
+    expect(await stateAfter(dishLoader(queryClient, notFirstLoad)(args('p')), 1)).toBe('settled');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -51,7 +53,7 @@ describe('dishLoader', () => {
     let respond: (r: Response) => void = () => {};
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise((r) => (respond = r)));
     const queryClient = createQueryClient();
-    const load = dishLoader(queryClient)(args('p'));
+    const load = dishLoader(queryClient, notFirstLoad)(args('p'));
     expect(await stateAfter(load, 100)).toBe('waiting');
     respond(Response.json({ dish: { ...pizza, image: { url: null, alt: '' } } }));
     expect(await stateAfter(load, 1)).toBe('settled');
@@ -61,7 +63,7 @@ describe('dishLoader', () => {
   it('gives up after its budget, so a slow network never freezes the tap', async () => {
     vi.useFakeTimers();
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}));
-    const load = dishLoader(createQueryClient())(args('p'));
+    const load = dishLoader(createQueryClient(), notFirstLoad)(args('p'));
     expect(await stateAfter(load, DISH_OPEN_BUDGET_MS - 10)).toBe('waiting');
     expect(await stateAfter(load, 10)).toBe('settled');
   });
@@ -70,6 +72,15 @@ describe('dishLoader', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({ error: { code: 'NOT_FOUND', message: 'No' } }, { status: 404 }),
     );
-    await expect(dishLoader(createQueryClient())(args('p'))).resolves.toBeNull();
+    await expect(dishLoader(createQueryClient(), notFirstLoad)(args('p'))).resolves.toBeNull();
+  });
+
+  it("doesn't wait on the first page load, which has no transition to protect", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}));
+    const load = dishLoader(createQueryClient(), () => true)(args('p'));
+    expect(await stateAfter(load, 1)).toBe('settled');
+    // It still starts fetching, so the screen's own query finds it in flight.
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

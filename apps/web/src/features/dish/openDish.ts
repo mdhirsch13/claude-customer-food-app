@@ -32,6 +32,13 @@ function withPicture(load: Promise<{ dish: { image: { url: string | null } } }>)
     .catch(() => {});
 }
 
+let appRendered = false;
+
+/** Called once the app has first rendered. Until then, loaders run for the page load itself. */
+export function markAppRendered() {
+  appRendered = true;
+}
+
 /**
  * The dish route's loader. The router switches screens, and starts the view
  * transition, only once this settles. Waiting for the dish here means the new
@@ -40,9 +47,13 @@ function withPicture(load: Promise<{ dish: { image: { url: string | null } } }>)
  * (or fails), the page opens after the budget and the screen's own loading and
  * error states take over.
  */
-export function dishLoader(queryClient: QueryClient) {
+export function dishLoader(queryClient: QueryClient, isFirstLoad = () => !appRendered) {
   return async ({ params }: LoaderFunctionArgs): Promise<null> => {
-    if (params.dishId) {
+    // A deep link has no transition to protect, and the page stays blank
+    // until loaders settle, so it shows the screen's skeleton at once instead.
+    if (params.dishId && isFirstLoad()) {
+      void prefetchDish(queryClient, params.dishId);
+    } else if (params.dishId) {
       // A cached dish opens at once, even a stale one (Back, or reopening it
       // later, or offline); it refreshes in the background.
       const ready = withPicture(
