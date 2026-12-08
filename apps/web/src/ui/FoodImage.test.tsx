@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { FoodImage } from './FoodImage';
+import { FoodImage, photoSrcSet } from './FoodImage';
 
 describe('FoodImage', () => {
   it('loads a priority photo eagerly at high fetch priority', () => {
@@ -22,5 +22,35 @@ describe('FoodImage', () => {
     const img = screen.getByRole('img', { name: 'Cheesecake' });
     expect(img).toHaveAttribute('loading', 'lazy');
     expect(img).not.toHaveAttribute('fetchpriority');
+  });
+
+  it('adds the srcset only when told how wide the picture is drawn', () => {
+    const { container, rerender } = render(
+      <FoodImage src="/images/dishes/cobb-salad.webp" alt="" hint="Cobb Salad" sizes="50vw" />,
+    );
+    const img = () => container.querySelector('img')!;
+    expect(img().getAttribute('srcset')).toContain('cobb-salad.600w.webp 600w');
+    expect(img().getAttribute('sizes')).toBe('50vw');
+
+    rerender(<FoodImage src="/images/dishes/cobb-salad.webp" alt="" hint="Cobb Salad" />);
+    expect(img().hasAttribute('srcset')).toBe(false);
+    expect(img().hasAttribute('sizes')).toBe(false);
+  });
+});
+
+describe('photoSrcSet', () => {
+  it('offers the card-size copy beside a bundled dish or restaurant photo', () => {
+    expect(photoSrcSet('/images/dishes/smokin-burger.webp')).toBe(
+      '/images/dishes/smokin-burger.600w.webp 600w, /images/dishes/smokin-burger.webp 1200w',
+    );
+    expect(photoSrcSet('/images/restaurants/rose-garden.webp')).toBe(
+      '/images/restaurants/rose-garden.800w.webp 800w, /images/restaurants/rose-garden.webp 1600w',
+    );
+  });
+
+  it('leaves other pictures alone', () => {
+    expect(photoSrcSet('/images/categories/burger.webp')).toBeNull();
+    expect(photoSrcSet('https://example.com/burger.webp')).toBeNull();
+    expect(photoSrcSet('/images/dishes/smokin-burger.600w.webp')).toBeNull();
   });
 });

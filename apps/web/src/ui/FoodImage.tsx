@@ -21,6 +21,25 @@ function emojiFor(hints: string[]): string {
   return '🍽️';
 }
 
+/** Widths of the bundled photos and of the smaller copies made for cards (SPEC §12). */
+const PHOTO_WIDTHS = {
+  dishes: { full: 1200, card: 600 },
+  restaurants: { full: 1600, card: 800 },
+} as const;
+
+/**
+ * A srcset offering a bundled dish or restaurant photo and its card-size copy
+ * (`<name>.<width>w.webp` beside it), so small cards don't decode the full
+ * photo. Null for any other picture.
+ */
+export function photoSrcSet(src: string): string | null {
+  const match = /^\/images\/(dishes|restaurants)\/([^/.]+)\.webp$/.exec(src);
+  if (!match) return null;
+  const widths = PHOTO_WIDTHS[match[1] as keyof typeof PHOTO_WIDTHS];
+  const base = src.slice(0, -'.webp'.length);
+  return `${base}.${widths.card}w.webp ${widths.card}w, ${src} ${widths.full}w`;
+}
+
 interface FoodImageProps {
   /** Null when the photo isn't installed yet (D10): the placeholder shows at once. */
   src: string | null;
@@ -33,6 +52,11 @@ interface FoodImageProps {
   className?: string;
   /** Above-the-fold images load eagerly at high fetch priority; everything else is lazy. */
   priority?: boolean;
+  /**
+   * How wide the picture is drawn, as an img `sizes` value. Given for small
+   * pictures, it lets the browser pick the card-size copy of a photo.
+   */
+  sizes?: string;
   /** Pairs this picture with one on the next screen, so it moves there (SPEC §11). */
   transitionName?: string;
 }
@@ -47,9 +71,11 @@ export function FoodImage({
   hint,
   className,
   priority = false,
+  sizes,
   transitionName,
 }: FoodImageProps) {
   const [failed, setFailed] = useState(false);
+  const srcSet = src && sizes ? photoSrcSet(src) : null;
   return (
     <div
       className={[styles.frame, className].filter(Boolean).join(' ')}
@@ -66,6 +92,8 @@ export function FoodImage({
       ) : (
         <img
           src={src}
+          srcSet={srcSet ?? undefined}
+          sizes={srcSet ? sizes : undefined}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           // The first photo on a screen is usually its largest paint, so fetch it ahead of other images.

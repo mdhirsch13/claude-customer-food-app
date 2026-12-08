@@ -25,6 +25,7 @@ export function SuggestionList({
               alt=""
               hint={[r.name, ...r.cuisines]}
               className={styles.thumb}
+              sizes="64px"
             />
             <span className={styles.text}>
               <span className={styles.name}>{r.name}</span>
@@ -41,7 +42,13 @@ export function SuggestionList({
       {dishes.map((d) => (
         <li key={d.id}>
           <DishLink dishId={d.id} className={styles.row}>
-            <FoodImage src={d.image.url} alt="" hint={d.name} className={styles.thumb} />
+            <FoodImage
+              src={d.image.url}
+              alt=""
+              hint={d.name}
+              className={styles.thumb}
+              sizes="64px"
+            />
             <span className={styles.text}>
               <span className={styles.name}>{d.name}</span>
               <span className={styles.meta}>
@@ -81,7 +88,13 @@ export function PopularRail({ dishes }: { dishes: DishSummary[] | undefined }) {
         ? dishes.map((d) => (
             <li key={d.id}>
               <DishLink dishId={d.id} className={styles.railCard}>
-                <FoodImage src={d.image.url} alt="" hint={d.name} className={styles.railImage} />
+                <FoodImage
+                  src={d.image.url}
+                  alt=""
+                  hint={d.name}
+                  className={styles.railImage}
+                  sizes="150px"
+                />
                 <span className={styles.railName}>{d.name}</span>
                 <span className={styles.railRestaurant}>{d.restaurant.name}</span>
               </DishLink>
