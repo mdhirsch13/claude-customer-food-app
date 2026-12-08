@@ -103,3 +103,77 @@ test.describe('no axe violations', () => {
     await expectNoViolations(page);
   });
 });
+
+test.describe('no axe violations in dialogs and overlays', () => {
+  test('side menu', async ({ page }) => {
+    await open(page, '/', /Hey Viome/);
+    await page.getByRole('button', { name: 'Open menu' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('address sheet', async ({ page }) => {
+    await open(page, '/', /Hey Viome/);
+    await page
+      .getByRole('button', { name: /change delivery address/ })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog', { name: 'Deliver to' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('Demo Mode panel', async ({ page }) => {
+    await open(page, '/', /Hey Viome/);
+    await page.getByRole('button', { name: 'Open menu' }).first().click();
+    await page.getByRole('button', { name: /Demo Mode/ }).click();
+    await expect(page.getByRole('dialog', { name: /Demo Mode/ })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('Filters', async ({ page }) => {
+    await open(page, '/results?q=burger', /burger/i);
+    await page
+      .getByRole('button', { name: /Filter/ })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog', { name: /Filter/ })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('Start a new order?', async ({ page }) => {
+    await open(page, DISH, 'Margherita');
+    await page.getByRole('button', { name: /Add to cart/ }).click();
+    await page.goto('/restaurants/burger-bistro');
+    await page
+      .getByRole('button', { name: /^Add .* to cart$/ })
+      .first()
+      .click();
+    await expect(page.getByRole('alertdialog', { name: 'Start a new order?' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('Added to cart sheet and cart bar', async ({ page }) => {
+    await open(page, '/restaurants/pansi-restaurant', 'Pansi Restaurant');
+    await page.getByRole('button', { name: 'Add Margherita to cart' }).click();
+    await expect(page.getByRole('region', { name: 'Cart' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('offline banner and Demo pill', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() =>
+      localStorage.setItem('food.demo.v1', JSON.stringify({ scenario: 'offline', latencyMs: 0 })),
+    );
+    await open(page, '/', /Hey Viome/);
+    await expect(page.getByText(/You're offline/)).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test('top bar suggestions (desktop)', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The top bar shows from 1024px');
+    await open(page, '/', /Hey Viome/);
+    await page.getByRole('banner').getByRole('searchbox').fill('burg');
+    await expect(page.getByRole('link', { name: /Burger Bistro/ })).toBeVisible();
+    await expectNoViolations(page);
+  });
+});
