@@ -173,6 +173,7 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 | `vite`, `vitest`, Testing Library, `jsdom` (dev) | Build tool and tests that share one configuration |
 | `typescript`, `typescript-eslint`, `eslint`, `prettier` (dev) | Types, linting, formatting |
 | `@playwright/test` (dev) | End-to-end flows in a real browser, at phone and desktop sizes |
+| `sharp` (dev, server) | Makes the card-size copies of the menu photos (`npm run photos:copies -w @food/server`); only needed when photos change |
 | `@axe-core/playwright` (dev) | Runs the axe accessibility rules inside those pages, so the audit is repeatable rather than a one-off |
 
 ## Troubleshooting
@@ -191,6 +192,9 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 | M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | Done, in four PRs |
 | M4 | Placing orders, Demo Mode failure scenarios, order status and history | Done: orders API, Place order, the status page, order history, Demo Mode with every §8.1 scenario, and Order again |
 | M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), an animated in-progress step on the order tracker (D13), accessibility audit, Playwright end-to-end flows | Done, in five PRs: equal confirm buttons (D12), the animated tracker step (D13), motion (dish cards expand into the dish page, dialogs ease out, the cart badge bumps, reduced motion fades), the desktop top bar (D11), Playwright flows with an axe audit of every screen and dialog, CI, and this README |
+| Performance | Caching and compression, first paint on phones, route splitting, a smooth first dish open, source maps (SPEC §1, Performance pass) | Done, in five PRs (#21 to #25) |
+| Photos | AI-generated photos (D14), each restaurant's dishes in its own style (D15), unique dish names and allergens (D16) | Done |
+| Review follow-ups | Fixes and SPEC updates from a whole-codebase review: domain errors in services, security headers, choice labels, the ⋯ menu, the cart sheet's exit, the desktop dish modal and cart drawer | Done, in seven PRs (#27 to #31, #33, #34) |
 
 D14 closes the photo decision (D10). From 1024px, a dish opened in the app shows as a modal over the screen it came from, and the cart as a drawer from the right (SPEC §10); a deep link, a reload or a phone opens them as pages.
 
@@ -198,6 +202,6 @@ D14 closes the photo decision (D10). From 1024px, a dish opened in the app shows
 
 Built with Claude Code, one milestone at a time, with a review stop after each:
 
-- **Spec first.** M1 wrote `docs/SPEC.md`: a review of the designs, the architecture, and every open question as a numbered decision (D1 to D9). Later decisions (D10 to D13) and changes were added as dated rows in its decision log, never edited in silently.
+- **Spec first.** M1 wrote `docs/SPEC.md`: a review of the designs, the architecture, and every open question as a numbered decision (D1 to D9). Later decisions (D10 onward) and changes were added as dated rows in its decision log, never edited in silently.
 - **Small pull requests.** Each milestone was split into PRs of a few small commits, each with screenshots or GIFs of what changed.
 - **Independent review.** A separate Claude session reviewed each PR against the spec, without seeing how it was written. It pushed one commit per finding and replied under each comment, and the PR description lists those fixes.

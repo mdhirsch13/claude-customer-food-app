@@ -45,16 +45,25 @@
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1.5px solid var(--line);
-  color: var(--muted);
+  color: var(--line-strong);
   transition: color var(--duration-fast);
 }
 
+/* Every star is solid, as in the Step 6 mock: light grey until chosen. */
+.star path {
+  fill: currentColor;
+}
+
+/* The chosen rating shows as orange stars, with no ring, as in the mock. The
+   darker edge gives them 3:1 against white (WCAG 1.4.11), which --brand alone
+   doesn't, and about 3.6:1 against the grey stars, so the rating doesn't rest
+   on hue alone. */
 .starFilled {
   color: var(--brand);
 }
 
-.star[aria-checked='true'] {
-  border-color: var(--brand-strong);
+.starFilled path {
+  stroke: var(--brand-strong);
 }
 
 .footer {
