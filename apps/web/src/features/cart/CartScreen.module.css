@@ -15,12 +15,32 @@
   padding: 0 var(--gutter) var(--space-6);
 }
 
+/* The restaurant always sits on its own line under the title. Side by side,
+   a longer count ("10 items") or name wrapped it onto a new line, and the
+   items below jumped just as the person was tapping + or remove. */
 .orderHeader {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: flex-start;
+  container-type: inline-size;
+}
+
+/* "Your order · 1000 items" is about 13.7em wide. Narrower than that (a small
+   phone, or large text), the title could wrap only once the count grows, so
+   the count always gets its own line there. The " · " stays for screen readers. */
+@container (max-width: 14em) {
+  .separator {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .count {
+    display: block;
+  }
 }
 
 .orderTitle {
