@@ -10,7 +10,7 @@ export function cartRoutes(scope: ForRequest) {
       throw new ApiError(422, 'VALIDATION', 'The request body must be JSON.');
     });
     const request = parseOrThrow(QuoteRequest, json);
-    const body: QuoteResponse = scope(c, request.items[0]).services.cart.quote(request);
+    const body: QuoteResponse = scope(c, request.items).services.cart.quote(request);
     return c.json(body);
   });
 }

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { orderQuery } from '../../api/orders';
 import { useDocumentTitle } from '../../lib/hooks';
+import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { ChevronRightIcon } from '../../ui/icons';
 import { LoadingRegion, Skeleton } from '../../ui/Skeleton';
@@ -10,6 +11,7 @@ import { ErrorState } from '../../ui/StatusPanel';
 import { ScreenHeader } from '../catalog/ScreenHeader';
 import { OrderTracker } from './OrderTracker';
 import { STATUS_HEADLINES, statusDetail } from './orderStatusText';
+import { useOrderAgain } from './useOrderAgain';
 import styles from './OrderStatusScreen.module.css';
 
 /**
@@ -118,14 +120,42 @@ function OrderDetails({ order, reconnecting }: { order: Order; reconnecting: boo
         </dl>
       </section>
 
-      <div className={styles.actions}>
-        <ButtonLink to="/" className={styles.home}>
-          Back to home
-        </ButtonLink>
-        <Link to="/orders" className={styles.allOrders}>
-          See all orders
-        </Link>
-      </div>
+      {order.isActive ? (
+        <div className={styles.actions}>
+          <ButtonLink to="/" className={styles.home}>
+            Back to home
+          </ButtonLink>
+          <Link to="/orders" className={styles.textLink}>
+            See all orders
+          </Link>
+        </div>
+      ) : (
+        <FinishedActions order={order} />
+      )}
     </>
+  );
+}
+
+/** Once an order is over, cancelled or not, the main action is to order it again. */
+function FinishedActions({ order }: { order: Order }) {
+  const { orderAgain, confirmDialog, error } = useOrderAgain(order);
+  return (
+    <div className={styles.actions}>
+      {error ? (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+      <Button block onClick={orderAgain}>
+        Order again
+      </Button>
+      {confirmDialog}
+      <Link to="/" className={styles.textLink}>
+        Back to home
+      </Link>
+      <Link to="/orders" className={styles.textLink}>
+        See all orders
+      </Link>
+    </div>
   );
 }

@@ -9,28 +9,44 @@ import { useCart } from './useCart';
 /** What went wrong, in words for the customer, and whether trying again can help. */
 export interface PlaceOrderFailure {
   message: string;
-  /** The order may or may not exist: retry with the same key to find out, never a new one. */
-  canRetry: boolean;
+  /**
+   * The retry button's words, or null when retrying can't help. A retry sends
+   * the same key: the order may exist, and the key finds it instead of placing another.
+   */
+  retry: string | null;
+  /** The order may exist: the main button checks for it rather than offering to place it. */
+  unsure?: boolean;
 }
 
 function describeFailure(error: unknown): PlaceOrderFailure {
   if (error instanceof ApiRequestError) {
     if (error.code === 'NETWORK') {
-      return { message: "You're offline. Your cart is saved.", canRetry: true };
+      return { message: "You're offline. Your cart is saved.", retry: 'Try again' };
+    }
+    // The order may have been placed: Check again sends the same key, which finds it if so.
+    if (error.code === 'TIMEOUT') {
+      return {
+        message: "We're not sure your order went through.",
+        retry: 'Check again',
+        unsure: true,
+      };
     }
     if (error.code === 'PRICE_CHANGED') {
       return {
         message:
           'Prices changed since you opened your cart. Check the new total, then place your order.',
-        canRetry: false,
+        retry: null,
       };
     }
     // 409 and 422 explain the cart's problem; the quote shows it on the lines.
     if (error.status === 409 || error.status === 422) {
-      return { message: error.message, canRetry: false };
+      return { message: error.message, retry: null };
     }
   }
-  return { message: "We couldn't place your order. Nothing was charged.", canRetry: true };
+  return {
+    message: "We couldn't place your order. Nothing was charged.",
+    retry: 'Try again',
+  };
 }
 
 /** The last attempt's body and key, per tab, so a reload can't lose the key. */
@@ -74,6 +90,9 @@ export function usePlaceOrder({ onRefused }: { onRefused: () => void }) {
 
   const mutation = useMutation<Order, unknown, { body: PlaceOrderRequest; key: string }>({
     mutationFn: ({ body, key }) => placeOrder(body, key),
+    // Send even when the device looks offline: a paused order would spin with no answer,
+    // then be placed unseen once the connection returns. A failed send says "You're offline".
+    networkMode: 'always',
     onSuccess: (order) => {
       queryClient.setQueryData(orderKeys.detail(order.id), order);
       void queryClient.invalidateQueries({ queryKey: orderKeys.all, exact: true });

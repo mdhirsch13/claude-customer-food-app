@@ -4,6 +4,7 @@ import {
   DEMO_LATENCY_HEADER,
   DEMO_SCENARIO_HEADER,
   ServerScenario,
+  type OrderStatus,
   type QuoteItem,
 } from '@food/shared';
 import type { Context, MiddlewareHandler } from 'hono';
@@ -20,10 +21,10 @@ export interface RequestScope {
 
 /**
  * Gives each request its services. With Demo Mode on and a scenario asked
- * for, they read an overlaid catalog; `cartItem` (the cart's first line)
+ * for, they read an overlaid catalog; `cartItems` (the cart's lines)
  * says the request is a quote or an order.
  */
-export type ForRequest = (c: Context, cartItem?: QuoteItem) => RequestScope;
+export type ForRequest = (c: Context, cartItems?: QuoteItem[]) => RequestScope;
 
 function scenarioOf(c: Context): ServerScenario | null {
   const parsed = ServerScenario.safeParse(c.req.header(DEMO_SCENARIO_HEADER));
@@ -57,6 +58,10 @@ export function failOrderIfAsked(scenario: ServerScenario | null) {
   }
 }
 
+/** restaurant_cancels: an order placed while it is on is cancelled when it would start preparing. */
+export const cancelAtStepFor = (scenario: ServerScenario | null): OrderStatus | null =>
+  scenario === 'restaurant_cancels' ? 'preparing' : null;
+
 export function forRequest(
   build: (catalog: CatalogRepository) => Services,
   catalog: CatalogRepository,
@@ -64,9 +69,9 @@ export function forRequest(
 ): ForRequest {
   const plain: RequestScope = { services: build(catalog), scenario: null };
   if (!demoMode) return () => plain;
-  return (c, cartItem) => {
+  return (c, cartItems) => {
     const scenario = scenarioOf(c);
     if (!scenario) return plain;
-    return { services: build(scenarioRepository(catalog, scenario, cartItem)), scenario };
+    return { services: build(scenarioRepository(catalog, scenario, cartItems)), scenario };
   };
 }
