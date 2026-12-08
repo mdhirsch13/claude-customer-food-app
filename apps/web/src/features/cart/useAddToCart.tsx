@@ -48,6 +48,13 @@ export function useAddToCart(onResult: (result: AddResult) => void) {
       open={pending !== null}
       onOpenChange={(open) => !open && setPending(null)}
       title="Start a new order?"
+      description={
+        <>
+          Your cart has items from <strong>{cart.restaurant?.name}</strong>. Adding this will clear
+          them.
+        </>
+      }
+      alert
       variant="center"
       onOpenAutoFocus={(event) => {
         // The safe choice gets focus, so Enter doesn't clear the cart (D1).
@@ -55,10 +62,6 @@ export function useAddToCart(onResult: (result: AddResult) => void) {
         keepButtonRef.current?.focus();
       }}
     >
-      <p className={styles.message}>
-        Your cart has items from <strong>{cart.restaurant?.name}</strong>. Adding this will clear
-        them.
-      </p>
       <div className={styles.actions}>
         <Button
           block

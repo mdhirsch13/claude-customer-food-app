@@ -107,3 +107,8 @@
     transform: translateX(-100%);
   }
 }
+
+.description {
+  color: var(--ink-2);
+  line-height: 1.6;
+}
