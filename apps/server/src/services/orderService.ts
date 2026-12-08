@@ -2,7 +2,7 @@
  * Placing and reading orders (SPEC §1, §6). An order is priced again with the
  * cart quote, so the server, not the device, decides what is charged.
  */
-import type { Order, OrderStatus, PlaceOrderRequest } from '@food/shared';
+import { choiceLabel, type Order, type OrderStatus, type PlaceOrderRequest } from '@food/shared';
 import { randomUUID } from 'node:crypto';
 import type { CatalogRepository } from '../db/repositories/catalogRepository';
 import type { OrderRow, OrdersRepository } from '../db/repositories/ordersRepository';
@@ -114,6 +114,7 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
       const optionsById = new Map(
         catalog.getOptions(request.items.flatMap((i) => i.optionIds)).map((o) => [o.id, o]),
       );
+      const groupsById = new Map(catalog.listOptionGroups(dishIds).map((g) => [g.id, g]));
       const id = randomUUID();
       orders.insert({
         id,
@@ -135,9 +136,10 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
           unitPriceCents: line.unitPriceCents,
           quantity: line.quantity,
           // Snapshot the label the cart showed ("Doneness: Medium"), not the bare option name.
-          options: line.optionIds.map((optionId, i) => {
+          options: line.optionIds.map((optionId) => {
             const option = optionsById.get(optionId)!;
-            return { id: option.id, name: line.optionNames[i]!, priceCents: option.price_cents };
+            const name = choiceLabel(groupsById.get(option.group_id)!, option.name);
+            return { id: option.id, name, priceCents: option.price_cents };
           }),
         })),
       });
