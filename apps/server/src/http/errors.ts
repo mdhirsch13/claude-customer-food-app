@@ -35,8 +35,6 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   INTERNAL: 500,
 };
 
-export { notFound } from '../services/errors';
-
 /** Parses input with a zod schema, or throws a 422 listing what was wrong. */
 export function parseOrThrow<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
   const result = schema.safeParse(input);
