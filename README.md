@@ -46,7 +46,7 @@ There is no kitchen, payment provider or flaky network to make things go wrong, 
 - **Slow network:** every response waits 1.5s or 5s, to show loading states.
 - **Scenario:** one failure at a time, such as the restaurant closing, an item selling out, prices going up, or the server failing to place the order. Each has a note saying what you'll see.
 
-While anything is on, a "Demo: …" pill shows at the top of every screen. Tap it to change or **Reset all**. Settings stay on this device only, and they reach the server as headers, so they never affect anyone else. To make the server ignore them, start it with `DEMO_MODE=false`.
+While anything is on, a "Demo: …" pill shows at the top of every screen. Tap it to change or **Reset all**. Settings stay on this device only, and they reach the server as headers, so they never affect anyone else. To make the server ignore them, start it with `DEMO_MODE=false` (`0` or `off` work too).
 
 ### Reset the data
 
