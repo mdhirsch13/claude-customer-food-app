@@ -646,7 +646,7 @@ All durations and easing curves live in `tokens.css` (and a matching TS constant
 
 > **2026-12-08 (perf, PR #22):** on phones, Home's header (menu, Deliver to, cart) is drawn at once, outside the cascade; only the greeting, search box and sections below it cascade in. When everything on the first frame started at opacity 0, Chrome could record no first contentful paint, and Lighthouse's mobile run failed with NO_FCP. Rule: never fade in everything on a screen's first frame; keep something contentful, such as the header, outside the cascade.
 
-> **2026-12-08 (asked by Maxwell after PR 26):** the cart pill stays on top of the dish picture's expand and its return. It has its own view transition layer (`cart-bar`) above `dish-image`, and coming back to a page with it, it shows solid at once instead of fading in under the picture.
+> **2026-12-08 (asked by Maxwell after PR 26):** the cart pill stays on top of the dish picture's expand and its return. It has its own view transition layer (`cart-bar`) above `dish-image`, and coming back to a page with it, it shows solid at once instead of fading in under the picture. On phones the dish's order panel has its own layer too (`dish-order-panel`), and going Back it leaves at once, so it doesn't show above the pill while the page cross-fades.
 
 ---
 
