@@ -662,6 +662,8 @@ Target: **WCAG 2.2 AA**, checked with axe in Playwright tests and a manual Voice
 - **Skip link:** the first Tab on every screen reaches "Skip to content", which moves focus to the screen's main content past the header and top bar.
 - **Sticky headers:** the app shell publishes its sticky header's height as `--sticky-top`, so sticky section headers and scroll targets sit below it instead of under it.
 
+> **2026-12-08 (asked by Maxwell after PR 26):** in Filters, the checked rating star no longer gets its own orange ring, which stayed after a tap and isn't in the Step 6 mock. Every star is solid, as in the mock: light grey (`--line-strong`) until chosen, then orange with a `--brand-strong` edge up to the chosen one, so the rating shows by lightness as well as hue (the edge is about 3.6:1 against the grey). Keyboard focus still shows the `:focus-visible` ring.
+
 ---
 
 ## 10. Desktop-width layout
