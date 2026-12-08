@@ -144,5 +144,5 @@
 
 .home {
   align-self: stretch;
-  text-align: center;
+  justify-content: center;
 }
