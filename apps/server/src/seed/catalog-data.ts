@@ -102,7 +102,8 @@ export const ingredients: SeedIngredient[] = [
   { id: 'lemon', name: 'Lemon', icon: '🍋' },
   { id: 'coffee', name: 'Coffee', icon: '☕' },
   { id: 'ice', name: 'Ice', icon: '🧊' },
-  { id: 'sausage', name: 'Sausage', icon: '🌭' },
+  { id: 'pork', name: 'Pork', icon: '🐖' },
+  { id: 'turkey', name: 'Turkey', icon: '🦃' },
   { id: 'peanut', name: 'Peanut', icon: '🥜' },
   { id: 'olive', name: 'Olive', icon: '🫒' },
 ];
@@ -202,7 +203,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Beef patty with pepper jack, fresh and pickled jalapeños, chipotle mayo and charred onions. Brings the heat.',
       priceCents: 1199,
-      ingredients: ['beef', 'peppers', 'cheese!', 'onion', 'bun!'],
+      ingredients: ['beef', 'peppers', 'cheese!', 'egg!', 'onion', 'bun!'],
       optionGroups: burgerOptions,
     },
     {
@@ -222,7 +223,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'House-made black bean and quinoa patty with avocado, lettuce, tomato and lemon-herb mayo.',
       priceCents: 1149,
-      ingredients: ['avocado', 'lettuce', 'tomato', 'egg!', 'bun!'],
+      ingredients: ['avocado', 'lettuce', 'tomato', 'egg!', 'lemon', 'bun!'],
       optionGroups: [burgerOptions[1]!],
     },
   ],
@@ -245,7 +246,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Tomato sauce, mozzarella and a generous layer of cup-and-char pepperoni with a drizzle of hot honey.',
       priceCents: 1299,
-      ingredients: ['dough!', 'tomato', 'cheese!', 'sausage', 'peppers'],
+      ingredients: ['dough!', 'tomato', 'cheese!', 'pork', 'peppers'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 150 })),
       optionGroups: pizzaOptions,
     },
@@ -256,7 +257,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Tomato sauce, fresh mozzarella, folds of cured ham and roasted mushrooms on a blistered crust.',
       priceCents: 1399,
-      ingredients: ['dough!', 'tomato', 'cheese!', 'mushroom', 'garlic'],
+      ingredients: ['dough!', 'tomato', 'cheese!', 'pork', 'mushroom', 'garlic'],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 250 })),
       optionGroups: pizzaOptions,
     },
@@ -274,9 +275,19 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       slug: 'veggie-supreme-pizza',
       name: 'Veggie Supreme',
       tagline: 'Peppers, olives, mushrooms',
-      description: 'Roasted peppers, olives, mushrooms, red onion and tomato on a garlic-oil base.',
+      description:
+        'Roasted peppers, olives, mushrooms, red onion, tomato and mozzarella on a garlic-oil base.',
       priceCents: 1299,
-      ingredients: ['dough!', 'peppers', 'olive', 'mushroom', 'onion', 'cheese!'],
+      ingredients: [
+        'dough!',
+        'peppers',
+        'olive',
+        'mushroom',
+        'onion',
+        'tomato',
+        'garlic',
+        'cheese!',
+      ],
       sizes: pizzaSizes.map((s) => ({ ...s, priceCents: s.priceCents + 100 })),
       optionGroups: pizzaOptions,
     },
@@ -288,24 +299,25 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Mustard, ketchup, relish',
       description: 'All-beef frank in a steamed bun with yellow mustard, ketchup and sweet relish.',
       priceCents: 599,
-      ingredients: ['sausage', 'bun!', 'pickles', 'onion'],
+      ingredients: ['beef', 'pickles', 'bun!'],
     },
     {
       slug: 'chili-cheese-dog',
       name: 'Chili Cheese Dog',
       tagline: 'Beef chili, cheddar',
-      description: 'Grilled frank smothered in slow-cooked beef chili and shredded cheddar.',
+      description:
+        'Grilled all-beef frank smothered in slow-cooked beef chili and shredded cheddar.',
       priceCents: 799,
-      ingredients: ['sausage', 'beef', 'cheese!', 'onion', 'bun!'],
+      ingredients: ['beef', 'cheese!', 'onion', 'bun!'],
     },
     {
       slug: 'chicago-dog',
       name: 'Chicago Dog',
       tagline: 'Dragged through the garden',
       description:
-        'Poppy-seed bun, mustard, relish, onion, tomato, pickle spear, sport peppers and celery salt.',
+        'All-beef frank on a poppy-seed bun with mustard, relish, onion, tomato, pickle spear, sport peppers and celery salt.',
       priceCents: 749,
-      ingredients: ['sausage', 'tomato', 'pickles', 'peppers', 'onion', 'salt', 'bun!'],
+      ingredients: ['beef', 'tomato', 'pickles', 'peppers', 'onion', 'salt', 'bun!'],
     },
     {
       slug: 'seattle-dog',
@@ -314,15 +326,16 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       description:
         'Split and griddled all-beef frank with cream cheese, sweet grilled onions and sliced jalapeños on a toasted bun.',
       priceCents: 749,
-      ingredients: ['sausage', 'cheese!', 'onion', 'peppers', 'bun!'],
+      ingredients: ['beef', 'cheese!', 'onion', 'peppers', 'bun!'],
     },
     {
       slug: 'bratwurst',
       name: 'Beer Bratwurst',
       tagline: 'Sauerkraut, grain mustard',
-      description: 'Beer-simmered bratwurst on a pretzel roll with sauerkraut and grain mustard.',
+      description:
+        'Beer-simmered pork bratwurst on a pretzel roll with sauerkraut and grain mustard.',
       priceCents: 899,
-      ingredients: ['sausage', 'onion', 'bun!'],
+      ingredients: ['pork', 'bun!'],
     },
   ],
   sandwich: [
@@ -332,7 +345,7 @@ export const dishTemplates: Record<string, SeedDishTemplate[]> = {
       tagline: 'Turkey, bacon, avocado',
       description: 'Roast turkey, crispy bacon, avocado, lettuce and tomato on toasted sourdough.',
       priceCents: 1149,
-      ingredients: ['chicken', 'bacon', 'avocado', 'lettuce', 'tomato', 'bun!'],
+      ingredients: ['turkey', 'bacon', 'avocado', 'lettuce', 'tomato', 'bun!'],
     },
     {
       slug: 'grilled-cheese',
@@ -793,7 +806,7 @@ export const restaurants: SeedRestaurant[] = [
     id: 'cafecafachino',
     name: 'Cafecafachino',
     description:
-      "A cosy café with oversized sandwiches, all-day breakfast burgers and a dessert case you can't ignore.",
+      "A cosy café with oversized sandwiches, a proper burger and a dessert case you can't ignore.",
     rating: 3.8,
     ratingCount: 154,
     priceLevel: 2,
