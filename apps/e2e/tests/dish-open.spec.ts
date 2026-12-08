@@ -86,13 +86,24 @@ test('Back from a dish brings the cart pill back solid, without fading it in aga
   await expect(page.getByRole('heading', { level: 1, name: 'Margherita' })).toBeVisible();
   await expect(pill).toBeHidden();
 
-  // Track the pill's opacity on every frame from the moment it is back.
+  // Track the pill on every frame from the moment it is back: its opacity, and
+  // while the view transition runs, the layer it is drawn in.
   await page.evaluate(() => {
-    const w = window as unknown as { pillOpacities: number[] };
+    const w = window as unknown as { pillOpacities: number[]; pillLayers: string[] };
     w.pillOpacities = [];
+    w.pillLayers = [];
+    const root = document.documentElement;
     const sample = () => {
       const dock = document.querySelector('a[href="/cart"]')?.parentElement;
-      if (dock) w.pillOpacities.push(Number(getComputedStyle(dock).opacity));
+      if (dock) {
+        w.pillOpacities.push(Number(getComputedStyle(dock).opacity));
+        if (root.matches(':active-view-transition')) {
+          const name = getComputedStyle(dock).viewTransitionName;
+          const z = getComputedStyle(root, `::view-transition-group(${name})`).zIndex;
+          const fade = getComputedStyle(root, `::view-transition-new(${name})`).animationName;
+          w.pillLayers.push(`${name} z=${z} fade=${fade}`);
+        }
+      }
       if (w.pillOpacities.length < 60) requestAnimationFrame(sample);
     };
     sample();
@@ -106,4 +117,12 @@ test('Back from a dish brings the cart pill back solid, without fading it in aga
     () => (window as unknown as { pillOpacities: number[] }).pillOpacities,
   );
   expect(Math.min(...opacities)).toBe(1);
+
+  // The bug itself: without its own layer stacked above the dish picture, the
+  // pill is flattened into the page and the picture flies over it.
+  const layers = await page.evaluate(
+    () => (window as unknown as { pillLayers: string[] }).pillLayers,
+  );
+  expect(layers.length).toBeGreaterThan(0);
+  expect(new Set(layers)).toEqual(new Set(['cart-bar z=1 fade=none']));
 });
