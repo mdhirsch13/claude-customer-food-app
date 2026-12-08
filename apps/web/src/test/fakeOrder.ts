@@ -30,7 +30,7 @@ export function fakeOrder(
         optionIds: [73],
         name: 'Margherita',
         sizeLabel: '16″',
-        optionNames: ['Classic'],
+        optionNames: ['Crust: Classic'],
         unitPriceCents: 2299,
         quantity: 2,
       },
