@@ -29,6 +29,28 @@
   background: var(--brand);
 }
 
+/* D13: the line from the last done step toward the one underway fills, again and again. */
+.step[data-leads-on]:not(:last-child)::after {
+  background:
+    linear-gradient(var(--brand), var(--brand)) top / 100% 0% no-repeat,
+    var(--line);
+  animation: fill-line 1.6s var(--ease-out) infinite;
+}
+
+@keyframes fill-line {
+  0% {
+    background-size:
+      100% 0%,
+      auto;
+  }
+  70%,
+  100% {
+    background-size:
+      100% 100%,
+      auto;
+  }
+}
+
 .dot {
   display: grid;
   place-items: center;
@@ -52,6 +74,40 @@
 .step[data-cancelled] .dot {
   border-color: var(--danger);
   background: var(--danger);
+}
+
+/* D13: the step underway has an orange ring that pulses outward. */
+.step[data-underway] {
+  color: var(--ink);
+}
+
+.step[data-underway] .dot {
+  border-color: var(--brand-strong);
+  animation: pulse-ring 1.6s var(--ease-out) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 118 34 / 0.45);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 10px rgb(255 118 34 / 0);
+  }
+}
+
+/* Reduced motion: a still ring instead (D13). Set here because the global
+   rule would otherwise loop these animations every millisecond. */
+@media (prefers-reduced-motion: reduce) {
+  .step[data-leads-on]:not(:last-child)::after {
+    animation: none;
+    background: var(--line);
+  }
+
+  .step[data-underway] .dot {
+    animation: none;
+    box-shadow: 0 0 0 4px var(--brand-soft);
+  }
 }
 
 .step[aria-current='step'] .label {

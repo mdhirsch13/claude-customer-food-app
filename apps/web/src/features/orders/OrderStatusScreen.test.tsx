@@ -46,10 +46,13 @@ describe('OrderStatusScreen', () => {
     expect(steps.map((s) => s.textContent)).toEqual([
       expect.stringContaining('Confirmed'),
       expect.stringContaining('Preparing'),
-      'On the wayNot yet',
+      'On the wayIn progress',
       'DeliveredNot yet',
     ]);
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    // D13: the next step is underway, and the line from the current one leads to it.
+    expect(steps.map((s) => s.hasAttribute('data-underway'))).toEqual([false, false, true, false]);
+    expect(steps.map((s) => s.hasAttribute('data-leads-on'))).toEqual([false, true, false, false]);
 
     expect(screen.getByText('16″, Classic')).toBeInTheDocument();
     expect(screen.getAllByText('$45.98')).toHaveLength(2); // the line, and the subtotal
@@ -68,6 +71,9 @@ describe('OrderStatusScreen', () => {
     expect(
       screen.getByText("Pansi Restaurant cancelled your order. You haven't been charged."),
     ).toBeInTheDocument();
+    // Nothing is underway once the order is over (D13).
+    const tracker = screen.getByRole('list', { name: 'Order progress' });
+    expect(tracker.querySelector('[data-underway], [data-leads-on]')).toBeNull();
   });
 
   it('Order again fills the cart with the order and opens it', async () => {
