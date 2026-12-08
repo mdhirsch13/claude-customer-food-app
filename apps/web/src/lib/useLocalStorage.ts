@@ -34,11 +34,12 @@ function readRaw(key: string): string | null {
   }
 }
 
+/** The setter returns false when the value couldn't be saved. */
 export function useLocalStorage<T>(
   key: string,
   fallback: T,
   validate: (value: unknown) => value is T,
-): [T, (next: T | ((prev: T) => T)) => void] {
+): [T, (next: T | ((prev: T) => T)) => boolean] {
   // Cache the raw string so getSnapshot returns a stable value between renders.
   const raw = useSyncExternalStore(
     subscribe,
@@ -52,12 +53,14 @@ export function useLocalStorage<T>(
     (next: T | ((prev: T) => T)) => {
       const current = parse(readRaw(key), fallback, validate);
       const resolved = typeof next === 'function' ? (next as (prev: T) => T)(current) : next;
+      let saved = true;
       try {
         localStorage.setItem(key, JSON.stringify(resolved));
       } catch {
-        // Storage unavailable: the change lives for this render only.
+        saved = false; // storage blocked or full: nothing changed
       }
       notify();
+      return saved;
     },
     [key, fallback, validate],
   );

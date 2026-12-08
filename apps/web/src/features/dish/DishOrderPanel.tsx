@@ -28,9 +28,11 @@ export function DishOrderPanel({
 }) {
   const [added, setAdded] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const { add, confirmDialog } = useAddToCart((message) => {
-    setAnnouncement(message);
-    setAdded(true);
+  const [error, setError] = useState('');
+  const { add, confirmDialog } = useAddToCart(({ added, message }) => {
+    setAnnouncement(added ? message : '');
+    setError(added ? '' : message);
+    setAdded(added);
   });
   const missing = missingRequiredGroups(dish, selection);
   const closed = !dish.restaurant.isOpen;
@@ -101,6 +103,9 @@ export function DishOrderPanel({
       <Button block disabled={blocker !== null} onClick={addToCart}>
         {blocker ?? (added ? 'Added to cart' : 'Add to cart')}
       </Button>
+      <p className={styles.error} role="alert">
+        {error}
+      </p>
       <p className="visually-hidden" role="status">
         {announcement}
       </p>

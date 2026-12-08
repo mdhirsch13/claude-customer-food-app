@@ -8,23 +8,33 @@ import styles from './useAddToCart.module.css';
 
 type AddAction = Extract<CartAction, { type: 'add' }>;
 
+export type AddResult = { added: boolean; message: string };
+
 /**
  * Adds to the cart, asking first when the cart holds another restaurant's
  * items (D1). Render `confirmDialog` next to the button that calls `add`.
- * `onAdded` gets the announcement text, e.g. "Added Margherita to cart. 2 items, $37.98".
+ * `onResult` gets what happened, e.g. "Added Margherita to cart. 2 items, $37.98",
+ * or `added: false` when the cart couldn't be saved on this device.
  */
-export function useAddToCart(onAdded: (message: string) => void) {
+export function useAddToCart(onResult: (result: AddResult) => void) {
   const { cart, dispatch } = useCart();
   const [pending, setPending] = useState<AddAction | null>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
 
   function commit(action: AddAction) {
     const next = cartReducer(cart, action);
-    dispatch(action);
+    if (!dispatch(action)) {
+      onResult({
+        added: false,
+        message: "Couldn't save your cart on this device. Check that site storage is allowed.",
+      });
+      return;
+    }
     const count = itemCount(next);
-    onAdded(
-      `Added ${action.line.snapshot.name} to cart. ${count} ${count === 1 ? 'item' : 'items'}, ${formatCents(estimatedSubtotalCents(next))}`,
-    );
+    onResult({
+      added: true,
+      message: `Added ${action.line.snapshot.name} to cart. ${count} ${count === 1 ? 'item' : 'items'}, ${formatCents(estimatedSubtotalCents(next))}`,
+    });
   }
 
   function add(action: AddAction) {
