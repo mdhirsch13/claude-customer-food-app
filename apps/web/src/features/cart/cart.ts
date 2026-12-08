@@ -44,7 +44,9 @@ export type CartAction =
   | { type: 'add'; restaurant: { id: string; name: string }; line: NewLine }
   | { type: 'setQuantity'; key: string; quantity: number }
   | { type: 'remove'; key: string }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  /** A new cart holding just these lines, e.g. from a past order (Order again). */
+  | { type: 'refill'; restaurant: { id: string; name: string }; lines: NewLine[] };
 
 export function lineKey(dishId: string, sizeId: number | null, optionIds: number[]): string {
   return [dishId, sizeId ?? '-', [...optionIds].sort((a, b) => a - b).join(',')].join('|');
@@ -100,6 +102,12 @@ export function cartReducer(cart: Cart, action: CartAction): Cart {
     }
     case 'clear':
       return EMPTY_CART;
+    case 'refill':
+      // Each line is added as if picked again, so the same merging and limits apply.
+      return action.lines.reduce(
+        (next, line) => cartReducer(next, { type: 'add', restaurant: action.restaurant, line }),
+        EMPTY_CART,
+      );
   }
 }
 
