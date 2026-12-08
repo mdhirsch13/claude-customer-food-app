@@ -24,3 +24,18 @@
 .skipLink:focus {
   top: var(--space-4);
 }
+
+/* Phone: no box of its own, so the offline banner and the reset notice stick
+   on their own as before. Desktop: they stick together with the top bar. */
+.top {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: block;
+  }
+}

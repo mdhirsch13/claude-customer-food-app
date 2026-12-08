@@ -38,7 +38,10 @@ export function SearchScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScreenHeader title={<h1 className={styles.title}>Search</h1>} actions={<CartButton />} />
+      <ScreenHeader
+        title={<h1 className={styles.title}>Search</h1>}
+        actions={<CartButton className="phone-only" />}
+      />
 
       <div className={styles.body}>
         <form role="search" onSubmit={onSubmit} className={styles.form}>
