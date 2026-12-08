@@ -32,51 +32,13 @@
   font-size: 1.75rem;
 }
 
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: #fff;
-}
-
-/* 44px targets around the mock's small round buttons. */
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 50%;
-  color: #fff;
-}
-
-.stepper button > svg {
-  box-sizing: content-box;
-  padding: 4px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.18);
-}
-
-.stepper button:disabled {
-  opacity: 0.4;
-}
-
-.stepper output {
-  min-width: 24px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.note {
+.notice {
   margin-top: calc(var(--space-2) * -1);
-  /* --muted is 4.47:1 on --surface-2; --ink-2 passes AA. */
-  color: var(--ink-2);
+  color: var(--danger);
   font-size: var(--text-sm);
   text-align: center;
 }
 
-.note:empty {
+.notice:empty {
   display: none;
 }
