@@ -21,5 +21,6 @@ test('focus never lands behind the offline banner (WCAG 2.4.11)', async ({ page 
 
   const bannerBox = (await banner.boundingBox())!;
   const buttonBox = (await remove.boundingBox())!;
-  expect(buttonBox.y).toBeGreaterThanOrEqual(bannerBox.y + bannerBox.height - 1);
+  // The focus ring (4px outside the button) clears the banner too.
+  expect(buttonBox.y - 4).toBeGreaterThanOrEqual(bannerBox.y + bannerBox.height - 1);
 });
