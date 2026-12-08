@@ -1,4 +1,5 @@
 import type { ServerScenario } from '@food/shared';
+import type { DemoSettings } from '../../lib/demoMode';
 
 /** What each scenario is called in the panel, and what a tester will see (SPEC §8.1). */
 export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = [
@@ -46,3 +47,13 @@ export const SCENARIOS: { id: ServerScenario; label: string; note: string }[] = 
 
 export const scenarioLabel = (id: ServerScenario) =>
   SCENARIOS.find((s) => s.id === id)?.label ?? id;
+
+/** What is on, such as "Restaurant closed · 5s delay", for the pill and the side menu. */
+export function demoSummary(settings: DemoSettings): string {
+  return [
+    settings.scenario ? scenarioLabel(settings.scenario) : null,
+    settings.latencyMs > 0 ? `${settings.latencyMs / 1000}s delay` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}

@@ -3,7 +3,7 @@ import { Dialog } from '../../ui/Dialog';
 import { isDemoActive, useDemoMode } from '../../lib/demoMode';
 import { ChevronRightIcon } from '../../ui/icons';
 import { setDemoSheetOpen } from '../demo/demoSheet';
-import { scenarioLabel } from '../demo/scenarios';
+import { demoSummary } from '../demo/scenarios';
 import styles from './SideMenu.module.css';
 
 /** Side drawer from the Home menu button (SPEC §1). */
@@ -20,11 +20,7 @@ export function SideMenu({
   onChangeAddress: () => void;
 }) {
   const [demo] = useDemoMode();
-  const demoDetail = !isDemoActive(demo)
-    ? 'Off'
-    : demo.scenario
-      ? scenarioLabel(demo.scenario)
-      : `${demo.latencyMs / 1000}s delay`;
+  const demoDetail = isDemoActive(demo) ? demoSummary(demo) : 'Off';
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Menu" variant="drawer">
       <ul className={styles.items}>
