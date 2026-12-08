@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { openDatabase } from '../db/connection';
 import { seedDatabase } from '../seed/seed';
-import { installedPhotoUrl, mountStatic } from './static';
+import { acceptedEncodings, installedPhotoUrl, mountStatic } from './static';
 
 const root = mkdtempSync(join(tmpdir(), 'food-static-'));
 const imagesDir = join(root, 'images');
@@ -67,6 +67,22 @@ describe('static files', () => {
     expect(res.headers.get('Content-Type')).toMatch(/javascript/);
     expect(res.headers.get('Vary')).toMatch(/Accept-Encoding/);
     expect(await res.text()).toBe('brotli bytes');
+  });
+
+  it('still compresses when Accept-Encoding has q-values, and honours q=0', async () => {
+    const res = await app.request('/assets/app.js', {
+      headers: { 'Accept-Encoding': 'br;q=1.0, gzip;q=0.8' },
+    });
+    expect(res.headers.get('Content-Encoding')).toBe('br');
+    const refused = await app.request('/assets/app.js', {
+      headers: { 'Accept-Encoding': 'br;q=0, identity' },
+    });
+    expect(refused.headers.get('Content-Encoding')).toBeNull();
+    expect(acceptedEncodings('gzip;q=0.8, BR ; q=1, zstd;q=0.000, deflate')).toEqual([
+      'gzip',
+      'br',
+      'deflate',
+    ]);
   });
 
   it('marks the plain copy as varying by encoding too, so shared caches keep both', async () => {
