@@ -29,7 +29,7 @@ Notes for Claude Code (and anyone else) working in this repo. The product and ar
 ## Photos
 
 - Every dish on every menu has its own photo at `apps/server/public/images/dishes/<restaurant>/<slug>.webp`, in that restaurant's style (D15). A seed test checks it.
-- Photo rules: no side drinks, plain unseeded buns unless the description names seeds, and every named ingredient visible.
+- Photo rules: no side drinks, plain unseeded buns unless the description names seeds, and every named ingredient visible (D19).
 - The prompts that made the photos are in [`docs/prompts/`](docs/prompts/README.md), and the generators are credited in `apps/server/public/images/CREDITS.md`.
 
 ## Pull requests
