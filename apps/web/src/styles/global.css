@@ -147,3 +147,10 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* Shown below 1024px only: the desktop top bar (SPEC §10) carries these there. */
+@media (min-width: 1024px) {
+  .phone-only {
+    display: none !important;
+  }
+}
