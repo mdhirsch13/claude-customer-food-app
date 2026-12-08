@@ -36,7 +36,7 @@ describe('seed data', () => {
       .prepare('SELECT DISTINCT ingredient_id FROM dish_ingredients WHERE is_allergen = 1')
       .pluck()
       .all() as string[];
-    const containsMajorAllergen = ['egg', 'milk', 'peanut', 'wheat'];
+    const containsMajorAllergen = ['egg', 'fish', 'milk', 'peanut', 'tree-nuts', 'wheat'];
     expect(flagged.filter((id) => !containsMajorAllergen.includes(id))).toEqual([]);
   });
 
