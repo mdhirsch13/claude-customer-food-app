@@ -1,7 +1,11 @@
-.screen {
+.screen,
+.content {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+.screen {
   padding: 0 var(--gutter) var(--space-7);
 }
 

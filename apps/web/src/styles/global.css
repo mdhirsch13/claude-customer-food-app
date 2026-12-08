@@ -92,7 +92,9 @@ img {
   border: 0;
 }
 
-/* Page content cascades in (Home annotation, SPEC §11). */
+/* Page content cascades in (Home annotation, SPEC §11). Never put .cascade
+   on a whole screen: keep something contentful (the header) outside it, or
+   Chrome may record no first paint and Lighthouse mobile fails with NO_FCP. */
 @keyframes rise-in {
   from {
     opacity: 0;
