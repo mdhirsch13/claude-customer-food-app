@@ -641,7 +641,7 @@ Fictional, generated once and committed as TypeScript fixtures in `apps/server/s
 - **8 categories:** Burger, Pizza, Hot Dog, Sandwich, Chicken, Salad, Dessert, Drinks.
 - **~14 restaurants** reusing the mock's names (Rose Garden Restaurant, Burger Bistro, Tasty Treat Gallery, Pansi Restaurant, American Spicy Burger Shop, Cafenio Coffee Club, Kaji Firm Kitchen, Kabab Restaurant, Uttora Coffee House...), with varied ratings (3.8 to 4.9), fees (Free to $3.99), times (10 to 45 min), price levels and offer flags so every filter combination has results, and one closed restaurant.
 - **~8 to 10 dishes per restaurant**, realistic prices, 3 to 6 ingredients each, sizes only on pizzas (10″/14″/16″) and fountain sodas (S/M/L) per D5, a few option groups on burgers and pizzas (D8), a handful marked popular, **one sold out**.
-- **Images (D9):** one royalty-free hero photo per restaurant, one per distinct dish (shared across restaurants where the dish is the same kind), one icon per category. A restaurant's carousel is its hero plus photos of 2 to 4 of its dishes. Converted to WebP at 400w and 800w.
+- **Images (D9):** one royalty-free hero photo per restaurant, one per distinct dish (shared across restaurants where the dish is the same kind), one icon per category. A restaurant's carousel is its hero plus photos of 2 to 4 of its dishes, at least one from each category it offers (asked by Maxwell, 2026-12-08). Converted to WebP at 400w and 800w.
 - **3 delivery addresses** (client-side constant).
 
 ---

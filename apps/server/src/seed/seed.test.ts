@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSchema, isSchemaCurrent, openDatabase } from '../db/connection';
-import { menuPrice, seedDatabase } from './seed';
+import { restaurants } from './catalog-data';
+import { carouselDishes, menuPrice, seedDatabase } from './seed';
 
 describe('seed data', () => {
   const db = openDatabase(':memory:');
@@ -34,6 +35,32 @@ describe('seed data', () => {
       .all() as string[];
     const containsMajorAllergen = ['bun', 'cheese', 'dough', 'egg', 'milk', 'peanut'];
     expect(flagged.filter((id) => !containsMajorAllergen.includes(id))).toEqual([]);
+  });
+
+  it('shows a dish from every category a restaurant offers in its carousel', () => {
+    const categoriesInCarousel = db.prepare(
+      `SELECT DISTINCT d.category_id FROM restaurant_images i
+       JOIN dishes d ON d.restaurant_id = i.restaurant_id
+         AND i.url = '/images/dishes/' || substr(d.id, instr(d.id, '--') + 2) || '.webp'
+       WHERE i.restaurant_id = ?`,
+    );
+    for (const r of restaurants) {
+      const shown = categoriesInCarousel.pluck().all(r.id) as string[];
+      expect(shown.sort(), r.id).toEqual([...r.categories].sort());
+      const dishSlides = count(
+        `SELECT COUNT(*) FROM restaurant_images WHERE restaurant_id = '${r.id}' AND position > 0`,
+      );
+      expect(dishSlides, r.id).toBeGreaterThanOrEqual(2);
+      expect(dishSlides, r.id).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('tops the carousel up to three dishes and never repeats one', () => {
+    for (const r of restaurants) {
+      const slugs = carouselDishes(r);
+      expect(new Set(slugs).size, r.id).toBe(slugs.length);
+      expect(slugs.length, r.id).toBe(Math.min(Math.max(r.categories.length, 3), r.dishes.length));
+    }
   });
 
   it('is idempotent: seeding twice gives the same data', () => {
