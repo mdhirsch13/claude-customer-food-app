@@ -44,7 +44,7 @@ export function useOverlayLink(extraState?: object) {
   return overlayOptions(useLocation(), useMediaQuery(DESKTOP_QUERY), extraState);
 }
 
-/** navigate() for a screen that opens over this one on desktop, like `useOverlayLink` (quick add's details). */
+/** navigate() for a screen that opens over this one on desktop, like `useOverlayLink` (quick add's details, Order again's cart). */
 export function useOverlayNavigate() {
   const navigate = useNavigate();
   const location = useLocation();
