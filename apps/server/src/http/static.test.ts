@@ -18,6 +18,7 @@ beforeAll(() => {
   mkdirSync(join(webDistDir, 'assets'), { recursive: true });
   writeFileSync(join(webDistDir, 'index.html'), '<!doctype html><title>app</title>');
   writeFileSync(join(webDistDir, 'assets', 'app.js'), 'console.log(1)');
+  writeFileSync(join(webDistDir, 'assets', 'app.js.br'), 'brotli bytes');
 
   const db = openDatabase(':memory:');
   seedDatabase(db);
@@ -52,6 +53,14 @@ describe('static files', () => {
       expect((await app.request(path)).headers.get('Cache-Control')).toBe('no-cache');
     }
     expect((await app.request('/assets/missing.js')).headers.get('Cache-Control')).toBeNull();
+  });
+
+  it("sends the build's Brotli copy to browsers that accept it", async () => {
+    const res = await app.request('/assets/app.js', { headers: { 'Accept-Encoding': 'gzip, br' } });
+    expect(res.headers.get('Content-Encoding')).toBe('br');
+    expect(res.headers.get('Content-Type')).toMatch(/javascript/);
+    expect(res.headers.get('Vary')).toMatch(/Accept-Encoding/);
+    expect(await res.text()).toBe('brotli bytes');
   });
 
   it('serves built assets, and the app page for any other navigation', async () => {
