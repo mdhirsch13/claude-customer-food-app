@@ -30,10 +30,10 @@ const PHOTO_WIDTHS = {
 /**
  * A srcset offering a bundled dish or restaurant photo and its card-size copy
  * (`<name>.<width>w.webp` beside it), so small cards don't decode the full
- * photo. Null for any other picture.
+ * photo. Dish photos may sit in a restaurant's folder. Null for any other picture.
  */
 export function photoSrcSet(src: string): string | null {
-  const match = /^\/images\/(dishes|restaurants)\/([^/.]+)\.webp$/.exec(src);
+  const match = /^\/images\/(dishes|restaurants)\/(?:[^/.]+\/)?[^/.]+\.webp$/.exec(src);
   if (!match) return null;
   const widths = PHOTO_WIDTHS[match[1] as keyof typeof PHOTO_WIDTHS];
   const base = src.slice(0, -'.webp'.length);

@@ -43,6 +43,9 @@ describe('photoSrcSet', () => {
     expect(photoSrcSet('/images/dishes/smokin-burger.webp')).toBe(
       '/images/dishes/smokin-burger.600w.webp 600w, /images/dishes/smokin-burger.webp 1200w',
     );
+    expect(photoSrcSet('/images/dishes/rose-garden/smokin-burger.webp')).toBe(
+      '/images/dishes/rose-garden/smokin-burger.600w.webp 600w, /images/dishes/rose-garden/smokin-burger.webp 1200w',
+    );
     expect(photoSrcSet('/images/restaurants/rose-garden.webp')).toBe(
       '/images/restaurants/rose-garden.800w.webp 800w, /images/restaurants/rose-garden.webp 1600w',
     );

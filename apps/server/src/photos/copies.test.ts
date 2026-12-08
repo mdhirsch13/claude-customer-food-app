@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { config } from '../config';
 import { CARD_COPY_WIDTHS, COPIES_MANIFEST, copyName, isCopy, sha256 } from './copies';
@@ -23,7 +23,9 @@ const HOW_TO_FIX = 'run `npm run photos:copies -w @food/server`';
 
 describe.each(Object.entries(CARD_COPY_WIDTHS))('card-size copies of %s', (folder, width) => {
   const dir = join(config.imagesDir, folder);
-  const files = readdirSync(dir).filter((f) => f.endsWith('.webp'));
+  const files = readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map((f) => f.split(sep).join('/'))
+    .filter((f) => f.endsWith('.webp'));
   const photos = files.filter((f) => !isCopy(f));
 
   it(`has a ${width}px copy of every photo, made from the photo as it is now`, () => {
