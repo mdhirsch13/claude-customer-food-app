@@ -4,6 +4,7 @@ import {
   DEMO_LATENCY_HEADER,
   DEMO_SCENARIO_HEADER,
   ServerScenario,
+  type OrderStatus,
   type QuoteItem,
 } from '@food/shared';
 import type { Context, MiddlewareHandler } from 'hono';
@@ -56,6 +57,10 @@ export function failOrderIfAsked(scenario: ServerScenario | null) {
     );
   }
 }
+
+/** restaurant_cancels: an order placed while it is on is cancelled when it would start preparing. */
+export const cancelAtStepFor = (scenario: ServerScenario | null): OrderStatus | null =>
+  scenario === 'restaurant_cancels' ? 'preparing' : null;
 
 export function forRequest(
   build: (catalog: CatalogRepository) => Services,
