@@ -145,6 +145,14 @@ img {
   animation: none;
 }
 
+/* The dish's order panel is taller than the pill, so fading out with the page
+   it showed as an orange band above the pill. Going Back it leaves at once,
+   and the pill is the only thing at the bottom from the first frame. */
+::view-transition-old(dish-order-panel):only-child {
+  animation: none;
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*) {
     animation: none;
