@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { LoaderFunctionArgs } from 'react-router';
 import { dishQuery } from '../../api/catalog';
 
@@ -46,4 +46,15 @@ export function dishLoader(queryClient: QueryClient) {
     }
     return null;
   };
+}
+
+/**
+ * Props for a link to a dish: fetch it when the link is hovered, focused or
+ * pressed. On a phone the press comes a moment before the tap's click, which
+ * is often enough on its own.
+ */
+export function useDishLinkPrefetch(dishId: string) {
+  const queryClient = useQueryClient();
+  const prefetch = () => void prefetchDish(queryClient, dishId);
+  return { onPointerEnter: prefetch, onFocus: prefetch, onPointerDown: prefetch };
 }
