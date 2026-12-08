@@ -55,3 +55,16 @@ test('a tapped short last section stays highlighted until the person scrolls', a
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(current).toHaveText('Burger');
 });
+
+test('a link to a section opens the menu there', async ({ page }) => {
+  await page.goto('/restaurants/burger-bistro#menu-sandwich');
+  const chips = page.getByRole('navigation', { name: 'Menu categories' });
+  await expect(chips.locator('[aria-current="location"]')).toHaveText('Sandwich');
+  const heading = page.getByRole('heading', { level: 2, name: /^Sandwich \(/ });
+  await expect(async () => {
+    const box = (await chips.boundingBox())!;
+    const top = (await heading.boundingBox())!.y;
+    expect(top).toBeGreaterThanOrEqual(box.y + box.height);
+    expect(top).toBeLessThan(box.y + box.height + 40);
+  }).toPass();
+});
