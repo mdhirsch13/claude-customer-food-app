@@ -9,7 +9,8 @@
   pointer-events: none;
 }
 
-.actions > button {
+/* The Back button and the ⋯ menu; the gap between them lets taps through to the hero. */
+.actions > :not(p) {
   pointer-events: auto;
 }
 
