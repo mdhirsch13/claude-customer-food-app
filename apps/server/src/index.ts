@@ -16,7 +16,10 @@ if (!isSchemaCurrent(db)) {
   console.log(`Seeded a fresh database at ${config.databaseFile}`);
 }
 
-const app = createApp(db, { photoUrl: installedPhotoUrl(config.imagesDir) });
+const app = createApp(db, {
+  photoUrl: installedPhotoUrl(config.imagesDir),
+  demoMode: config.demoMode,
+});
 mountStatic(app, config);
 
 serve({ fetch: app.fetch, port: config.port }, ({ port }) => {

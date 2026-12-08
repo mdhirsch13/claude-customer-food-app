@@ -2,38 +2,44 @@ import { Hono } from 'hono';
 import type { Db } from './db/connection';
 import { createCatalogRepository } from './db/repositories/catalogRepository';
 import { createOrdersRepository } from './db/repositories/ordersRepository';
+import { demoLatency, forRequest } from './http/demo';
 import { ApiError, errorResponse } from './http/errors';
 import { cartRoutes } from './routes/cartRoutes';
 import { catalogRoutes } from './routes/catalogRoutes';
 import { orderRoutes } from './routes/orderRoutes';
-import { createCartService } from './services/cartService';
-import { createCatalogService } from './services/catalogService';
-import { createOrderService } from './services/orderService';
+import { createServices } from './services/services';
 import { allPhotos, type PhotoUrl } from './services/rows';
+
+export interface AppOptions {
+  photoUrl?: PhotoUrl;
+  /** Lets tests move the clock to watch an order's status advance. */
+  now?: () => Date;
+  /** Honour the Demo Mode headers (SPEC §8.1). Off unless asked for. */
+  demoMode?: boolean;
+}
 
 /**
  * Builds the API with its dependencies passed in, so tests can create an app
- * over an in-memory database and call it with `app.request()`. `now` lets
- * tests move the clock to watch an order's status advance.
+ * over an in-memory database and call it with `app.request()`.
  */
-export function createApp(db: Db, options: { photoUrl?: PhotoUrl; now?: () => Date } = {}) {
-  const repo = createCatalogRepository(db);
+export function createApp(db: Db, options: AppOptions = {}) {
+  const orders = createOrdersRepository(db);
   const photoUrl = options.photoUrl ?? allPhotos;
-  const catalog = createCatalogService(repo, photoUrl);
-  const cart = createCartService(repo, photoUrl);
-  const orders = createOrderService({
-    orders: createOrdersRepository(db),
-    catalog: repo,
-    cart,
-    photoUrl,
-    now: options.now ?? (() => new Date()),
-  });
+  const now = options.now ?? (() => new Date());
+  const demoMode = options.demoMode ?? false;
+  const scope = forRequest(
+    (catalog) => createServices({ catalog, orders, photoUrl, now }),
+    createCatalogRepository(db),
+    demoMode,
+  );
 
-  const api = new Hono()
+  const api = new Hono();
+  if (demoMode) api.use(demoLatency);
+  api
     .get('/health', (c) => c.json({ ok: true }))
-    .route('/', catalogRoutes(catalog))
-    .route('/', cartRoutes(cart))
-    .route('/', orderRoutes(orders))
+    .route('/', catalogRoutes(scope))
+    .route('/', cartRoutes(scope))
+    .route('/', orderRoutes(scope))
     .all('*', () => {
       throw new ApiError(404, 'NOT_FOUND', 'No such endpoint.');
     });
