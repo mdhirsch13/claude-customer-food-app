@@ -17,7 +17,7 @@
     "start": "npm run start -w @food/server",
     "db:reset": "npm run db:reset -w @food/server",
     "test": "npm run test --workspaces --if-present",
-    "e2e": "npm run e2e -w @food/e2e",
+    "e2e": "npm run e2e -w @food/e2e --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
