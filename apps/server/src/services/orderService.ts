@@ -6,7 +6,7 @@ import type { Order, OrderStatus, PlaceOrderRequest } from '@food/shared';
 import { randomUUID } from 'node:crypto';
 import type { CatalogRepository } from '../db/repositories/catalogRepository';
 import type { OrderRow, OrdersRepository } from '../db/repositories/ordersRepository';
-import { ApiError, notFound } from '../http/errors';
+import { ServiceError, notFound } from './errors';
 import type { CartService } from './cartService';
 import { orderProgress } from './orderTimeline';
 import { groupBy, type PhotoUrl } from './rows';
@@ -87,24 +87,22 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
       if (!catalog.getRestaurant(request.restaurantId)) throw notFound('Restaurant');
       const dishIds = [...new Set(request.items.map((i) => i.dishId))];
       if (catalog.getDishes(dishIds).some((d) => d.restaurant_id !== request.restaurantId)) {
-        throw new ApiError(
-          422,
+        throw new ServiceError(
           'MIXED_RESTAURANTS',
           'An order can only hold items from one restaurant.',
         );
       }
       if (request.fulfillment === 'delivery' && request.addressLabel === null) {
-        throw new ApiError(422, 'VALIDATION', 'Choose a delivery address.');
+        throw new ServiceError('VALIDATION', 'Choose a delivery address.');
       }
 
       const quote = cart.quote(request);
       const [problem] = quote.problems;
       if (problem) {
-        throw new ApiError(409, problem.code, problem.message, { problems: quote.problems });
+        throw new ServiceError(problem.code, problem.message, { problems: quote.problems });
       }
       if (quote.totalCents !== request.expectedTotalCents) {
-        throw new ApiError(
-          409,
+        throw new ServiceError(
           'PRICE_CHANGED',
           'Prices have changed since you opened your cart. Check the new total.',
           { totalCents: quote.totalCents },

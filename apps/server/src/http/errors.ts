@@ -2,8 +2,13 @@ import type { ApiErrorBody, ErrorCode } from '@food/shared';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { z } from 'zod';
+import { ServiceError } from '../services/errors';
 
-/** Throw from a route or service; the app's error handler turns it into ApiErrorBody. */
+/**
+ * Throw from a route for an error that is about HTTP itself (a bad header or
+ * body, an unknown endpoint, a Demo Mode failure); the app's error handler
+ * turns it into ApiErrorBody. Services throw ServiceError instead.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: ContentfulStatusCode,
@@ -15,7 +20,21 @@ export class ApiError extends Error {
   }
 }
 
-export const notFound = (what: string) => new ApiError(404, 'NOT_FOUND', `${what} not found.`);
+/** The status each service error is sent with. */
+const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
+  VALIDATION: 422,
+  MIXED_RESTAURANTS: 422,
+  NOT_FOUND: 404,
+  ITEM_SOLD_OUT: 409,
+  RESTAURANT_CLOSED: 409,
+  PRICE_CHANGED: 409,
+  OPTION_UNAVAILABLE: 409,
+  FULFILLMENT_UNAVAILABLE: 409,
+  SIMULATED_FAILURE: 503,
+  INTERNAL: 500,
+};
+
+export { notFound } from '../services/errors';
 
 /** Parses input with a zod schema, or throws a 422 listing what was wrong. */
 export function parseOrThrow<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
@@ -34,6 +53,12 @@ export function errorResponse(c: Context, error: unknown) {
       error: { code: error.code, message: error.message, details: error.details },
     };
     return c.json(body, error.status);
+  }
+  if (error instanceof ServiceError) {
+    const body: ApiErrorBody = {
+      error: { code: error.code, message: error.message, details: error.details },
+    };
+    return c.json(body, STATUS[error.code]);
   }
   console.error(error);
   const body: ApiErrorBody = {
