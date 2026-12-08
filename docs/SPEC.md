@@ -1,6 +1,6 @@
 # Customer Food App: Specification
 
-Status: D1 to D14 decided, none open · Last updated 2026-12-08
+Status: D1 to D15 decided, none open · Last updated 2026-12-08
 
 This document is the single source of truth for what we are building and why. Code should follow it; when the code needs to diverge, update this file in the same change.
 
@@ -51,6 +51,7 @@ New questions go here first, then move to the decision log once answered.
 | D12 | **Make the "Start a new order?" buttons the same size, with Keep as the primary (M5).** | 2026-12-08 | In the D1 dialog, **Keep current cart** becomes the filled primary button, since it is the safe default and already has focus. **Start new order** becomes the outlined secondary. Both get the same height and type style. Today the primary variant is 62px and uppercase while the secondary is 44px in sentence case, so the button that clears the cart is the loudest one. Asked by Maxwell after M3 part 2; built in M5 with the rest of the polish. |
 | D13 | **Animate the order step that is underway (M5).** | 2026-12-08 | On the order status tracker, the next step not yet reached (Preparing after Confirmed, then On the way or Ready for pickup) shows an in-progress animation, such as a pulsing ring on its circle and a line filling toward it, so the customer can see work is happening between steps. Done steps stay ticked; the animation stops on a terminal status. With reduced motion it is a static highlighted ring instead. Asked by Maxwell after M4 part 2; built in M5 with the rest of the motion work. |
 | D14 | **Ship AI-generated menu photos.** | 2026-12-07 | Supersedes D9 and closes D10. Google Antigravity (gemini-3.1-flash-image) generated all eight category images and four restaurant interiors. OpenAI image generation in Codex supplied the other ten interiors and all 33 dish photos. See the image credits for file attribution. |
+| D15 | **Give each restaurant its own dish photos, in its own style.** | 2026-12-08 | With one shared photo per dish, every restaurant's menu looked like the same kitchen. Each restaurant gets its own photo of every dish it sells (`dishes/<restaurant>/<slug>.webp`), styled after its dining room: alike within a restaurant, different between restaurants. A missing one falls back to the shared `dishes/<slug>.webp`. Asked by Maxwell after D14. Dog Days Stand also gets a Seattle Dog, shown in its carousel. |
 
 ### Decided defaults (go ahead unless overruled)
 
@@ -643,7 +644,7 @@ Fictional, generated once and committed as TypeScript fixtures in `apps/server/s
 - **8 categories:** Burger, Pizza, Hot Dog, Sandwich, Chicken, Salad, Dessert, Drinks.
 - **~14 restaurants** reusing the mock's names (Rose Garden Restaurant, Burger Bistro, Tasty Treat Gallery, Pansi Restaurant, American Spicy Burger Shop, Cafenio Coffee Club, Kaji Firm Kitchen, Kabab Restaurant, Uttora Coffee House...), with varied ratings (3.8 to 4.9), fees (Free to $3.99), times (10 to 45 min), price levels and offer flags so every filter combination has results, and one closed restaurant.
 - **~8 to 10 dishes per restaurant**, realistic prices, 3 to 6 ingredients each, sizes only on pizzas (10″/14″/16″) and fountain sodas (S/M/L) per D5, a few option groups on burgers and pizzas (D8), a handful marked popular, **one sold out**.
-- **Images (D14):** one AI-generated photo per restaurant (1600×900), one per distinct dish (1200×1200, shared across restaurants where the dish is the same kind), one per category (512×512), credited in `apps/server/public/images/CREDITS.md`. A restaurant's carousel is its photo plus photos of 2 to 4 of its dishes, one from each category it offers and never two from one (asked by Maxwell, 2026-12-08). Dish and restaurant photos also ship as card-size copies (600px and 800px wide), made with `npm run photos:copies`, so cards and thumbnails don't decode the full photo (asked by Maxwell, 2026-12-08, for smoother transitions in mobile Safari).
+- **Images (D14):** one AI-generated photo per restaurant (1600×900), one per dish per restaurant (1200×1200, in that restaurant's style, D15; a shared photo per dish kind is the fallback), one per category (512×512), credited in `apps/server/public/images/CREDITS.md`. A restaurant's carousel is its photo plus photos of 2 to 4 of its dishes, one from each category it offers and never two from one (asked by Maxwell, 2026-12-08). Dish and restaurant photos also ship as card-size copies (600px and 800px wide), made with `npm run photos:copies`, so cards and thumbnails don't decode the full photo (asked by Maxwell, 2026-12-08, for smoother transitions in mobile Safari).
 - **3 delivery addresses** (client-side constant).
 
 ---
