@@ -11,6 +11,7 @@ import { cartReducer, itemCount, lineKey, type Cart } from './cart';
 import { CartProblems } from './CartProblems';
 import { CartTotals } from './CartTotals';
 import { CheckoutOptions } from './CheckoutOptions';
+import { PlaceOrder } from './PlaceOrder';
 import { useFulfillment } from './useFulfillment';
 import { CartLineItem } from './CartLineItem';
 import { useCart } from './useCart';
@@ -161,6 +162,13 @@ export function CartScreen() {
             updating={settling || quote.isFetching}
             failed={quote.isError}
             onRetry={() => void quote.refetch()}
+          />
+          <PlaceOrder
+            request={request}
+            fulfillment={fulfillment}
+            quote={quote.data}
+            updating={settling || quote.isFetching}
+            onRefused={() => void quote.refetch()}
           />
         </div>
       )}

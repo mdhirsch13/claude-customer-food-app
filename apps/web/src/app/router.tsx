@@ -5,6 +5,7 @@ import { CategoriesScreen } from '../features/categories/CategoriesScreen';
 import { DishScreen } from '../features/dish/DishScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { NotFoundScreen } from '../features/not-found/NotFoundScreen';
+import { OrderStatusScreen } from '../features/orders/OrderStatusScreen';
 import { RestaurantScreen } from '../features/restaurant/RestaurantScreen';
 import { ResultsScreen } from '../features/results/ResultsScreen';
 import { SearchScreen } from '../features/search/SearchScreen';
@@ -24,6 +25,7 @@ export const routes = [
       { path: '/restaurants/:restaurantId', handle: browse, element: <RestaurantScreen /> },
       { path: '/dishes/:dishId', element: <DishScreen /> },
       { path: '/cart', element: <CartScreen /> },
+      { path: '/orders/:orderId', element: <OrderStatusScreen /> },
       { path: '*', element: <NotFoundScreen /> },
     ],
   },

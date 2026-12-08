@@ -1,0 +1,65 @@
+.tracker {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Dot, label and time on one row; a line joins each dot to the next. */
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  color: var(--muted);
+}
+
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 13px;
+  width: 2px;
+  height: calc(100% - 28px);
+  background: var(--line);
+}
+
+.step[data-done]:not(:last-child)::after {
+  background: var(--brand);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--muted); /* 4.9:1, so a step not reached yet still reads as a circle */
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--surface);
+}
+
+.step[data-done] {
+  color: var(--ink);
+}
+
+.step[data-done] .dot {
+  border-color: var(--brand-strong);
+  background: var(--brand-strong);
+}
+
+.step[data-cancelled] .dot {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.step[aria-current='step'] .label {
+  font-weight: 700;
+}
+
+.time {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
