@@ -11,6 +11,11 @@ interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'child
   children: ReactNode;
 }
 
+/** The chip look, for an element that isn't a Chip button (such as a link). */
+export function chipClassName(selected: boolean, className?: string): string {
+  return [styles.chip, selected && styles.selected, className].filter(Boolean).join(' ');
+}
+
 /** A pill-shaped toggle, used for filter options. */
 export function Chip({
   selected = false,
@@ -22,12 +27,7 @@ export function Chip({
   const a11y =
     mode === 'pressed' ? { 'aria-pressed': selected } : { role: 'radio', 'aria-checked': selected };
   return (
-    <button
-      type="button"
-      className={[styles.chip, selected && styles.selected, className].filter(Boolean).join(' ')}
-      {...a11y}
-      {...props}
-    >
+    <button type="button" className={chipClassName(selected, className)} {...a11y} {...props}>
       {children}
     </button>
   );

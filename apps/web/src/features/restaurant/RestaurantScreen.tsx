@@ -1,20 +1,17 @@
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useRestaurant } from '../../api/catalog';
 import { useDocumentTitle } from '../../lib/hooks';
-import { Chip } from '../../ui/Chip';
-import { RadioGroup } from '../../ui/RadioGroup';
 import { RestaurantMeta } from '../../ui/RestaurantMeta';
 import { LoadingRegion, Skeleton } from '../../ui/Skeleton';
 import { ErrorState, StatusPanel } from '../../ui/StatusPanel';
-import { DishGrid } from '../catalog/DishCard';
 import { HeroActions } from '../catalog/HeroActions';
 import { ImageCarousel } from './ImageCarousel';
+import { MenuSections } from './MenuSections';
 import styles from './RestaurantScreen.module.css';
 
-/** Restaurant View (Step 4). The menu chips select which category's dishes show. */
+/** Restaurant View (Step 4): the whole menu by category, with chips that follow the scroll (D18). */
 export function RestaurantScreen() {
   const { restaurantId = '' } = useParams();
-  const [params, setParams] = useSearchParams();
   const { data, isPending, isError, error, refetch } = useRestaurant(restaurantId);
   useDocumentTitle(data?.restaurant.name ?? null);
 
@@ -39,13 +36,6 @@ export function RestaurantScreen() {
   }
 
   const { restaurant: r, menu } = data;
-  const selectedId = params.get('menu') ?? menu[0]?.category.id;
-  const section = menu.find((s) => s.category.id === selectedId) ?? menu[0];
-  const showMenu = (categoryId: string) => {
-    const next = new URLSearchParams(params);
-    next.set('menu', categoryId);
-    setParams(next, { replace: true, preventScrollReset: true });
-  };
 
   return (
     <article className={styles.screen}>
@@ -74,41 +64,12 @@ export function RestaurantScreen() {
           </p>
         ) : null}
 
-        {menu.length === 0 || !section ? (
+        {menu.length === 0 ? (
           <StatusPanel compact title="Menu coming soon">
             This restaurant hasn't published its menu yet.
           </StatusPanel>
         ) : (
-          <>
-            <RadioGroup
-              className={styles.chips}
-              aria-label="Menu category"
-              onValueChange={showMenu}
-            >
-              {menu.map((s) => (
-                <Chip
-                  key={s.category.id}
-                  mode="radio"
-                  data-value={s.category.id}
-                  className={styles.chip}
-                  selected={s.category.id === section.category.id}
-                  onClick={() => showMenu(s.category.id)}
-                >
-                  {s.category.name}
-                </Chip>
-              ))}
-            </RadioGroup>
-            <section aria-labelledby="menu-heading" className={styles.menu}>
-              <h2 id="menu-heading" className={styles.menuTitle} aria-live="polite">
-                {section.category.name} ({section.dishes.length})
-              </h2>
-              <DishGrid
-                dishes={section.dishes}
-                subtitle="tagline"
-                imageHint={section.category.name}
-              />
-            </section>
-          </>
+          <MenuSections menu={menu} />
         )}
       </div>
     </article>
