@@ -126,6 +126,7 @@ CREATE TABLE order_items (
   id                INTEGER PRIMARY KEY,
   order_id          TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   dish_id           TEXT NOT NULL REFERENCES dishes(id),
+  size_id           INTEGER,         -- with the options, enough to refill a cart
   dish_name         TEXT NOT NULL,
   size_label        TEXT,
   unit_price_cents  INTEGER NOT NULL,

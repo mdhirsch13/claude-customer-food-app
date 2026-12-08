@@ -4,6 +4,7 @@
  */
 import type { RestaurantFilters } from '@food/shared';
 import type { Db } from '../connection';
+import { placeholders } from '../sql';
 
 export interface CategoryRow {
   id: string;
@@ -126,7 +127,6 @@ const OFFER_COLUMNS = {
 
 /** Escapes LIKE wildcards so a search for "100%" means the literal text. */
 const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-const placeholders = (n: number) => Array.from({ length: n }, () => '?').join(', ');
 
 export function createCatalogRepository(db: Db) {
   return {
@@ -272,6 +272,17 @@ export function createCatalogRepository(db: Db) {
            WHERE group_id IN (${placeholders(groupIds.length)}) ORDER BY group_id, sort_order`,
         )
         .all(...groupIds) as OptionRow[];
+    },
+
+    /** Options by id, in no particular order; unknown ids are left out. */
+    getOptions(ids: number[]): OptionRow[] {
+      if (ids.length === 0) return [];
+      return db
+        .prepare(
+          `SELECT id, group_id, name, price_cents, is_default, is_available FROM dish_options
+           WHERE id IN (${placeholders(ids.length)})`,
+        )
+        .all(...ids) as OptionRow[];
     },
 
     listIngredients(dishId: string): IngredientRow[] {

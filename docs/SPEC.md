@@ -88,6 +88,7 @@ New questions go here first, then move to the decision log once answered.
 | Results section names and the filtered empty state (added 2026-12-07, M2 part 4). The rows above say "Open Restaurants" and always show category chips when empty. | The restaurant section is titled **Restaurants**, because search and category results list closed restaurants too (see "Closed restaurants"). When filters are on and clearing them would bring results back, the empty state shows **Clear filters** and drops the category chips; otherwise it shows the category chips as with no filters. | The heading stays literally true, and each empty state offers the one next step that works. |
 | Where the cart state lives (added 2026-12-08, M3 part 1). §3 and §7 say `CartContext` with `useReducer`. | The same pure reducer runs over the shared localStorage store (`useLocalStorage`, built on `useSyncExternalStore`) through a `useCart()` hook, with no context provider. The stored cart is checked with a zod schema and has a `version`; anything else is discarded. | One copy of the cart for every screen and browser tab, with no provider to mount, and the reducer stays easy to unit-test. |
 | What a cart quote line says (added 2026-12-08, M3 part 3). §6's quote line has no options and no option problem. | Each quote line also echoes `optionIds` and the current `optionNames`, and `problem` can be `OPTION_UNAVAILABLE` (an option was removed, is unavailable, or the choices break the group's rules). The restaurant block adds `opensAt`, and each problem adds `lineIndex` (null for the restaurant). Lines with a problem count 0 toward the subtotal, and no delivery fee is charged when no line can be ordered. Cart limits (20 of a line, 50 lines) live in `@food/shared`, so the device cart and the API agree. | The cart shows options on every line, so the quote must name them for the client to refresh names and flag a stale option, not just a stale dish. `opensAt` lets the closed banner say when it reopens (§8.1). |
+| What an order says and refuses (added 2026-12-08, M4 part 1). §6's order items have no options, and the 409s name `details.dishIds`. | Order items also carry `sizeId`, `optionIds` and the `optionNames` snapshot, so the status page can show options and **Order again** can refill a cart (`order_items` gains `size_id`). A 409 uses the code of the quote's first problem and puts every problem, with its `lineIndex`, in `details.problems`, the same shape the cart already shows. `PRICE_CHANGED` puts the current total in `details.totalCents`. Delivery without an address is 422 `VALIDATION`. A refused attempt stores nothing, so its idempotency key can be used again. History returns the newest 50. | The cart already flags lines by position from the quote, so the order's refusal reuses that instead of a second format. |
 | "See All" on categories and restaurants. | Categories → **All categories** grid screen. Open Restaurants → Results with no category and no query (all open restaurants, filterable). | Reuses existing screens. |
 | Hamburger menu on Home. | Side drawer: Orders, Delivery address, Demo Mode (D6), About this demo. | The icon needs to do something. These are the only extra destinations. |
 | "Deliver to: Viome Lab office ▾". | Opens a sheet with 3 seeded addresses (Viome Lab office, Home, Gym), selection persisted client-side and used at checkout. No address entry form. | Makes the control real without building address management. |
@@ -328,7 +329,7 @@ orders 1──* order_items      (order_items keep snapshots; FK to dishes for r
 | `dish_option_groups` | `id` PK, `dish_id` FK, `name` ("Extras"), `selection` (`single`/`multi`), `is_required` (0/1), `max_selected`, `sort_order` | A required single-select group should have exactly one default. |
 | `dish_options` | `id` PK, `group_id` FK, `name` ("Bacon"), `price_cents` (added to the line), `is_default` (0/1), `is_available` (0/1), `sort_order` | |
 | `orders` | `id` (UUID, PK), `client_id`, `idempotency_key` (UNIQUE with `client_id`), `restaurant_id` FK, `fulfillment` (`delivery`/`pickup`), `address_label`, `subtotal_cents`, `delivery_fee_cents`, `total_cents`, `placed_at`, `cancel_at_step` (null, set by the Demo Mode `restaurant_cancels` scenario) | Index on (`client_id`, `placed_at` DESC). Status is derived from `placed_at` (§1), not stored; `cancel_at_step` makes the derived timeline end in `cancelled`. |
-| `order_items` | `id` PK, `order_id` FK, `dish_id` FK, `dish_name`, `size_label`, `unit_price_cents`, `quantity` | Name, size and price are snapshotted so history stays correct if the menu changes. `unit_price_cents` includes options. |
+| `order_items` | `id` PK, `order_id` FK, `dish_id` FK, `size_id` (added M4 part 1, for **Order again**), `dish_name`, `size_label`, `unit_price_cents`, `quantity` | Name, size and price are snapshotted so history stays correct if the menu changes. `unit_price_cents` includes options. |
 | `order_item_options` | `order_item_id` FK, `option_id`, `option_name`, `price_cents` | Snapshot of chosen options. |
 
 Not stored on the server: cart, recent keywords, selected address, demo toggles (client state, §7).
@@ -440,6 +441,8 @@ Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3
 
 `POST /api/orders`. Headers: `X-Client-Id`, `Idempotency-Key` (UUID).
 
+> **2026-12-08:** updated to match the contract as built in `packages/shared/src/orders.ts` (M4 part 1): items carry `sizeId`, `optionIds` and the `optionNames` snapshot, and a 409 puts every quote problem in `details.problems` (`PRICE_CHANGED` puts the current total in `details.totalCents`). An unknown restaurant is 404. The zod schemas are the source of truth.
+
 ```ts
 // request: same as quote, plus
 { ...QuoteRequest; addressLabel: string | null; expectedTotalCents: number }
@@ -447,7 +450,10 @@ Filters in query strings: `offers=delivery,offer&maxDeliveryMinutes=20&price=2,3
 // 201 (or 200 when the idempotency key was already used: returns the original order)
 { order: Order }
 
-// 409 ITEM_SOLD_OUT | RESTAURANT_CLOSED | PRICE_CHANGED (expectedTotalCents ≠ computed) | FULFILLMENT_UNAVAILABLE
+// 409 ITEM_SOLD_OUT | RESTAURANT_CLOSED | OPTION_UNAVAILABLE | FULFILLMENT_UNAVAILABLE
+//     details: { problems: { code; message; lineIndex: number | null }[] }  // code = first problem's
+// 409 PRICE_CHANGED (expectedTotalCents ≠ computed)  details: { totalCents }
+// 404 NOT_FOUND (unknown restaurant)
 // 422 VALIDATION | MIXED_RESTAURANTS
 // 503 SIMULATED_FAILURE (Demo Mode)
 ```
@@ -459,7 +465,9 @@ type Order = {
   id: string; shortCode: string;                // e.g. "#4F2A", for display
   restaurant: { id; name; imageUrl };
   fulfillment: 'delivery' | 'pickup'; addressLabel: string | null;
-  items: { dishId; name; sizeLabel: string | null; unitPriceCents; quantity }[];
+  items: { dishId; sizeId: number | null; optionIds: number[];   // enough to refill a cart
+           name; sizeLabel: string | null; optionNames: string[];  // snapshots
+           unitPriceCents; quantity }[];                         // unit price includes options
   subtotalCents; deliveryFeeCents; totalCents;
   placedAt: string;
   status: OrderStatus;
