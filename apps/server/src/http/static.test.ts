@@ -19,6 +19,8 @@ beforeAll(() => {
   writeFileSync(join(webDistDir, 'index.html'), '<!doctype html><title>app</title>');
   writeFileSync(join(webDistDir, 'assets', 'app.js'), 'console.log(1)');
   writeFileSync(join(webDistDir, 'assets', 'app.js.br'), 'brotli bytes');
+  writeFileSync(join(webDistDir, 'assets', 'app-abc123.js.map'), '{"version":3}');
+  writeFileSync(join(webDistDir, 'assets', 'app-abc123.js.map.br'), 'brotli map bytes');
 
   const db = openDatabase(':memory:');
   seedDatabase(db);
@@ -67,6 +69,19 @@ describe('static files', () => {
     expect(res.headers.get('Content-Type')).toMatch(/javascript/);
     expect(res.headers.get('Vary')).toMatch(/Accept-Encoding/);
     expect(await res.text()).toBe('brotli bytes');
+  });
+
+  it('serves source maps like scripts: compressed, varying by encoding, kept a year', async () => {
+    const res = await app.request('/assets/app-abc123.js.map', {
+      headers: { 'Accept-Encoding': 'br' },
+    });
+    expect(res.headers.get('Content-Encoding')).toBe('br');
+    expect(res.headers.get('Content-Type')).toMatch(/application\/json/);
+    expect(res.headers.get('Vary')).toMatch(/Accept-Encoding/);
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+    const plain = await app.request('/assets/app-abc123.js.map');
+    expect(plain.headers.get('Vary')).toBe('Accept-Encoding');
+    expect(await plain.text()).toBe('{"version":3}');
   });
 
   it('still compresses when Accept-Encoding has q-values, and honours q=0', async () => {
