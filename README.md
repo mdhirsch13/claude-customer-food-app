@@ -76,7 +76,7 @@ While anything is on, a "Demo: …" pill shows at the top of every screen. Tap i
 npm run db:reset
 ```
 
-This deletes the database file's contents and reseeds it. The server also reseeds automatically if the schema version changes.
+This deletes the database file's contents and reseeds it. The server also reseeds automatically when the schema or the menu data (in `apps/server/src/seed/`) changes.
 
 ## Test and check
 
@@ -178,7 +178,7 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 - **`npm install` fails with `EBADENGINE`, or `npm run dev` says `Cannot find module ...concurrently...`.** Your Node is too old (for example Node 18). Install Node 24 LTS (on Windows: the installer from nodejs.org, or `nvm install 24` with nvm-windows), check `node -v`, then delete `node_modules` and run `npm install` again. `.npmrc` sets `engine-strict` so an old Node now stops the install up front.
 - **`npm install` fails building `better-sqlite3`.** It shouldn't need building: the package bundles Node-API binaries for Windows, macOS and Linux (x64 and arm64), which work on every Node version this repo supports, with no download or compiler. If it still tries to compile, you're on another platform (for example 32-bit Windows or FreeBSD) and need a C++ toolchain.
 - **Port already in use.** Set `PORT=3002` for the API. If you change it in development, also set `API_URL=http://localhost:3002` for the web server.
-- **Menu photos.** The app serves bundled WebPs, plus card-size copies of the dish and restaurant photos, from `apps/server/public/images/`. To replace one, save a WebP over `dishes/<restaurant-id>/<slug>.webp` (1200×1200, in that restaurant's style; a test checks every dish on every menu has one), `restaurants/<id>.webp` (1600×900) or `categories/<id>.webp` (512×512); the slugs and ids are in the seed data in `apps/server/src/seed/`. Then run `npm run photos:copies -w @food/server` to remake the smaller copies that cards use (`<name>.600w.webp` for dishes, `<name>.800w.webp` for restaurants); `npm run check` fails until you do. Browsers cache photos for an hour, so a new one shows up within the hour. Missing photos fall back to illustrations. [Image credits](apps/server/public/images/CREDITS.md) identify the generators.
+- **Menu photos.** The app serves bundled WebPs, plus card-size copies of the dish and restaurant photos, from `apps/server/public/images/`. To replace one, save a WebP over `dishes/<restaurant-id>/<slug>.webp` (1200×1200, in that restaurant's style; a test checks every dish on every menu has one), `restaurants/<id>.webp` (1600×900) or `categories/<id>.webp` (512×512); the slugs and ids are in the seed data in `apps/server/src/seed/`. Then run `npm run photos:copies -w @food/server` to remake the smaller copies that cards use (`<name>.600w.webp` for dishes, `<name>.800w.webp` for restaurants); `npm run check` fails until you do. The API adds a version taken from each photo's content to its URL (`?v=…`), so a replaced photo shows up on the next page load, and browsers keep versioned photos for a year. Missing photos fall back to illustrations. [Image credits](apps/server/public/images/CREDITS.md) identify the generators.
 
 ## Status
 
