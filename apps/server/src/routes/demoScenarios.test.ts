@@ -93,6 +93,7 @@ describe('Demo Mode scenarios', () => {
     expect(res.status).toBe(500);
     expect(ApiErrorBody.parse(await res.json()).error.code).toBe('SIMULATED_FAILURE');
     expect((await get('/api/restaurants/pansi-restaurant', 'catalog_error')).status).toBe(500);
+    expect((await get('/api/typeahead?q=b', 'catalog_error')).status).toBe(500);
     expect((await quote([lemonade], 'catalog_error')).canPlaceOrder).toBe(true);
   });
 
