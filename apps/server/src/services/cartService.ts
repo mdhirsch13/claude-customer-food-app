@@ -19,9 +19,7 @@ import type {
   SizeRow,
 } from '../db/repositories/catalogRepository';
 import { notFound } from '../http/errors';
-import { groupBy, type PhotoUrl } from './catalogService';
-
-const bool = (value: number) => value === 1;
+import { bool, groupBy, type PhotoUrl } from './rows';
 
 interface DishCatalog {
   dish: DishRow;

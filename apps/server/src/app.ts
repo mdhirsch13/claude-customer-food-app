@@ -5,7 +5,8 @@ import { ApiError, errorResponse } from './http/errors';
 import { cartRoutes } from './routes/cartRoutes';
 import { catalogRoutes } from './routes/catalogRoutes';
 import { createCartService } from './services/cartService';
-import { allPhotos, createCatalogService, type PhotoUrl } from './services/catalogService';
+import { createCatalogService } from './services/catalogService';
+import { allPhotos, type PhotoUrl } from './services/rows';
 
 /**
  * Builds the API with its dependencies passed in, so tests can create an app
