@@ -200,7 +200,7 @@ Where I'd push back on the usual shape of a "TS monorepo":
 
 ### Layout
 
-> **2026-12-08:** updated to the layout as built, including the ⋯ menu (PR #30), security headers (PR #28) and desktop overlays (PR #33), which merge before this one. There are no ADRs (decisions go in the [decision log](#decision-log)), no migrations (the database is rebuilt from seed when the schema or menu data changes, §12), and three route files grouped by area rather than one per resource.
+> **2026-12-08:** updated to the layout as built, including the ⋯ menu, security headers and desktop overlays from the codebase review. There are no ADRs (decisions go in the [decision log](#decision-log)), no migrations (the database is rebuilt from seed when the schema or menu data changes, §12), and three route files grouped by area rather than one per resource.
 
 ```
 .
