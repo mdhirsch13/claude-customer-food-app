@@ -20,9 +20,8 @@ export function menuPrice(cents: number, priceLevel: SeedRestaurant['priceLevel'
 export const dishId = (restaurantId: string, slug: string) => `${restaurantId}--${slug}`;
 
 /**
- * Each restaurant has its own photo of each dish, in its own style. Until one
- * is added, the server falls back to the shared photo of that dish (see
- * installedPhotoUrl).
+ * Each restaurant has its own photo of each dish, in its own style (D15). A
+ * seed test checks that every dish on every menu has one.
  */
 export const dishPhotoUrl = (restaurantId: string, slug: string) =>
   `/images/dishes/${restaurantId}/${slug}.webp`;

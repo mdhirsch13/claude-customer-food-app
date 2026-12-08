@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { config } from '../config';
 import { createSchema, isSchemaCurrent, openDatabase } from '../db/connection';
 import { restaurants } from './catalog-data';
-import { carouselDishes, menuPrice, seedDatabase } from './seed';
+import { carouselDishes, dishPhotoUrl, menuPrice, seedDatabase } from './seed';
 
 describe('seed data', () => {
   const db = openDatabase(':memory:');
@@ -78,6 +81,15 @@ describe('seed data', () => {
     expect(
       carouselDishes({ categories: ['salad', 'dessert', 'drinks'], dishes: menu, popular: [] }),
     ).toEqual(['caesar-salad', 'cheesecake', 'iced-coffee']);
+  });
+
+  it("has a photo of every dish on every menu, in that restaurant's own folder (D15)", () => {
+    const missing = restaurants.flatMap((r) =>
+      r.dishes
+        .map((slug) => dishPhotoUrl(r.id, slug))
+        .filter((url) => !existsSync(join(config.imagesDir, url.replace(/^\/images\//, '')))),
+    );
+    expect(missing).toEqual([]);
   });
 
   it('is idempotent: seeding twice gives the same data', () => {
