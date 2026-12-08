@@ -55,5 +55,13 @@ describe('orderProgress', () => {
       { status: 'confirmed', at: placedAt, done: true },
       { status: 'cancelled', at: after(STEP_MS).toISOString(), done: true },
     ]);
+    expect(cancelled.estimatedReadyAt).toBe(after(STEP_MS).toISOString());
+  });
+
+  it('never cancels at confirmed, or at a step the fulfillment does not have', () => {
+    for (const cancelAtStep of ['confirmed', 'ready_for_pickup'] as const) {
+      const progress = orderProgress({ ...delivery, cancelAtStep }, after(3 * STEP_MS));
+      expect(progress.status).toBe('delivered');
+    }
   });
 });
