@@ -15,7 +15,8 @@ import {
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { failCatalogIfAsked, type ForRequest } from '../http/demo';
-import { notFound, parseOrThrow } from '../http/errors';
+import { parseOrThrow } from '../http/errors';
+import { notFound } from '../services/errors';
 
 const RestaurantsQuery = FilterQuery.extend({
   category: z.string().max(40).optional(),

@@ -110,6 +110,7 @@ CREATE TABLE orders (
   id                  TEXT PRIMARY KEY,
   client_id           TEXT NOT NULL,
   idempotency_key     TEXT NOT NULL,
+  request_hash        TEXT NOT NULL,   -- what the key was first used for (SHA-256 of the request)
   restaurant_id       TEXT NOT NULL REFERENCES restaurants(id),
   fulfillment         TEXT NOT NULL CHECK (fulfillment IN ('delivery', 'pickup')),
   address_label       TEXT,
