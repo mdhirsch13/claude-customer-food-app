@@ -27,11 +27,12 @@ export function TopBarSearch() {
   const query = useDebouncedValue(text.trim(), 250);
   const showing = open && query.length >= MIN_QUERY;
 
-  // A suggestion opens another page: close the popover behind it.
+  // Opening a suggestion (or any other page) starts the field afresh.
   const [lastLocation, setLastLocation] = useState(pathname + search);
   if (lastLocation !== pathname + search) {
     setLastLocation(pathname + search);
     setOpen(false);
+    setText('');
   }
 
   useEffect(() => {
