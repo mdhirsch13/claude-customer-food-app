@@ -31,6 +31,7 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   PRICE_CHANGED: 409,
   OPTION_UNAVAILABLE: 409,
   FULFILLMENT_UNAVAILABLE: 409,
+  // Only Demo Mode fails on purpose, and it throws ApiError with its own status (500 or 503).
   SIMULATED_FAILURE: 503,
   INTERNAL: 500,
 };
