@@ -8,8 +8,11 @@
   color: inherit;
 }
 
-.card:hover {
-  background: var(--surface-2);
+/* Only real pointers: on touch, :hover sticks after a tap. */
+@media (hover: hover) {
+  .card:hover {
+    background: var(--surface-2);
+  }
 }
 
 .image {
