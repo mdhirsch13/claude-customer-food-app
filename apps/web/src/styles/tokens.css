@@ -62,6 +62,13 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --duration-fast: 150ms;
   --duration-base: 240ms;
+  /* Sheets and the side menu travel further, so they take a little longer. */
+  --duration-slide: 320ms;
+  /* Leaving is quicker than arriving. */
+  --duration-exit: 200ms;
+  /* 1 = things move; 0 under reduced motion, where the same keyframes become
+     plain fades (a sliding keyframe starts at opacity var(--motion)). */
+  --motion: 1;
 }
 
 @media (min-width: 641px) {
@@ -72,6 +79,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-base: 1ms;
+    /* SPEC §11: every entrance and exit is a fade of at most 150ms. */
+    --duration-base: var(--duration-fast);
+    --duration-slide: var(--duration-fast);
+    --duration-exit: var(--duration-fast);
+    --motion: 0;
   }
 }
