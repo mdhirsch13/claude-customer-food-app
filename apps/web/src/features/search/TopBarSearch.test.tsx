@@ -82,6 +82,17 @@ describe('TopBarSearch', () => {
     expect(screen.queryByRole('link', { name: /Pizza/ })).not.toBeInTheDocument();
   });
 
+  it('opening a suggestion closes the popover and clears the field', async () => {
+    const user = userEvent.setup();
+    renderSearch();
+    const input = screen.getByRole('searchbox');
+    await user.type(input, 'piz');
+    await user.click(await screen.findByRole('link', { name: /Pizza/ }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/dishes/p');
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('link', { name: /Pizza/ })).not.toBeInTheDocument();
+  });
+
   it('Enter opens Results and clears the field', async () => {
     const user = userEvent.setup();
     renderSearch();
