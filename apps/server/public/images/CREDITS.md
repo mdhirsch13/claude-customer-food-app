@@ -1,6 +1,6 @@
 # Image credits
 
-The original 55 menu photos were AI-generated on 2026-12-07. The restaurant-specific dish photos were added on 2026-12-08.
+The original 55 menu photos were AI-generated on 2026-12-07. The restaurant-specific dish photos were added on 2026-12-08. The prompts used for every round, including the re-shoots, are in [`docs/prompts/`](../../../../docs/prompts/README.md).
 
 | Generator | Files |
 | --- | --- |
