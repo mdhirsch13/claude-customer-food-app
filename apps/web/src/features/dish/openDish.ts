@@ -1,4 +1,5 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import type { LoaderFunctionArgs } from 'react-router';
 import { dishQuery } from '../../api/catalog';
 
@@ -68,13 +69,28 @@ export function dishLoader(queryClient: QueryClient, isFirstLoad = () => !appRen
   };
 }
 
+/** How long a mouse must rest on a dish link before it counts as interest. */
+export const HOVER_INTENT_MS = 80;
+
 /**
- * Props for a link to a dish: fetch it when the link is hovered, focused or
- * pressed. On a phone the press comes a moment before the tap's click, which
- * is often enough on its own.
+ * Props for a link to a dish: fetch it when a mouse rests on it, or when it's
+ * focused or pressed. A mouse sweeping across the grid, or a finger touching a
+ * card (touch fires pointerenter too), doesn't count as a hover. On a phone the
+ * press comes a moment before the tap's click, which is often enough on its own.
  */
 export function useDishLinkPrefetch(dishId: string) {
   const queryClient = useQueryClient();
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
   const prefetch = () => void prefetchDish(queryClient, dishId);
-  return { onPointerEnter: prefetch, onFocus: prefetch, onPointerDown: prefetch };
+  return {
+    onPointerEnter: (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = setTimeout(prefetch, HOVER_INTENT_MS);
+    },
+    onPointerLeave: () => clearTimeout(hoverTimer.current),
+    onFocus: prefetch,
+    onPointerDown: prefetch,
+  };
 }
