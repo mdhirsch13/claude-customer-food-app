@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PANSI } from './helpers';
 
 /*
@@ -6,7 +6,8 @@ import { PANSI } from './helpers';
  * transition captured, and then jump to the real page mid-animation. The dish
  * route now waits briefly for the dish, so the page opens with its content.
  */
-test('a dish opens with its content, not a skeleton, the first time', async ({ page }) => {
+/** Delays the dish API, then opens Margherita from Pansi and reports whether its skeleton ever showed. */
+async function openMargherita(page: Page, open: (link: Locator) => Promise<void>) {
   // A realistic delay for the dish itself: well within the route's wait.
   await page.route(
     (url) => url.pathname.startsWith('/api/dishes/'),
@@ -27,12 +28,20 @@ test('a dish opens with its content, not a skeleton, the first time', async ({ p
     check();
   });
 
-  await page.getByRole('link', { name: /^Margherita/ }).click();
+  await open(page.getByRole('link', { name: /^Margherita/ }));
 
   await expect(page.getByRole('heading', { level: 1, name: 'Margherita' })).toBeVisible();
-  expect(
-    await page.evaluate(() => (window as unknown as { sawSkeleton: boolean }).sawSkeleton),
-  ).toBe(false);
+  return page.evaluate(() => (window as unknown as { sawSkeleton: boolean }).sawSkeleton);
+}
+
+test('a dish opens with its content, not a skeleton, the first time', async ({ page }) => {
+  // click() points at the link first, so this covers the hover prefetch.
+  expect(await openMargherita(page, (link) => link.click())).toBe(false);
+});
+
+test('a dish opens with its content even with no hover or press beforehand', async ({ page }) => {
+  // A bare click event, with no pointer or focus events: only the route's own wait helps.
+  expect(await openMargherita(page, (link) => link.dispatchEvent('click'))).toBe(false);
 });
 
 test('a deep link to a dish shows the page at once, without waiting for the dish', async ({
