@@ -20,7 +20,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: 'off',
+    // A test that fails once on CI keeps a trace of its retry to debug from.
+    trace: 'on-first-retry',
     launchOptions,
   },
   projects: [
