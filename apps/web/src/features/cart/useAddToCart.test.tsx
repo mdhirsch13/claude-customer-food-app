@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_CART, type Cart } from './cart';
 import { useAddToCart } from './useAddToCart';
 
@@ -26,7 +27,10 @@ const bistroCart: Cart = {
 };
 
 function AddPizza() {
-  const { add, confirmDialog } = useAddToCart(() => {});
+  const [result, setResult] = useState('');
+  const { add, confirmDialog } = useAddToCart(({ added, message }) =>
+    setResult(`${added ? 'added' : 'failed'}: ${message}`),
+  );
   return (
     <>
       <button
@@ -53,6 +57,7 @@ function AddPizza() {
       >
         Add pizza
       </button>
+      <p data-testid="result">{result}</p>
       {confirmDialog}
     </>
   );
@@ -62,6 +67,19 @@ const storedCart = () => JSON.parse(localStorage.getItem('food.cart') ?? 'null')
 
 describe('useAddToCart', () => {
   beforeEach(() => localStorage.setItem('food.cart', JSON.stringify(bistroCart)));
+  afterEach(() => vi.restoreAllMocks());
+
+  it('says so when the cart cannot be saved, instead of claiming it was added', async () => {
+    localStorage.clear();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const user = userEvent.setup();
+    render(<AddPizza />);
+    await user.click(screen.getByRole('button', { name: 'Add pizza' }));
+    expect(screen.getByTestId('result')).toHaveTextContent(/^failed: Couldn't save your cart/);
+    expect(localStorage.getItem('food.cart')).toBeNull();
+  });
 
   it('asks before replacing another restaurant’s cart, with Keep focused', async () => {
     const user = userEvent.setup();

@@ -68,3 +68,14 @@
   font-weight: 700;
   text-align: center;
 }
+
+.error {
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.error:empty {
+  display: none;
+}
