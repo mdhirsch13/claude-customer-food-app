@@ -99,12 +99,12 @@ What the tests cover today:
 
 ```
 Browser (React SPA)                         Node (one process in production)
-┌──────────────────────────────┐            ┌─────────────────────────────────────┐
+┌───────────────────────────────┐            ┌──────────────────────────────────────┐
 │ screens (features/*)          │  /api/*    │ routes/    parse input, shape output │
 │ TanStack Query: server state  │ ─────────▶ │ services/  pricing, search, orders   │
 │ localStorage: cart, address,  │  JSON,     │ db/        SQL repositories          │
 │   recent searches, Demo Mode  │  zod-typed │ SQLite (better-sqlite3), auto-seeded │
-└──────────────────────────────┘            └─────────────────────────────────────┘
+└───────────────────────────────┘            └──────────────────────────────────────┘
                   ▲                                         ▲
                   └────────── packages/shared (zod schemas) ┘
 ```
