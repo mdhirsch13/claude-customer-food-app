@@ -81,6 +81,8 @@ export function createOrderService({ orders, catalog, cart, photoUrl, now }: Ord
       const existing = orders.findByIdempotencyKey(clientId, idempotencyKey);
       if (existing) return { order: toOrder(existing), created: false };
 
+      // Checked first, so an unknown restaurant is a 404, as in the quote, not MIXED_RESTAURANTS.
+      if (!catalog.getRestaurant(request.restaurantId)) throw notFound('Restaurant');
       const dishIds = [...new Set(request.items.map((i) => i.dishId))];
       if (catalog.getDishes(dishIds).some((d) => d.restaurant_id !== request.restaurantId)) {
         throw new ApiError(
