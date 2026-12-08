@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-const COMPRESSIBLE = /\.(js|css|html|svg|json)$/;
+const COMPRESSIBLE = /\.(js|css|html|svg|json|map)$/;
 /** Below this, compressing saves less than the extra header costs. */
 const MIN_BYTES = 1024;
 
@@ -45,6 +45,12 @@ const API_URL = process.env.API_URL ?? 'http://localhost:3001';
 
 export default defineConfig({
   plugins: [react(), precompress()],
+  build: {
+    // Published next to each file, so an error's stack trace in the browser
+    // points at the TypeScript source. Browsers fetch a map only when devtools
+    // are open, so visitors don't download them. The repo is the source anyway.
+    sourcemap: true,
+  },
   server: {
     port: 5173,
     // In development the API runs separately; in production it serves this app itself.
