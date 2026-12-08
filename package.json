@@ -15,6 +15,7 @@
     "dev:phone": "concurrently -n api,web -c blue,magenta \"npm run dev -w @food/server\" \"npm run dev -w @food/web -- --host\"",
     "build": "npm run build -w @food/web",
     "start": "npm run start -w @food/server",
+    "preview": "npm run build && npm start",
     "db:reset": "npm run db:reset -w @food/server",
     "test": "npm run test --workspaces --if-present",
     "e2e": "npm run e2e -w @food/e2e --",
