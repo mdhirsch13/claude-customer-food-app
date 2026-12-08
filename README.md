@@ -129,4 +129,4 @@ Dependencies flow one way: `web → shared ← server`. Inside the server: `rout
 | M2 | Catalog API, database and seed, browsing screens (Home, Search, Results, Filters, Categories, Restaurant, Dish), loading, empty and error states | Done, in five PRs |
 | M3 | Cart, quick add, second-restaurant prompt, cart and checkout screen | Done, in four PRs (Place order arrives with M4) |
 | M4 | Placing orders, Demo Mode failure scenarios, order status and history | Done: orders API, Place order, the status page, order history, Demo Mode with every §8.1 scenario, and Order again |
-| M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), an animated in-progress step on the order tracker (D13), accessibility audit, Playwright end-to-end flows || In progress: equal confirm buttons (D12) and the animated tracker step (D13) |
+| M5 | Motion, desktop layout and top bar (D11), equal "Start a new order?" buttons (D12), an animated in-progress step on the order tracker (D13), accessibility audit, Playwright end-to-end flows | In progress: equal confirm buttons (D12) and the animated tracker step (D13) |
