@@ -16,12 +16,15 @@
   transform: scale(0.98);
 }
 
-.primary {
+.large {
   min-height: 62px;
-  background: var(--brand-strong);
-  color: #fff;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.primary {
+  background: var(--brand-strong);
+  color: #fff;
 }
 .primary:hover:not(:disabled) {
   background: #a8380a;
