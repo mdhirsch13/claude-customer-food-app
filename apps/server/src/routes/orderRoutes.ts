@@ -42,7 +42,7 @@ export function orderRoutes(scope: ForRequest) {
         throw new ApiError(422, 'VALIDATION', 'The request body must be JSON.');
       });
       const request = parseOrThrow(PlaceOrderRequest, json);
-      const { services, scenario } = scope(c, request.items[0]);
+      const { services, scenario } = scope(c, request.items);
       // A retry of an order that exists still gets it back: "Nothing was charged" would be untrue.
       if (!services.orders.wasPlaced(clientId, key)) failOrderIfAsked(scenario);
       const { order, created } = services.orders.place(
